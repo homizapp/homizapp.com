@@ -27,5 +27,12 @@
 <footer><a href="/">Homiz</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="mailto:homiz.app@outlook.com">Contact</a></footer>
 
 </div>
+<script>
+// La page s'ouvre toujours tout en haut (Safari ne remet pas l'endroit où on s'était arrêté).
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+window.scrollTo(0, 0);
+addEventListener('pageshow', () => window.scrollTo(0, 0));
+</script>
 </body>
 </html>

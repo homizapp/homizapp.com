@@ -5,7 +5,6 @@
 html, body { background: #FF348A !important; }
 .page { background: var(--fond); min-height: 100vh; }
 .accueil .page { min-height: 0; }
-.teinte { position: fixed; top: 0; left: 0; right: 0; height: 1px; background: #FF348A; z-index: 50; pointer-events: none; }
 body { font-family: Poppins, system-ui, sans-serif; color: var(--marine); background: var(--fond); min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .entete { background: linear-gradient(160deg, var(--rose), var(--corail) 55%, var(--orange)); color: #fff; padding: 48px 24px 72px; text-align: center; }
 .entete svg { width: 72px; height: 72px; }

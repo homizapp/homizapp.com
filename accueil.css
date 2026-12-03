@@ -93,13 +93,17 @@ ion-icon { display: inline-block; vertical-align: middle; }
 
 /* Vote */
 .vote-carte { background: #fff; border: 1px solid var(--trait); border-radius: 22px; overflow: hidden; }
-.vote-photo { height: 150px; position: relative; overflow: hidden; background:
+.vote-photo { height: 180px; position: relative; overflow: hidden; background:
   radial-gradient(circle at 78% 26%, #FFE7A8 0 22px, transparent 23px),
   linear-gradient(180deg, #FFB38A 0%, #FF8A9E 45%, #7D5BA6 100%); }
 .vote-photo .colline { position: absolute; inset: auto 0 0 0; height: 70px; background:
   radial-gradient(120px 60px at 25% 100%, #3D2A5C 98%, transparent 100%),
   radial-gradient(160px 70px at 80% 100%, #2E1F47 98%, transparent 100%); }
-.vote-photo .villa { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; }
+.vote-photo { display: grid; grid-template-columns: 2fr 1fr; gap: 2px; background: var(--trait) !important; }
+.vote-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vote-photo .site, .vote-photo .likes { z-index: 1; }
+.pied .credits { display: block; font-size: 11px; margin-top: 4px; opacity: .8; }
+.pied .credits a { margin: 0; text-decoration: underline; }
 .vote-photo .site { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.92); color: var(--marine); font-size: 9px; font-weight: 600; padding: 4px 8px; border-radius: 999px; }
 .vote-photo .likes { position: absolute; right: 10px; top: 10px; background: var(--jaune); color: var(--marine); font-size: 9px; font-weight: 700; padding: 4px 8px; border-radius: 999px; }
 .vote-carte .texte { padding: 12px 14px 14px; }

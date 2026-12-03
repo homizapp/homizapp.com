@@ -165,8 +165,9 @@ ion-icon { display: inline-block; vertical-align: middle; }
 .liste-f li { display: flex; gap: 12px; align-items: flex-start; color: var(--marine); font-weight: 500; line-height: 1.5; }
 .liste-f li ion-icon { flex: none; font-size: 20px; color: var(--rose); background: var(--rose-doux); border-radius: 10px; padding: 6px; }
 
-.bandeau { max-width: 1120px; margin: 120px auto 0; padding: 0 22px; }
-.bandeau > div { position: relative; overflow: hidden; background: var(--marine); color: #fff; border-radius: 40px; padding: 64px 32px; text-align: center; }
+.fin { margin-top: 120px; background: linear-gradient(160deg, #FF348A 0%, #FF6E2E 60%, #FF791B 100%); border-radius: 44px 44px 0 0; padding: 72px 0 calc(8px + env(safe-area-inset-bottom)); }
+.bandeau { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+.bandeau > div { position: relative; overflow: hidden; background: var(--marine); box-shadow: 0 30px 60px -30px rgba(26,16,51,.6); color: #fff; border-radius: 40px; padding: 64px 32px; text-align: center; }
 .bandeau h2 { font-weight: 800; font-style: italic; font-size: clamp(30px, 4.5vw, 50px); line-height: 1.08; }
 .bandeau h2 .jaune { color: var(--jaune); }
 .bandeau p { opacity: .85; font-size: 17px; margin: 14px auto 0; max-width: 520px; line-height: 1.6; }
@@ -176,8 +177,8 @@ ion-icon { display: inline-block; vertical-align: middle; }
 .bandeau .h-fond { position: absolute; width: 280px; left: -60px; bottom: -80px; opacity: .08; }
 .bandeau .h-fond path { fill: #fff; }
 
-.pied { max-width: 1120px; margin: 0 auto; padding: 48px 22px 56px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; color: var(--gris); font-size: 14px; }
-.pied a { color: var(--gris); text-decoration: none; margin-left: 18px; }
+.pied { max-width: 1120px; margin: 0 auto; padding: 40px 22px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; color: #fff; font-size: 14px; }
+.pied a { color: #fff; text-decoration: none; margin-left: 18px; }
 .pied a:first-child { margin-left: 0; }
 
 /* Apparition douce au défilement */

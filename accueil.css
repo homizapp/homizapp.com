@@ -219,12 +219,10 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   html.textes-fixes .moment .texte, html.textes-fixes .moment.droite .texte { left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; }
 }
 
-/* Safari sur iPhone (iOS 26+) colore ses barres du haut et du bas avec l'élément collé au bord de l'écran ;
-   notre fond animé n'a pas de couleur à lui, alors Safari mettait du blanc. Deux fines bandes collées aux bords,
-   de la couleur du haut et du bas du dégradé (mises à jour en défilant), lui donnent la bonne couleur. */
-.teinte { display: none; }
+/* Safari sur iPhone (iOS 26+) : quand une couleur domine tout en bas de l'écran, sa barre devient opaque (bande
+   blanche, la page s'arrête au-dessus) et ne redevient jamais transparente. Une bande transparente de 6 px collée
+   en bas (astuce de fantinel.dev) l'en empêche : la page continue sous la barre flottante, comme sur les autres sites. */
+.safari-barre { display: none; }
 @supports (-webkit-touch-callout: none) {
-  .teinte { display: block; position: fixed; left: 0; right: 0; height: 3px; z-index: 1; pointer-events: none; background: #FF348A; }
-  #teinte-haut { top: 0; }
-  #teinte-bas { bottom: 0; background: #FF7A3A; }
+  .safari-barre { display: block; position: sticky; left: 0; bottom: -2px; width: 100%; height: 6px; background-color: transparent; z-index: 999; pointer-events: none; }
 }

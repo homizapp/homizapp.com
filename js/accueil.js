@@ -102,8 +102,7 @@ const FONDS = [
   [4.6, '#FF348A', '#FF7A2E', 70, 44, 0.40],
   [5.6, '#F72F7F', '#FF791B', 66, 48, 0.42],
 ];
-let couleurHaut = '', couleurBas = '';
-const teinteHaut = document.getElementById('teinte-haut'), teinteBas = document.getElementById('teinte-bas');
+let couleurHaut = '';
 const themeCouleur = document.querySelector('meta[name="theme-color"]');
 const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const melange = (a, b, t) => { const x = rvb(a), y = rvb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -128,12 +127,8 @@ function peindre(pos) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
     document.body.style.setProperty('background', haut, 'important');
-    teinteHaut.style.background = haut;
     themeCouleur?.setAttribute('content', haut);
   }
-  // Bas de l'écran (barre de Safari) : la couleur du bas du dégradé.
-  const bas = sorti ? '#F6F6F9' : melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.88);
-  if (bas !== couleurBas) { couleurBas = bas; teinteBas.style.background = bas; }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
   s.setProperty('--rose', (0.78 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }

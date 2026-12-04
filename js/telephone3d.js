@@ -330,9 +330,10 @@ export async function lancer({ toile, zone, etat, calme }) {
   // ---------- Poses du téléphone : [progression, centre x, centre y (part de l'écran), hauteur (part de l'écran), rotations y, x, z] ----------
   // Ouverture : de dos. Puis il se retourne (gros plan sur les objectifs, la tranche) jusqu'au QG de face.
   // Ensuite, à chaque partie : le téléphone en entier, vu de biais, qui pivote d'un côté à l'autre.
-  // L'ouverture montre l'app tout de suite (de face, un peu tournée vers le titre). En descendant, il fait un tour
-  // complet : on passe sur le dos (gros plan sur les objectifs), puis il revient de face sur le QG.
-  const A0 = -0.38, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
+  // L'ouverture montre l'app tout de suite (de face, un peu tournée vers le titre). En descendant : zoom sur le haut
+  // du QG (le voyage, les dates, les potes), puis on recule et le téléphone pivote pour se poser de face.
+  // Jamais de dos (pas de logo Apple à l'écran).
+  const A0 = -0.38, S0 = 0.05, S1 = 0.76;
   // Les plans de chaque partie : le téléphone arrive en se déplaçant (un peu penché, l'écran toujours tourné vers nous),
   // puis on zoome sur ce qui se passe à l'écran, puis on recule pour le voir en entier, et il repart vers le plan suivant.
   // PLANS : [rotation y, x, z, taille, côté] ; côté = -1 à gauche, +1 à droite (l'écran se tourne alors vers le centre).
@@ -377,11 +378,10 @@ export async function lancer({ toile, zone, etat, calme }) {
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        [0.24, 0.5, 0.56, 0.72, 0, 0.12, -0.08],      // il se retourne…
-        [0.42, 0.5, 0.66, 0.98, 0, 0.26, -0.06],      // gros plan sur le dos : les objectifs
-        [0.56, 0.5, 0.48, 0.7, 0, 0.06, -0.06],       // puis il finit son tour, centré
-        [0.66, 0.5, 0.48, 0.68, 0, -0.04, 0.06],
-        [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
+        [0.3, 0.5, 0.38 + 0.3 * 1.45, 1.45, 0.22, 0.14, -0.05],   // zoom sur le haut du QG
+        [0.46, 0.5, 0.38 + 0.26 * 1.5, 1.5, 0.08, 0.04, 0.02],     // il glisse doucement
+        [0.62, 0.5, 0.5, 0.7, -0.34, -0.12, 0.07],                // on recule, il pivote
+        [S1, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
       );
       suite(K, e, 0.5, cyM, hfM, 1.55, 0.08);
@@ -395,11 +395,10 @@ export async function lancer({ toile, zone, etat, calme }) {
     K.push(
       [0, cxD, 0.55, h(0.82), A0, 0.06, -0.05],
       [S0, cxD, 0.55, h(0.86), A0, 0.06, -0.05],
-      [0.24, 0.52, 0.56, 0.96, 0, 0.12, -0.08],     // il se retourne…
-      [0.42, 0.53, 0.72, 1.35, 0, 0.26, -0.06],     // gros plan sur le dos : les objectifs
-      [0.56, 0.5, 0.5, 0.94, 0, 0.06, -0.06],       // puis il finit son tour, centré
-      [0.66, 0.5, 0.5, 0.88, 0, -0.04, 0.06],
-      [S1, 0.5, 0.52, 0.8, A1 - 2 * PI, 0.02, 0],
+      [0.3, 0.56, 0.42 + 0.3 * 1.6, 1.6, 0.24, 0.14, -0.05],   // zoom sur le haut du QG
+      [0.46, 0.54, 0.42 + 0.26 * 1.65, 1.65, 0.06, 0.04, 0.02],  // il glisse doucement
+      [0.62, 0.5, 0.52, 0.9, -0.36, -0.12, 0.07],              // on recule, il pivote
+      [S1, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
       [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
     );
     // Le téléphone peut se déplacer dans la place libre à droite du texte.
@@ -421,8 +420,6 @@ export async function lancer({ toile, zone, etat, calme }) {
     for (let i = 0; i < K.length - 1; i++) { if (pos <= K[i + 1][0]) { a = K[i]; b = K[i + 1]; break; } a = b = K[K.length - 1]; }
     const t = a === b ? 0 : lisse(borne((pos - a[0]) / (b[0] - a[0])));
     const p = a.map((v, i) => entre(v, b[i], t));
-    // Le tour : un seul mouvement continu (il accélère puis ralentit), indépendant des gros plans.
-    if (pos > S0 && pos < S1) p[4] = entre(A0, A1, lisse(lisse((pos - S0) / (S1 - S0))));
     return p;
   }
   function placer(p, e, temps) {

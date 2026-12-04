@@ -262,7 +262,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   const MOMENTS = [null, vote, billets, villes, programme, budget];
   const FINS = [(o) => capture('qg', o), (o) => vote(1, o), (o) => billets(1, o), (o) => villes(1, o), (o) => programme(1, o), (o) => budget(1, o)];
 
-  // Heure, réseau, batterie et île, par-dessus tout.
+  // Heure, réseau et batterie, par-dessus tout.
   function barre(clair) {
     const c = clair ? '#fff' : '#1A1033';
     ctx.fillStyle = c; ctx.strokeStyle = c;
@@ -273,7 +273,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     ctx.lineWidth = 2.5; ctx.globalAlpha = 0.45; arrondi(622, 44, 50, 24, 7); ctx.stroke(); ctx.globalAlpha = 1;
     arrondi(626, 48, 38, 16, 4); ctx.fill();
     arrondi(675, 51, 4, 10, 2); ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#000'; arrondi(L / 2 - 112, 20, 224, 66, 33); ctx.fill();
+    // L'île (Dynamic Island) n'est pas dessinée ici : le modèle a la sienne, avec la caméra.
   }
 
   // Version calme (« Réduire les animations ») : pas d'animation dans l'écran, seulement un fondu d'un écran à l'autre.
@@ -330,7 +330,9 @@ export async function lancer({ toile, zone, etat, calme }) {
   // ---------- Poses du téléphone : [progression, centre x, centre y (part de l'écran), hauteur (part de l'écran), rotations y, x, z] ----------
   // Ouverture : de dos. Puis il se retourne (gros plan sur les objectifs, la tranche) jusqu'au QG de face.
   // Ensuite, à chaque partie : le téléphone en entier, vu de biais, qui pivote d'un côté à l'autre.
-  const A0 = PI - 0.8, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
+  // L'ouverture montre l'app tout de suite (de face, un peu tournée vers le titre). En descendant, il fait un tour
+  // complet : on passe sur le dos (gros plan sur les objectifs), puis il revient de face sur le QG.
+  const A0 = -0.38, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
   // Les plans de chaque partie : le téléphone arrive en se déplaçant (un peu penché, l'écran toujours tourné vers nous),
   // puis on zoome sur ce qui se passe à l'écran, puis on recule pour le voir en entier, et il repart vers le plan suivant.
   // PLANS : [rotation y, x, z, taille, côté] ; côté = -1 à gauche, +1 à droite (l'écran se tourne alors vers le centre).
@@ -373,11 +375,12 @@ export async function lancer({ toile, zone, etat, calme }) {
       const hfM = Math.min(0.58, (bas - haut) * 0.8), cyM = (haut + bas) / 2;
       const hfQG = Math.min(0.66, 1 - 2 * haut);
       K.push(
-        [0, 0.56, cyHero, 0.58, A0, 0.1, -0.12],
-        [S0, 0.55, cyHero - 0.02, 0.6, A0, 0.1, -0.1],
-        [0.24, 0.5, 0.66, 0.98, 0, 0.26, -0.06],      // gros plan : les objectifs
-        [0.4, 0.5, 0.48, 0.7, 0, 0.06, -0.06],       // puis il tourne en entier, centré
-        [0.58, 0.5, 0.48, 0.68, 0, -0.04, 0.06],
+        [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
+        [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
+        [0.24, 0.5, 0.56, 0.72, 0, 0.12, -0.08],      // il se retourne…
+        [0.42, 0.5, 0.66, 0.98, 0, 0.26, -0.06],      // gros plan sur le dos : les objectifs
+        [0.56, 0.5, 0.48, 0.7, 0, 0.06, -0.06],       // puis il finit son tour, centré
+        [0.66, 0.5, 0.48, 0.68, 0, -0.04, 0.06],
         [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
       );
@@ -390,11 +393,12 @@ export async function lancer({ toile, zone, etat, calme }) {
     const hfMax = (libre - 60) / (0.485 * e.vh);
     const h = (v) => Math.min(v, hfMax);
     K.push(
-      [0, cxD, 0.58, h(0.82), A0, 0.1, -0.12],
-      [S0, cxD, 0.57, h(0.9), A0, 0.1, -0.1],
-      [0.24, 0.53, 0.72, 1.35, 0, 0.26, -0.06],     // gros plan : les objectifs
-      [0.4, 0.5, 0.5, 0.94, 0, 0.06, -0.06],       // puis il tourne en entier, centré
-      [0.58, 0.5, 0.5, 0.88, 0, -0.04, 0.06],
+      [0, cxD, 0.55, h(0.82), A0, 0.06, -0.05],
+      [S0, cxD, 0.55, h(0.86), A0, 0.06, -0.05],
+      [0.24, 0.52, 0.56, 0.96, 0, 0.12, -0.08],     // il se retourne…
+      [0.42, 0.53, 0.72, 1.35, 0, 0.26, -0.06],     // gros plan sur le dos : les objectifs
+      [0.56, 0.5, 0.5, 0.94, 0, 0.06, -0.06],       // puis il finit son tour, centré
+      [0.66, 0.5, 0.5, 0.88, 0, -0.04, 0.06],
       [S1, 0.5, 0.52, 0.8, A1 - 2 * PI, 0.02, 0],
       [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
     );

@@ -102,48 +102,6 @@ etroit.addEventListener('change', remesurer);
 document.fonts?.ready.then(remesurer);
 remesurer();
 
-// ---------- D'une étape à l'autre ----------
-// Quand on lâche la page entre deux étapes, elle continue toute seule jusqu'à l'étape suivante (dans le sens où l'on
-// allait) : on ne reste jamais coincé entre deux. Les étapes : le titre, le QG de face, puis chaque partie, une fois
-// son animation jouée. Pas en « Réduire les animations », ni après le récit.
-const ETAPES = [0, 0.82, 1.74, 2.74, 3.74, 4.74, 5.74];
-const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B[i] + (B[i + 1] - B[i]) * (p - i); };
-let geste = false, doigt = false, sens = 1, dernierY = scrollY, finGeste = 0, auto = 0;
-const arreterAuto = () => { if (auto) { cancelAnimationFrame(auto); auto = 0; document.documentElement.style.scrollBehavior = ''; } };
-const debutGeste = () => { geste = true; arreterAuto(); };
-function allerDoucement(y) {
-  const y0 = scrollY, d = y - y0, duree = Math.min(1100, 500 + Math.abs(d) * 0.45), t0 = performance.now();
-  document.documentElement.style.scrollBehavior = 'auto';   // sinon le défilement doux du navigateur se mêle au nôtre
-  const pas = (t) => {
-    const k = Math.min(1, (t - t0) / duree), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    scrollTo({ top: y0 + d * e, behavior: 'instant' });
-    if (k < 1) auto = requestAnimationFrame(pas); else { auto = 0; dernierY = scrollY; document.documentElement.style.scrollBehavior = ''; }
-  };
-  auto = requestAnimationFrame(pas);
-}
-function finDuGeste() {
-  if (!geste || doigt || auto || calme.matches) return;
-  geste = false;
-  const p = progression(), fin = ETAPES[ETAPES.length - 1];
-  if (scrollY > B[B.length - 1] || (p >= fin && sens > 0)) return;      // après le récit : défilement libre
-  const cible = sens > 0 ? ETAPES.find((e) => e > p + 0.02) : [...ETAPES].reverse().find((e) => e < p - 0.02);
-  if (cible !== undefined) allerDoucement(versY(cible));
-}
-const attendreFin = () => { clearTimeout(finGeste); finGeste = setTimeout(finDuGeste, 170); };
-addEventListener('wheel', () => { debutGeste(); attendreFin(); }, { passive: true });
-addEventListener('touchstart', () => { doigt = true; debutGeste(); }, { passive: true });
-addEventListener('touchend', () => { doigt = false; attendreFin(); }, { passive: true });
-addEventListener('touchcancel', () => { doigt = false; attendreFin(); }, { passive: true });
-addEventListener('keydown', (e) => { if ([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) debutGeste(); });
-addEventListener('scroll', () => {
-  if (auto) return;
-  if (scrollY !== dernierY) sens = scrollY > dernierY ? 1 : -1;
-  dernierY = scrollY;
-  if (geste) attendreFin();
-}, { passive: true });
-// Un lien vers une partie (« Voir comment ça marche »…) va exactement où il pointe.
-document.addEventListener('click', (e) => { if (e.target.closest?.('a[href^="#"]')) { geste = false; arreterAuto(); } });
-
 // ---------- Le fond : des avions qui volent d'une ville à l'autre ----------
 import('./vols.js' + V).then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression, titre: heroTexte })).catch(() => {});
 

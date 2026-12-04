@@ -18,7 +18,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   rendu.outputColorSpace = THREE.SRGBColorSpace;
   rendu.toneMapping = THREE.ACESFilmicToneMapping;
   rendu.toneMappingExposure = 1.1;
-  let ratio = Math.min(window.devicePixelRatio || 1, 2);
+  let ratio = Math.min(window.devicePixelRatio || 1, 3);
   rendu.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
@@ -50,8 +50,8 @@ export async function lancer({ toile, zone, etat, calme }) {
   const texture = new THREE.CanvasTexture(ecran);
   texture.flipY = false;                      // l'écran du modèle a v = 0 en haut
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.anisotropy = rendu.capabilities.getMaxAnisotropy();
 
   const vitres = [];
@@ -96,7 +96,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     qg: { f: 'qg.jpg', bas: 140, clair: true },
     vote: { f: 'vote.jpg', bas: 140 },
     vote2: { f: 'vote2.jpg', bas: 140 },
-    verdict: { f: 'verdict.jpg', bas: 218, clair: true, masque: [8, 1580, 100, 104] },
+    verdict: { f: 'verdict.jpg', bas: 218, clair: true },
     billets: { f: 'billets-long.jpg', bas: 130, clair: true },
     villes: { f: 'villes.jpg', bas: 168, clair: true },
     programme: { f: 'programme.jpg', bas: 168 },
@@ -117,9 +117,14 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Unités : la toile fait 780 de large (comme les captures) ; HU = sa hauteur dans ces unités.
   // Le haut (ST) reçoit l'heure et l'île, comme sur un vrai iPhone ; les captures commencent dessous.
   const L = 780, RAPPORT = 0.4606;            // largeur / hauteur de la surface d'écran du modèle
-  const HU = Math.round(L / RAPPORT), ST = 110, FOND = '#F6F6F9';
+  // Les captures font 390 × 755 points (l'écran d'un iPhone moins l'heure et la barre d'accueil), en 3x.
+  // En haut (ST) : l'heure et l'île ; en bas (BAS_IOS) : la barre d'accueil. Ainsi rien n'est rogné par les coins.
+  const HU = Math.round(L / RAPPORT), BAS_IOS = 68, ST = HU - BAS_IOS - 1510, FOND = '#F6F6F9';
+  // Dessine une partie d'une capture, en unités de 780 de large (les captures sont en 1170).
+  const img = (im, sx, sy, sw, sh, dx, dy, dw, dh) => { const f = im.naturalWidth / L; ctx.drawImage(im, sx * f, sy * f, sw * f, sh * f, dx, dy, dw, dh); };
+  const hauteur = (im) => im.naturalHeight * L / im.naturalWidth;
 
-  // Dessine une capture : contenu (défilable), bande du haut étirée sous l'heure, barre du bas fixée en bas.
+  // Dessine une capture : contenu (défilable), bande du haut étirée sous l'heure, barre du bas, barre d'accueil.
   function capture(nom, o = {}) {
     const e = ECR[nom], im = IMG[nom];
     ctx.save();
@@ -128,15 +133,17 @@ export async function lancer({ toile, zone, etat, calme }) {
     ctx.fillStyle = FOND;
     ctx.fillRect(0, 0, L, HU);
     if (!charge(nom)) { ctx.restore(); return; }
-    const H = im.naturalHeight, sc = o.defile || 0, h = H - e.bas;
-    ctx.drawImage(im, 0, sc, L, 2, 0, 0, L, ST + 1);
+    const H = hauteur(im), sc = o.defile || 0, h = H - e.bas, bas = HU - BAS_IOS - e.bas;
+    img(im, 0, sc, L, 2, 0, 0, L, ST + 1);
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, ST, L, HU - ST - e.bas); ctx.clip();
+    ctx.beginPath(); ctx.rect(0, ST, L, bas - ST); ctx.clip();
     ctx.translate(0, ST - sc);
-    if (o.contenu) o.contenu(im, h); else ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+    if (o.contenu) o.contenu(im, h); else img(im, 0, 0, L, h, 0, 0, L, h);
     ctx.restore();
-    ctx.drawImage(im, 0, h, L, e.bas, 0, HU - e.bas, L, e.bas);
-    if (e.masque) { const [x, y, w, hh] = e.masque; ctx.fillStyle = FOND; ctx.fillRect(x, HU - (H - y), w, hh); }
+    img(im, 0, h, L, e.bas, 0, bas, L, e.bas);
+    img(im, 0, H - 2, L, 2, 0, HU - BAS_IOS - 1, L, BAS_IOS + 1);
+    ctx.fillStyle = 'rgba(16,10,30,0.88)';
+    ctx.beginPath(); ctx.roundRect(L / 2 - 134, HU - 30, 268, 10, 5); ctx.fill();
     ctx.restore();
   }
 
@@ -156,16 +163,16 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
   // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
-  const CARTE = [47, 447, 684, 836], R_CARTE = 46;
+  const CARTE = [48, 408, 684, 734], R_CARTE = 46;
   function vote(l, o = {}) {
     const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
     const fondVote = (oo) => {
       if (sw <= 0) return capture('vote', oo);
       capture('vote2', { ...oo, contenu: (im, h) => {
-        ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+        img(im, 0, 0, L, h, 0, 0, L, h);
         // Le cœur s'enfonce puis remonte au moment du swipe.
         const p = Math.sin(PI * borne(sw / 0.5));
-        if (p > 0 && charge('vote')) { const s = 1 - 0.1 * p, cx = 481, cy = 1428, r = 100; ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.drawImage(IMG.vote2, cx - r, cy - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r); ctx.restore(); }
+        if (p > 0 && charge('vote')) { const s = 1 - 0.1 * p, cx = 474, cy = 1244, r = 70; ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); img(IMG.vote2, cx - r, cy - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r); ctx.restore(); }
         if (!charge('vote')) return;
         const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
         const [x, y, w, hc] = CARTE, px = x + w / 2, py = y + hc + 260;
@@ -177,7 +184,7 @@ export async function lancer({ toile, zone, etat, calme }) {
         arrondi(x, y, w, hc, R_CARTE); ctx.fillStyle = '#fff'; ctx.fill();
         ctx.shadowColor = 'transparent';
         ctx.clip();
-        ctx.drawImage(IMG.vote, x, y, w, hc, x, y, w, hc);
+        img(IMG.vote, x, y, w, hc, x, y, w, hc);
         ctx.restore();
       } });
     };
@@ -191,10 +198,10 @@ export async function lancer({ toile, zone, etat, calme }) {
   function billets(l, o = {}) {
     const monte = doux(l / 0.34), sc = doux((l - 0.56) / 0.22) * 280;
     capture('billets', { ...o, defile: sc, contenu: (im, h) => {
-      ctx.drawImage(im, 0, 0, L, 392, 0, 0, L, 392);
+      img(im, 0, 0, L, 392, 0, 0, L, 392);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 392, L, h); ctx.clip();
       ctx.globalAlpha = 0.35 + 0.65 * monte;
-      ctx.drawImage(im, 0, 392, L, h - 392, 0, 392 + (1 - monte) * 260, L, h - 392);
+      img(im, 0, 392, L, h - 392, 0, 392 + (1 - monte) * 260, L, h - 392);
       ctx.restore();
     } });
   }
@@ -203,29 +210,29 @@ export async function lancer({ toile, zone, etat, calme }) {
   function villes(l, o = {}) {
     const p = doux((l - 0.22) / 0.3);
     capture('villes', { ...o, contenu: (im, h) => {
-      ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+      img(im, 0, 0, L, h, 0, 0, L, h);
       if (p >= 1) return;
       const [x, y, w, hc] = PORTO;
       ctx.fillStyle = FOND; ctx.fillRect(x - 8, y - 6, w + 16, hc + 12);
       ctx.save(); ctx.translate((1 - p) * 820, 0); ctx.globalAlpha = 0.4 + 0.6 * p;
-      arrondi(x, y, w, hc, R_PORTO); ctx.clip(); ctx.drawImage(im, x, y, w, hc, x, y, w, hc); ctx.restore();
+      arrondi(x, y, w, hc, R_PORTO); ctx.clip(); img(im, x, y, w, hc, x, y, w, hc); ctx.restore();
     } });
   }
   // Programme : on passe d'un jour à Lisbonne à un jour à Porto.
   function programme(l, o = {}) {
     const p = doux((l - 0.42) / 0.26), coupe = 478;
     capture('programme', { ...o, contenu: (im, h) => {
-      ctx.drawImage(im, 0, 0, L, coupe, 0, 0, L, coupe);
-      if (p > 0 && charge('porto')) { ctx.globalAlpha = p; ctx.drawImage(IMG.porto, 0, 0, L, coupe, 0, 0, L, coupe); ctx.globalAlpha = 1; }
+      img(im, 0, 0, L, coupe, 0, 0, L, coupe);
+      if (p > 0 && charge('porto')) { ctx.globalAlpha = p; img(IMG.porto, 0, 0, L, coupe, 0, 0, L, coupe); ctx.globalAlpha = 1; }
       ctx.save(); ctx.beginPath(); ctx.rect(0, coupe, L, h); ctx.clip();
-      ctx.drawImage(im, 0, coupe, L, h - coupe, -p * L, coupe, L, h - coupe);
-      if (p > 0 && charge('porto')) ctx.drawImage(IMG.porto, 0, coupe, L, h - coupe, (1 - p) * L, coupe, L, h - coupe);
+      img(im, 0, coupe, L, h - coupe, -p * L, coupe, L, h - coupe);
+      if (p > 0 && charge('porto')) img(IMG.porto, 0, coupe, L, h - coupe, (1 - p) * L, coupe, L, h - coupe);
       ctx.restore();
     } });
   }
   // Budget : on voit d'abord les dépenses, puis tout remonte dans le récap « Qui doit quoi ».
   function budget(l, o = {}) {
-    const max = 2700 - (HU - ST - 300);
+    const im = IMG.budget, max = charge('budget') ? (hauteur(im) - 300) - (HU - ST - 300 - BAS_IOS) : 0;
     capture('budget', { ...o, defile: max * (1 - doux((l - 0.22) / 0.4)) });
   }
   const MOMENTS = [null, vote, billets, villes, programme, budget];
@@ -307,14 +314,14 @@ export async function lancer({ toile, zone, etat, calme }) {
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
-      const hfM = Math.min(0.64, (bas - haut) * 0.88), cyM = (haut + bas) / 2;
-      const hfQG = Math.min(0.74, 1 - 2 * haut);
+      const hfM = Math.min(0.58, (bas - haut) * 0.8), cyM = (haut + bas) / 2;
+      const hfQG = Math.min(0.66, 1 - 2 * haut);
       K.push(
-        [0, 0.56, cyHero, 0.64, A0, 0.1, -0.12],
-        [S0, 0.55, cyHero - 0.02, 0.68, A0, 0.1, -0.1],
-        [0.24, 0.5, 0.8, 1.35, 0, 0.26, -0.06],      // gros plan : les objectifs
-        [0.4, 0.5, 0.48, 0.8, 0, 0.06, -0.06],       // puis il tourne en entier, centré
-        [0.58, 0.5, 0.48, 0.76, 0, -0.04, 0.06],
+        [0, 0.56, cyHero, 0.58, A0, 0.1, -0.12],
+        [S0, 0.55, cyHero - 0.02, 0.6, A0, 0.1, -0.1],
+        [0.24, 0.5, 0.66, 0.98, 0, 0.26, -0.06],      // gros plan : les objectifs
+        [0.4, 0.5, 0.48, 0.7, 0, 0.06, -0.06],       // puis il tourne en entier, centré
+        [0.58, 0.5, 0.48, 0.68, 0, -0.04, 0.06],
         [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
         [0.95, 0.5, cyM, hfM, -0.36, 0.12, 0.04],
@@ -335,23 +342,23 @@ export async function lancer({ toile, zone, etat, calme }) {
     const hfMax = (libre - 60) / (0.485 * e.vh);
     const h = (v) => Math.min(v, hfMax);
     K.push(
-      [0, cxD, 0.6, h(0.98), A0, 0.1, -0.12],
-      [S0, cxD, 0.59, h(1.02), A0, 0.1, -0.1],
-      [0.24, 0.54, 0.86, 1.9, 0, 0.26, -0.06],     // gros plan : les objectifs
-      [0.4, 0.5, 0.5, 1.08, 0, 0.06, -0.06],       // puis il tourne en entier, centré
-      [0.58, 0.5, 0.5, 1.0, 0, -0.04, 0.06],
-      [S1, 0.5, 0.52, 0.88, A1 - 2 * PI, 0.02, 0],
-      [0.84, 0.5, 0.52, 0.88, -0.06, 0.02, 0],
-      [0.95, cxD, 0.54, h(0.84), -0.4, 0.14, 0.05],
-      [1, cxD, 0.54, h(0.84), -0.4, 0.14, 0.05],
+      [0, cxD, 0.58, h(0.82), A0, 0.1, -0.12],
+      [S0, cxD, 0.57, h(0.9), A0, 0.1, -0.1],
+      [0.24, 0.53, 0.72, 1.35, 0, 0.26, -0.06],     // gros plan : les objectifs
+      [0.4, 0.5, 0.5, 0.94, 0, 0.06, -0.06],       // puis il tourne en entier, centré
+      [0.58, 0.5, 0.5, 0.88, 0, -0.04, 0.06],
+      [S1, 0.5, 0.52, 0.8, A1 - 2 * PI, 0.02, 0],
+      [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
+      [0.95, cxD, 0.54, h(0.78), -0.4, 0.14, 0.05],
+      [1, cxD, 0.54, h(0.78), -0.4, 0.14, 0.05],
     );
     for (let i = 1; i <= 5; i++) {
       const s = i % 2 ? 1 : -1;
-      K.push([i + 0.2, cxD, 0.54, h(0.84), s * 0.5, 0.16, -s * 0.06],
-        [i + 0.45, cxD, 0.54, h(0.88), s * 0.14, -0.06, s * 0.03], [i + 0.65, cxD, 0.54, h(0.88), -s * 0.1, -0.05, 0],
-        [i + 0.88, cxD, 0.54, h(0.84), -s * 0.45, 0.14, s * 0.06]);
+      K.push([i + 0.2, cxD, 0.54, h(0.78), s * 0.5, 0.16, -s * 0.06],
+        [i + 0.45, cxD, 0.54, h(0.82), s * 0.14, -0.06, s * 0.03], [i + 0.65, cxD, 0.54, h(0.82), -s * 0.1, -0.05, 0],
+        [i + 0.88, cxD, 0.54, h(0.78), -s * 0.45, 0.14, s * 0.06]);
     }
-    K.push([6, cxD, 0.54, h(0.84), 0.3, 0.1, -0.04]);
+    K.push([6, cxD, 0.54, h(0.78), 0.3, 0.1, -0.04]);
     return K;
   }
   function pose(pos, e) {
@@ -391,7 +398,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     camera.updateProjectionMatrix();
     // Toile de l'écran : à peu près la taille où on la voit, pour que les captures restent nettes.
     const vu = (0.073 / 0.163) * 0.9 * h * ratio;
-    const W = Math.round(borne(vu, 420, 780) / 2) * 2;
+    const W = Math.round(borne(vu, 600, 1170) / 2) * 2;
     if (W !== ecran.width) { ecran.width = W; ecran.height = Math.round(W / RAPPORT); texture.dispose(); }
     besoin = true;
     return e;
@@ -425,7 +432,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       rendu.render(scene, camera);
       dernierePose = cleP; besoin = false;
       // Si les images tardent, on baisse la résolution (téléphones modestes).
-      if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.026 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
+      if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.03 && ratio > 1.5) { ratio = Math.max(1.5, ratio - 0.25); rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
       if (!toile.classList.contains('pret')) toile.classList.add('pret');
     }
     const fonduCalme = calme.matches && performance.now() - fonduDebut < 400;

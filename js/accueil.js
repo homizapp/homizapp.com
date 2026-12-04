@@ -100,6 +100,9 @@ etroit.addEventListener('change', remesurer);
 document.fonts?.ready.then(remesurer);
 remesurer();
 
+// ---------- Le fond : des avions qui volent d'une ville à l'autre ----------
+import('./vols.js').then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression })).catch(() => {});
+
 // ---------- L'iPhone en 3D ----------
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const sans3d = () => document.documentElement.classList.add('sans-3d');

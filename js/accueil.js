@@ -11,6 +11,8 @@ const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
 const textes = blocs.slice(1).map((m) => m.querySelector('.texte'));   // le QG et chaque partie
+// Où est le téléphone sur ordinateur, pour le QG puis chaque partie : 1 = à droite (texte à gauche), -1 = à gauche.
+const cotes = blocs.slice(1).map((m) => (m.classList.contains('droite') ? -1 : 1));
 const secours = [...document.querySelectorAll('#secours img')];
 
 // La page s'ouvre toujours en haut, sauf si on arrive par un lien vers une partie (#vote…).
@@ -22,7 +24,7 @@ const lisse = (t) => t * t * (3 - 2 * t);
 
 // ---------- Mesures ----------
 // Bornes du défilement : on passe au moment suivant quand son texte arrive aux 6/10 de l'écran.
-let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, heroBas = 0, hautTextes = 0;
+let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0;
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
   vh = scene.clientHeight || innerHeight; vw = innerWidth;
@@ -33,7 +35,10 @@ function mesurer() {
   textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? hautTextes : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
-  texteDroite = mobile ? 0 : Math.max(...textes.map((t) => t.getBoundingClientRect().right), heroTexte.getBoundingClientRect().right);
+  // Sur ordinateur : la place libre à droite des textes de gauche, et à gauche des textes de droite.
+  const aDroite = (t) => t.closest('.moment').classList.contains('droite');
+  texteDroite = mobile ? 0 : Math.max(...textes.filter((t) => !aDroite(t)).map((t) => t.getBoundingClientRect().right), heroTexte.getBoundingClientRect().right);
+  texteGauche = mobile ? vw : Math.min(vw, ...textes.filter(aDroite).map((t) => t.getBoundingClientRect().left));
   heroBas = heroTexte.getBoundingClientRect().bottom + scrollY;
   poserCrans(mobile);
 }
@@ -89,7 +94,7 @@ function peindre(pos) {
   s.setProperty('--ly', (mobile ? (pos < 0.5 ? 72 : 38) : A[4] + (Bf[4] - A[4]) * t) + '%');
   s.setProperty('--lumiere', (A[5] + (Bf[5] - A[5]) * t).toFixed(3));
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
-  s.setProperty('--rose', (0.5 * lisse(borne((pos - 0.15) / 0.45)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
+  s.setProperty('--rose', (0.78 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }
 
 // ---------- À chaque image : fond, titre qui s'efface, barre du haut, téléphone de secours ----------
@@ -105,12 +110,15 @@ function maj() {
   }
   // Passation des textes : un seul à la fois. Celui qui s'en va s'efface dès qu'il quitte sa place ; le suivant
   // n'apparaît qu'en arrivant près de la sienne. Même arrêté entre deux, on ne voit jamais deux textes collés.
-  if (!calme.matches) for (const t of textes) {
+  if (!calme.matches) textes.forEach((t, k) => {
     const place = parseFloat(t.style.getPropertyValue('--haut-texte')) || 0;
     const ecart = t.getBoundingClientRect().top - place;
-    const op = ecart < 0 ? 1 - -ecart / 80 : 1 - (ecart - 50) / 130;
+    let op = ecart < 0 ? 1 - -ecart / 80 : 1 - (ecart - 50) / 130;
+    // Sur ordinateur, quand la partie suivante a son texte de l'autre côté, le téléphone traverse l'écran
+    // (de 0,88 à 0,99) : le texte s'efface juste avant, pour que le téléphone ne passe jamais dessus.
+    if (!etroit.matches && cotes[k + 1] !== undefined && cotes[k + 1] !== cotes[k]) op = Math.min(op, 1 - lisse(borne((pos - k - 0.82) / 0.06)));
     t.style.opacity = op >= 1 ? '' : Math.max(0, op).toFixed(3);
-  }
+  });
   const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);
@@ -153,7 +161,7 @@ else {
   import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
-      etat: () => ({ pos: progression(), mobile: etroit.matches, vw, vh, texteDroite, heroBas, hautTextes }),
+      etat: () => ({ pos: progression(), mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, cotes }),
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });
 }

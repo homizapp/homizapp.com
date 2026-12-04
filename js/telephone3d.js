@@ -456,31 +456,35 @@ export async function lancer({ toile, zone, etat, calme }) {
   // la carte du vote, le billet, la ville de Porto, la première activité, la liste du budget (qui défile).
   const ZOOM = [-0.03, -0.13, -0.12, -0.1, -0.04];
   // lim (téléphone) : [haut, bas] de la place libre entre la barre du haut et le texte ; le zoom n'en sort jamais.
-  function suite(K, e, cx, cy, hf, zoom, ecart, lim) {
-    const plan = (pos, [ry, rx, rz, g, cote]) => {
-      // Sur grand écran le téléphone est à droite du texte : l'écran ne se détourne jamais trop vers la droite.
-      const r = e.mobile ? ry : (ry > 0 ? ry * 0.55 : ry);
-      K.push([pos, cx + cote * ecart, cy, hf * g, r, rx, rz]);
+  // cxDe(i) : le centre du téléphone pour le QG (0) et chaque partie (1 à 5) ; cotes[i] = 1 s'il est à droite
+  // (texte à gauche), -1 s'il est à gauche (texte à droite). Sur ordinateur, il est toujours tourné vers le texte.
+  function suite(K, e, cxDe, cy, hf, zoom, ecart, lim) {
+    const cote = (i) => (e.mobile ? 1 : e.cotes?.[i] ?? 1);
+    const vers = (i, v) => (e.mobile ? v : -cote(i) * Math.abs(v));            // une rotation tournée vers le texte
+    const plan = (pos, [ry, rx, rz, g, c], i) => {
+      const r = e.mobile ? ry : vers(i, Math.abs(ry) * 0.7 + 0.04);
+      K.push([pos, cxDe(i) + c * ecart, cy, hf * g, r, rx, rz]);
     };
-    plan(0.95, PLANS[0]); plan(1, PLANS[0]);
+    plan(0.95, PLANS[0], 1); plan(1, PLANS[0], 1);
     for (let i = 1; i <= 5; i++) {
-      const hz = hf * zoom, fy = ZOOM[i - 1], s = i % 2 ? 1 : -1;
+      const hz = hf * zoom, fy = ZOOM[i - 1], s = i % 2 ? 1 : -1, cx = cxDe(i);
       const cz = (v) => {              // le point zoomé arrive à la hauteur voulue
         const c = v - fy * hz;
         return lim ? borne(c, lim[0] + hz * 0.52, lim[1] - hz * 0.52) : c;
       };
-      plan(i + 0.1, PLANS[i - 1]);
+      plan(i + 0.1, PLANS[i - 1], i);
+      const arret = e.mobile ? -0.06 : vers(i, 0.17);
       K.push(
-        [i + 0.3, cx, cz(cy - 0.04), hz, s * 0.1, -0.04, s * 0.02],           // zoom sur l'écran
-        [i + 0.5, cx, cz(cy - 0.04), hz * 1.04, -s * 0.06, -0.02, 0],        // il glisse doucement
-        // On recule : le téléphone en entier, bien au centre de sa place, l'écran un peu tourné vers le texte
-        // (sur ordinateur, le texte est à gauche). Il reste ainsi à l'arrêt de la partie (i + 0,82 sur téléphone).
-        [i + 0.7, cx, cy, hf * 1.02, e.mobile ? -0.06 : -0.13, 0.03, 0],
-        [i + 0.88, cx, cy, hf * 1.02, e.mobile ? -0.06 : -0.13, 0.03, 0],
+        [i + 0.3, cx, cz(cy - 0.04), hz, e.mobile ? s * 0.1 : vers(i, 0.1), -0.04, s * 0.02],    // zoom sur l'écran
+        [i + 0.5, cx, cz(cy - 0.04), hz * 1.04, e.mobile ? -s * 0.06 : vers(i, 0.05), -0.02, 0], // il glisse doucement
+        // On recule : le téléphone en entier, l'écran tourné vers le texte, en perspective. Il reste ainsi à
+        // l'arrêt de la partie (i + 0,82 sur téléphone), puis part vers la place de la partie suivante.
+        [i + 0.7, cx, cy, hf * 1.02, arret, 0.03, 0],
+        [i + 0.88, cx, cy, hf * 1.02, arret, 0.03, 0],
       );
-      plan(i + 0.97, PLANS[i]);
+      plan(i + 0.99, PLANS[i], Math.min(5, i + 1));
     }
-    plan(6, PLANS[5]);
+    plan(6, PLANS[5], 5);
   }
   function poses(e) {
     const K = [];
@@ -496,13 +500,14 @@ export async function lancer({ toile, zone, etat, calme }) {
         [0.84, 0.5, cyM, hfM, -0.06, 0.02, 0],
       );
       // Sur téléphone, le zoom reste entre la barre du haut et l'encadré de texte (rien ne passe dessous).
-      suite(K, e, 0.5, cyM, hfM, Math.min(1.55, (bas - haut) / hfM / 1.04), 0.08, [haut, bas]);
+      suite(K, e, () => 0.5, cyM, hfM, Math.min(1.55, (bas - haut) / hfM / 1.04), 0.08, [haut, bas]);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
     // le titre est parti : le téléphone a tout l'écran.
     const libre = e.vw - e.texteDroite, cxD = (e.texteDroite + e.vw) / 2 / e.vw;
-    const hfMax = (libre - 60) / (0.485 * e.vh);
+    const libreG = e.texteGauche ?? e.vw, cxG = libreG / 2 / e.vw;          // la place à gauche des textes de droite
+    const hfMax = (Math.min(libre, libreG) - 60) / (0.485 * e.vh);
     const h = (v) => Math.min(v, hfMax);
     K.push(
       [0, cxD, 0.55, h(0.82), A0, 0.06, -0.05],
@@ -517,7 +522,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     );
     // Le téléphone peut se déplacer dans la place libre à droite du texte.
     const ecart = Math.max(0, Math.min(0.03, ((libre - largeur) / 2 - 40) / e.vw));   // il ne part jamais trop à droite
-    suite(K, e, cxD, 0.54, hd, 1.6, ecart);
+    suite(K, e, (i) => ((e.cotes?.[i] ?? 1) < 0 ? cxG : cxD), 0.54, hd, 1.6, ecart);
     return K;
   }
   function pose(pos, e) {

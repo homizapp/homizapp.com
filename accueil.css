@@ -91,6 +91,8 @@ html { scroll-behavior: smooth; }
 .moment.tourne { height: 110vh; height: 110svh; }
 #vote { height: 240vh; height: 240svh; }
 .moment .texte { position: sticky; top: var(--haut-texte, 24vh); max-width: min(480px, 40vw); padding-top: 12px; }
+/* Sur ordinateur, certaines parties ont leur texte à droite : le téléphone passe alors à gauche (tourné vers le texte). */
+.moment.droite .texte { margin-left: auto; }
 .chiffre { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
 .chiffre .compteur { font-weight: 800; font-style: italic; font-size: clamp(80px, 9vw, 150px); line-height: .8; letter-spacing: -.06em; color: #fff; padding-right: .08em; font-variant-numeric: tabular-nums; }
 .chiffre small { font-size: 14px; line-height: 1.4; font-weight: 600; color: #fff; padding-bottom: 6px; }

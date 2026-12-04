@@ -39,7 +39,10 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* ---------- Le récit ---------- */
 .recit { position: relative; color: #fff; --g: clamp(20px, 6vw, 96px); }
 /* La scène reste collée à l'écran pendant tout le récit ; les textes (.calques) passent par-dessus. */
-.scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0; }
+.scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: visible; z-index: 0; }
+/* Sur iPhone, quand les barres de Safari se replient en défilant, l'écran grandit : le fond et les avions vont
+   jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
+.scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;
   background:
     radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
@@ -53,7 +56,7 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 .fond::after { right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, rgba(255,40,130,.55), rgba(255,40,130,0)); animation: derive-b 23s ease-in-out infinite alternate; }
 @keyframes derive-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(38vw, 18vh, 0) scale(1.15); } 100% { transform: translate3d(12vw, 46vh, 0) scale(.9); } }
 @keyframes derive-b { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-34vw, -26vh, 0) scale(.88); } 100% { transform: translate3d(-8vw, -50vh, 0) scale(1.1); } }
-.vols { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vols { position: absolute; inset: 0; width: 100%; pointer-events: none; }
 .toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
 .toile.pret { opacity: 1; }
 .mot-fond { position: absolute; left: 50%; top: 92px; translate: -50% 0; display: flex; gap: .22em; line-height: .9; font-weight: 800; font-style: italic; letter-spacing: -.05em; font-size: clamp(96px, 14.5vw, 260px); pointer-events: none; user-select: none; white-space: nowrap; }
@@ -180,22 +183,12 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre { text-shadow: 0 2px 22px rgba(140, 16, 60, .3); }
 
 /* « Descends pour la suite » : en bas au centre, il apparaît quand on s'arrête de défiler, disparaît dès qu'on défile. */
-.indice { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 40;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; font-size: 12.5px; font-weight: 600;
-  text-shadow: 0 1px 10px rgba(120, 10, 50, .5); opacity: 0; pointer-events: none; transition: opacity .4s ease, translate .4s ease; }
-.indice ion-icon { font-size: 22px; animation: indice 1.6s ease-in-out infinite; }
-/* Sur ordinateur (souris) : une petite souris dont la molette descend, au lieu de la flèche. */
-.indice .souris { display: none; width: 24px; height: 38px; border: 2px solid #fff; border-radius: 14px; position: relative; margin-bottom: 6px; box-shadow: 0 2px 12px rgba(120,10,50,.35); }
-.indice .souris::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: molette 1.6s ease-in-out infinite; }
-@media (hover: hover) and (pointer: fine) {
-  .indice { font-size: 13.5px; bottom: 22px; }
-  .indice .souris { display: block; }
-  .indice ion-icon { display: none; }
-}
-@keyframes molette { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
-.indice.visible { opacity: .95; translate: -50% 0; }
-@keyframes indice { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-@media (prefers-reduced-motion: reduce) { .indice ion-icon, .indice .souris::after { animation: none; } .indice { transition: opacity .3s; translate: -50% 0; } }
+.indice { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 40;
+  color: #fff; opacity: 0; pointer-events: none; transition: opacity .5s ease, translate .5s ease; filter: drop-shadow(0 1px 6px rgba(120, 10, 50, .45)); }
+.indice svg { display: block; width: 34px; height: 14px; animation: indice 1.8s ease-in-out infinite; }
+.indice.visible { opacity: .9; translate: -50% 0; }
+@keyframes indice { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(6px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .indice svg { animation: none; } .indice { transition: opacity .3s; translate: -50% 0; } }
 
 /* Derrière chaque texte des parties : une lueur rose sans bord, qui calme les avions et les points derrière
    (on lit bien, sans voir de carré). Sur téléphone, elle est resserrée (voir plus haut). */

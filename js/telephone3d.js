@@ -492,11 +492,15 @@ export async function lancer({ toile, zone, etat, calme }) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
       const hfM = Math.min(0.58, (bas - haut) * 0.8), cyM = (haut + bas) / 2;
+      const hzM = Math.min(hfM * 1.75, (0.94 * e.vw) / (0.485 * e.vh));   // le gros plan, jamais plus large que l'écran
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        // Le QG : le téléphone se tourne vers nous au-dessus du texte « Le QG » (plus de gros plan sans texte).
-        [0.4, 0.5, cyM, hfM, -0.14, 0.04, 0.02],
+        // Le QG : gros plan sur le haut de l'écran (Lisbonne et Porto, les dates, les potes), puis le téléphone
+        // recule au-dessus du texte « Le QG », qui n'apparaît qu'à ce moment-là.
+        [0.22, 0.5, haut + hzM / 2 - 0.02, hzM, -0.08, 0.08, 0.02],
+        [0.42, 0.5, haut + hzM / 2 - 0.05, hzM * 1.03, 0.04, 0.05, 0],
+        [0.62, 0.5, cyM, hfM, -0.1, 0.03, 0.01],
         [0.84, 0.5, cyM, hfM, -0.06, 0.02, 0],
       );
       // Sur téléphone, le zoom reste entre la barre du haut et l'encadré de texte (rien ne passe dessous).

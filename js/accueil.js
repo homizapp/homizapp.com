@@ -102,6 +102,8 @@ const FONDS = [
   [4.6, '#FF348A', '#FF7A2E', 70, 44, 0.40],
   [5.6, '#F72F7F', '#FF791B', 66, 48, 0.42],
 ];
+let couleurHaut = '';
+const themeCouleur = document.querySelector('meta[name="theme-color"]');
 const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const melange = (a, b, t) => { const x = rvb(a), y = rvb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
 function peindre(pos) {
@@ -115,6 +117,15 @@ function peindre(pos) {
   s.setProperty('--lx', (mobile ? 50 : A[3] + (Bf[3] - A[3]) * t) + '%');
   s.setProperty('--ly', (mobile ? (pos < 0.5 ? 72 : 38) : A[4] + (Bf[4] - A[4]) * t) + '%');
   s.setProperty('--lumiere', (A[5] + (Bf[5] - A[5]) * t).toFixed(3));
+  // Le haut de l'écran sur iPhone (sous l'heure et la batterie) prend la couleur du fond, qui change en défilant ;
+  // une fois sorti de l'histoire (le récap, clair), il redevient clair.
+  const sorti = scrollY > recit.offsetTop + recit.offsetHeight - vh * 0.5;
+  const haut = sorti ? '#F6F6F9' : melange(A[1], Bf[1], t);
+  if (haut !== couleurHaut) {
+    couleurHaut = haut;
+    document.documentElement.style.setProperty('background', haut, 'important');
+    themeCouleur?.setAttribute('content', haut);
+  }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
   s.setProperty('--rose', (0.78 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }
@@ -151,7 +162,8 @@ function maj() {
   // le téléphone traverse vers 0,9 : le texte est déjà parti.
   const fin = scrollY - B.at(-1);                                   // après la dernière partie : le récap arrive
   textes.forEach((t, k) => {
-    const entree = k === 0 ? lisse(borne((pos - 0.06) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
+    // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
+    const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.52 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
     const sortie = k === textes.length - 1 ? 1 - borne(fin / (vh * 0.35)) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
     const op = calme.matches ? (Math.min(entree, sortie) > 0.5 ? 1 : 0) : Math.min(entree, sortie);
     t.style.opacity = op.toFixed(3);
@@ -176,7 +188,7 @@ let repos = 0;
 function montrerIndice() {
   indice.classList.remove('visible');
   clearTimeout(repos);
-  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', (p > 0.6 || !etroit.matches) && p < 5.85); }, 1200);
+  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', (p > 0.6 || !etroit.matches) && p < 5.85); }, 700);
 }
 const demander = () => { if (!boucle) boucle = requestAnimationFrame(lisser); };
 addEventListener('scroll', demander, { passive: true });

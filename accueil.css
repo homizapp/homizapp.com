@@ -217,6 +217,8 @@ html.textes-fixes .moment .texte { position: fixed; top: var(--haut-texte, 24vh)
 html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   html.textes-fixes .moment .texte, html.textes-fixes .moment.droite .texte { left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; }
+  /* Posé en bas, juste au-dessus de « Descends pour la suite » : il suit le bas de l'écran quand la barre de Safari se réduit. */
+  html.textes-fixes .moment .texte { top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 
 /* Safari sur iPhone (testé dans Safari du simulateur iOS 27.2) :
@@ -232,11 +234,12 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   .scene .fond, .scene .vols, .scene .toile { bottom: auto; height: calc(100svh - 40px); }
   .scene .fond, .scene .vols { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); }
   .scene .toile { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent); }
-  /* L'en-tête défile avec la page (collé en haut, Safari mélangeait son bouton blanc à la couleur derrière l'heure). */
-  .nav { position: absolute; }
   /* Le voile part de la couleur du document et passe au-dessus du fond, de la carte et de sa lueur d'horizon :
      le haut de la scène se raccorde ainsi à la barre de Safari (opaque, teintée de cette même couleur). */
   .scene .toile { z-index: 1; }
-  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 200px; pointer-events: none;
-    background: linear-gradient(to bottom, var(--bord, #FF5A55) max(60px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
+  /* L'en-tête reste en haut : Safari teinte la zone de l'heure d'après lui, il porte donc la couleur du haut de la page
+     (la même que le voile juste dessous : on ne le voit pas). */
+  .nav.defile { background-color: var(--haut, #FF5A55); }
+  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; pointer-events: none;
+    background: linear-gradient(to bottom, var(--bord, #FF5A55) max(84px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
 }

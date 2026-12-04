@@ -491,7 +491,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
-      const hfM = Math.min(0.58, (bas - haut) * 0.8), cyM = (haut + bas) / 2;
+      const hfM = Math.min(0.64, (bas - haut) * 0.97), cyM = (haut + bas) / 2;   // l'iPhone prend presque toute la place libre
       const hzM = Math.min(hfM * 1.75, (0.94 * e.vw) / (0.485 * e.vh));   // le gros plan, jamais plus large que l'écran
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],

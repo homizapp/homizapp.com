@@ -6,7 +6,7 @@ const V = new URL(import.meta.url).search;
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const etroit = matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1)');
 const $ = (s) => document.querySelector(s);
-const nav = $('#nav'), recit = $('#recit'), scene = $('#scene'), fond = $('#fond'), toile = $('#toile');
+const vols = $('#vols'), nav = $('#nav'), recit = $('#recit'), scene = $('#scene'), fond = $('#fond'), toile = $('#toile');
 const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
@@ -32,8 +32,11 @@ function mesurer() {
   const mobile = etroit.matches;
   // Les textes des moments : centrés en hauteur sur grand écran ; en bas de l'écran sur téléphone (sous l'iPhone).
   const hMax = Math.max(...textes.map((t) => t.offsetHeight));
-  hautTextes = mobile ? Math.max(vh * 0.52, vh - hMax - 46) : Math.max(90, (vh - hMax) / 2);
-  textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? hautTextes : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
+  // Sur téléphone, chaque texte est posé en bas, juste au-dessus de « Descends pour la suite » ; l'iPhone garde
+  // la place au-dessus du plus haut d'entre eux.
+  const basTexte = (t) => Math.max(vh * 0.5, vh - t.offsetHeight - 84);
+  hautTextes = mobile ? Math.min(...textes.map(basTexte)) : Math.max(90, (vh - hMax) / 2);
+  textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? basTexte(t) : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
   // Sur ordinateur : la place libre à droite des textes de gauche, et à gauche des textes de droite.
@@ -128,6 +131,7 @@ function peindre(pos) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
     document.body.style.setProperty('background', haut, 'important');
+    document.documentElement.style.setProperty('--haut', haut);
     themeCouleur?.setAttribute('content', haut);
     if (!sorti) { scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   }
@@ -161,16 +165,20 @@ function maj() {
   // (pas avec le défilement), pour rester en phase avec le téléphone. Quand le texte suivant est de l'autre côté,
   // le téléphone traverse vers 0,9 : le texte est déjà parti.
   const fin = scrollY - B.at(-1);                                   // après la dernière partie : le récap arrive
+  // Combien la partie blanche est déjà montée dans l'écran (mesuré à l'écran : juste aussi quand Safari réduit sa barre).
+  const monte = innerHeight - recit.getBoundingClientRect().bottom;
   textes.forEach((t, k) => {
     // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
     const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.52 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
-    const sortie = k === textes.length - 1 ? 1 - borne(fin / (vh * 0.35)) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
+    const sortie = k === textes.length - 1 ? Math.min(1 - borne(fin / (vh * 0.2)), 1 - borne((monte + vh * 0.12) / (vh * 0.12))) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
     const op = calme.matches ? (Math.min(entree, sortie) > 0.5 ? 1 : 0) : Math.min(entree, sortie);
     t.style.opacity = op.toFixed(3);
     t.style.translate = calme.matches ? '' : `0 ${((1 - entree) * 14 - (1 - sortie) * 10).toFixed(1)}px`;
     t.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
   });
-  const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
+  // À la fin, dès que la partie blanche monte, la carte (villes, avions) et le haut s'effacent : plus rien ne se chevauche.
+  vols.style.opacity = (1 - borne((monte + vh * 0.1) / (vh * 0.25))).toFixed(3);
+  const colle = monte > -vh * 0.05;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);
   const i = Math.min(blocs.length - 1, Math.max(1, Math.floor(pos) + 1));
@@ -187,7 +195,7 @@ const indice = $('#indice');
 function montrerIndice() {
   const p = progression();
   // Sur téléphone, tout en haut, le bouton « Voir comment ça marche » le dit déjà (et la flèche tomberait sur l'iPhone).
-  indice.classList.toggle('visible', (p > 0.15 || !etroit.matches) && p < 5.85);
+  indice.classList.toggle('visible', (p > 0.15 || !etroit.matches) && p < 5.85 && recit.getBoundingClientRect().bottom > innerHeight * 1.15);
 }
 const demander = () => { if (!boucle) boucle = requestAnimationFrame(lisser); };
 addEventListener('scroll', demander, { passive: true });

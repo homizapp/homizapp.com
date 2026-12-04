@@ -195,6 +195,10 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     // Les villes : un point et leur nom.
     ctx.textBaseline = 'middle';
     const places = [];                                  // les noms déjà posés : on n'en superpose jamais deux
+    // Les textes des parties visibles : aucun nom de ville ne passe dessous (ils se chevauchaient, surtout à la fin).
+    const haut0 = toile.getBoundingClientRect().top;
+    const textes = [...document.querySelectorAll('.moment .texte')].map((t) => [t.getBoundingClientRect(), +(t.style.opacity || 0)])
+      .filter(([, o]) => o > 0.02).map(([r, o]) => [r.left - 16, r.top - haut0 - 14, r.right + 16, r.bottom - haut0 + 14, o]);
     for (const [nom, [lon, lat]] of Object.entries(VILLES)) {
       const q = surCarte(lon, lat);
       if (!q || q.x < -80 || q.x > w + 80) continue;
@@ -207,8 +211,10 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
       ctx.font = `600 ${taille}px Poppins, system-ui, sans-serif`;
       const x = q.x + 8 * e, larg = ctx.measureText(nom).width;
       if (places.some(([a, b, c, d]) => x < c + 6 && x + larg + 6 > a && q.y - taille / 2 < d + 3 && q.y + taille / 2 + 3 > b)) continue;
+      const sous = textes.reduce((m, [a, b, c, d, o]) => (q.x - 6 < c && x + larg > a && q.y - taille < d && q.y + taille > b ? Math.max(m, o) : m), 0);
+      if (sous > 0.98) continue;
       places.push([x, q.y - taille / 2, x + larg, q.y + taille / 2]);
-      ctx.fillStyle = `rgba(255,255,255,${(0.7 * al).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255,255,255,${(0.7 * al * (1 - sous)).toFixed(3)})`;
       ctx.textAlign = 'left';
       ctx.fillText(nom, x, q.y - 1);
     }

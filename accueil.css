@@ -147,6 +147,9 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
   .hero-compteur { display: none; }
   .mot-fond { top: auto; bottom: 16%; flex-direction: column; align-items: center; gap: 0; font-size: clamp(90px, 30vw, 200px); }
   .moment { padding: 0 12px; overflow-x: clip; }
+  /* Sur téléphone, plus de défilement par partie : les animations du téléphone se déroulent plus lentement sous le doigt. */
+  .moment { height: 270vh; height: 270svh; }
+  .moment.tourne { height: 150vh; height: 150svh; }
   .moment .texte { max-width: 560px; margin: 0 auto; padding: 16px 20px 18px; }
   .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre { text-shadow: 0 1px 14px rgba(120, 10, 50, .45); }
   .chiffre { margin-bottom: 8px; gap: 10px; }

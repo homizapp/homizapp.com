@@ -40,28 +40,103 @@ function mesurer() {
   texteDroite = mobile ? 0 : Math.max(...textes.filter((t) => !aDroite(t)).map((t) => t.getBoundingClientRect().right), heroTexte.getBoundingClientRect().right);
   texteGauche = mobile ? vw : Math.min(vw, ...textes.filter(aDroite).map((t) => t.getBoundingClientRect().left));
   heroBas = heroTexte.getBoundingClientRect().bottom + scrollY;
-  poserCrans(true);
+  poserCrans();
 }
 
 // ---------- Une étape par geste (téléphone et ordinateur) ----------
-// Comme les sites qui racontent au défilement : un coup de molette, de trackpad ou de doigt mène à l'étape
-// suivante et s'y pose ; en tenant la barre de défilement, on navigue librement, puis ça se recale.
-// Un repère d'arrêt par écran complet : l'ouverture, le QG de face, puis chaque partie une fois son animation
-// finie (vote → gagnant, billet → code, …). Le défilement s'arrête toujours sur l'un d'eux, jamais entre deux.
+// Comme les sites qui racontent au défilement : un coup de molette, de trackpad, de doigt ou de clavier mène à
+// l'étape suivante. Le passage est animé par la page elle-même, en douceur (~1,4 s), pour qu'on ait le temps de
+// voir le téléphone tourner, la carte partir, le billet monter… En tenant la barre de défilement, on navigue
+// librement, puis la page se recale sur l'étape la plus proche (jamais bloquée entre deux).
+// Un arrêt par écran complet : l'ouverture, le QG, puis chaque partie une fois son animation finie.
 const ARRETS = [0, 0.84, 1.82, 2.82, 3.82, 4.82, 5.82];
 const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B[i] + (p - i) * (B[i + 1] - B[i]); };
-let crans = [];
-function poserCrans(actif) {
-  crans.forEach((c) => c.remove()); crans = [];
-  document.documentElement.classList.toggle('crans', actif);
-  if (!actif) return;
-  for (const p of ARRETS) {
-    const c = document.createElement('div');
-    c.className = 'cran'; c.setAttribute('aria-hidden', 'true');
-    c.style.top = Math.round(versY(p)) + 'px';
-    document.body.appendChild(c); crans.push(c);
-  }
+let arrets = [];                                   // en pixels, + le haut du récap (la sortie de l'histoire)
+function poserCrans() {
+  arrets = ARRETS.map((p) => Math.round(versY(p)));
+  const recap = $('#recap');
+  if (recap) arrets.push(Math.round(recap.getBoundingClientRect().top + scrollY));
 }
+let anim = null, finAnim = 0;
+const enHistoire = () => scrollY < arrets.at(-1) - 4;
+function allerVers(y, dureeMin = 0) {
+  if (anim) cancelAnimationFrame(anim.raf);
+  const de = scrollY, dist = y - de;
+  if (Math.abs(dist) < 2) return;
+  // Plus long pour un grand trajet, jamais trop court : on voit tout ce qui se passe entre deux étapes.
+  const duree = calme.matches ? 450 : Math.max(dureeMin, Math.min(1900, 900 + Math.abs(dist) * 0.35));
+  const t0 = performance.now(), doux = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const pas = (t) => {
+    const k = Math.min(1, (t - t0) / duree);
+    scrollTo({ top: de + dist * doux(k), behavior: 'instant' });
+    if (k < 1) anim.raf = requestAnimationFrame(pas); else { anim = null; finAnim = performance.now(); }
+  };
+  anim = { raf: requestAnimationFrame(pas), vers: y };
+}
+const ici = () => (anim ? anim.vers : scrollY);
+function etape(sens) {
+  const y = ici();
+  const cible = sens > 0 ? arrets.find((a) => a > y + 4) : [...arrets].reverse().find((a) => a < y - 4);
+  if (cible !== undefined) allerVers(cible);
+}
+// Le geste vaut pour la zone de l'histoire (et pour remonter depuis le haut du récap) ; ailleurs, défilement normal.
+const concerne = (sens) => (sens > 0 ? scrollY < arrets.at(-1) - 4 : scrollY <= arrets.at(-1) + 4 && scrollY > 2);
+// Molette et trackpad : un geste = une étape. Pendant le passage et juste après (l'élan du trackpad continue
+// d'envoyer des événements), on ignore la suite du même geste.
+let dernierRoulement = 0;
+addEventListener('wheel', (ev) => {
+  if (ev.ctrlKey || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;   // zoom, défilement horizontal
+  const sens = Math.sign(ev.deltaY);
+  if (!sens || !concerne(sens)) return;
+  ev.preventDefault();
+  const t = performance.now(), nouveau = t - dernierRoulement > 220;
+  dernierRoulement = t;
+  if (anim || t - finAnim < 350 || !nouveau && t - finAnim < 900) return;
+  if (Math.abs(ev.deltaY) < 4) return;
+  etape(sens);
+}, { passive: false });
+// Doigt : on bloque le défilement natif dans l'histoire et on passe à l'étape suivante si le geste est franc.
+let toucheY = null;
+addEventListener('touchstart', (ev) => { toucheY = ev.touches.length === 1 ? ev.touches[0].clientY : null; }, { passive: true });
+addEventListener('touchmove', (ev) => {
+  if (toucheY === null) return;
+  const sens = Math.sign(toucheY - ev.touches[0].clientY);
+  if (sens && concerne(sens)) ev.preventDefault();
+}, { passive: false });
+addEventListener('touchend', (ev) => {
+  if (toucheY === null) return;
+  const dy = toucheY - ev.changedTouches[0].clientY, sens = Math.sign(dy);
+  toucheY = null;
+  if (Math.abs(dy) > 30 && concerne(sens) && !anim) etape(sens);
+}, { passive: true });
+// Clavier : flèches, Page suivante / précédente, espace.
+addEventListener('keydown', (ev) => {
+  if (ev.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const sens = { ArrowDown: 1, PageDown: 1, ' ': ev.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[ev.key];
+  if (!sens || !concerne(sens)) return;
+  ev.preventDefault();
+  if (!anim) etape(sens);
+});
+// Les liens du menu (Le vote, Les billets…) mènent à l'étape de la partie, avec le même passage animé.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest?.('a[href^="#"]');
+  const cible = a && document.querySelector(a.getAttribute('href'));
+  const k = cible ? blocs.indexOf(cible) : -1;
+  if (k < 0) return;
+  ev.preventDefault();
+  history.replaceState(null, '', a.getAttribute('href'));
+  allerVers(arrets[k], 1200);
+});
+// Lâché entre deux étapes (barre de défilement, lien, rotation de l'écran…) : on se recale sur la plus proche.
+let calage = 0;
+addEventListener('scroll', () => {
+  clearTimeout(calage);
+  calage = setTimeout(() => {
+    if (anim || !enHistoire() || toucheY !== null) return;
+    const proche = arrets.reduce((m, a) => (Math.abs(a - scrollY) < Math.abs(m - scrollY) ? a : m), arrets[0]);
+    if (Math.abs(proche - scrollY) > 3) allerVers(proche, 700);
+  }, 260);
+}, { passive: true });
 
 // Progression continue : 0 = ouverture (dos), 1 = QG de face, 2 = fin du vote, … 6 = fin du budget.
 function progression() {

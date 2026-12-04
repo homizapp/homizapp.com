@@ -8,7 +8,7 @@
 .accueil a { color: inherit; text-decoration: none; }
 .accueil img { display: block; }
 .accueil .pied { text-align: left; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accueil.js */
 .jaune { color: var(--jaune); }
 .visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .accueil :focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; border-radius: 999px; }
@@ -201,8 +201,3 @@ html { scroll-behavior: smooth; }
   background: radial-gradient(closest-side, rgba(226,34,104,.7), rgba(232,44,100,.48) 55%, rgba(240,60,100,0)); }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) { .moment .texte::before { inset: -32px -12px; } }
 
-/* Une étape par geste : on s'arrête toujours sur un écran complet (repères posés par accueil.js). */
-html.crans { scroll-snap-type: y mandatory; }
-.cran { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
-html.crans .recap, html.crans .bandeau { scroll-snap-align: start; }
-html.crans .pied { scroll-snap-align: end; }

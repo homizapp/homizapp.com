@@ -63,9 +63,10 @@ function allerVers(y, dureeMin = 0) {
   if (anim) cancelAnimationFrame(anim.raf);
   const de = scrollY, dist = y - de;
   if (Math.abs(dist) < 2) return;
-  // Plus long pour un grand trajet, jamais trop court : on voit tout ce qui se passe entre deux étapes.
-  const duree = calme.matches ? 450 : Math.max(dureeMin, Math.min(1900, 900 + Math.abs(dist) * 0.35));
-  const t0 = performance.now(), doux = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // Lent et régulier : entre deux étapes il se passe beaucoup de choses (zoom, swipe, le téléphone qui change
+  // de côté). Une courbe douce (sinus) : pas d'accélération brusque au milieu du trajet.
+  const duree = calme.matches ? 450 : Math.max(dureeMin, Math.min(3400, 2000 + Math.abs(dist) * 0.45));
+  const t0 = performance.now(), doux = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const pas = (t) => {
     const k = Math.min(1, (t - t0) / duree);
     scrollTo({ top: de + dist * doux(k), behavior: 'instant' });
@@ -95,15 +96,17 @@ addEventListener('wheel', (ev) => {
   if (Math.abs(ev.deltaY) < 4) return;
   etape(sens);
 }, { passive: false });
-// Doigt : on bloque le défilement natif dans l'histoire et on passe à l'étape suivante si le geste est franc.
+// Sur téléphone (écran tactile), on garde le défilement libre au doigt : pas d'étapes imposées.
+const tactile = matchMedia('(pointer: coarse)').matches;
+// Sur un ordinateur (souris, trackpad) avec aussi un écran tactile, un geste au doigt mène à l’étape suivante.
 let toucheY = null;
-addEventListener('touchstart', (ev) => { toucheY = ev.touches.length === 1 ? ev.touches[0].clientY : null; }, { passive: true });
-addEventListener('touchmove', (ev) => {
+if (!tactile) addEventListener('touchstart', (ev) => { toucheY = ev.touches.length === 1 ? ev.touches[0].clientY : null; }, { passive: true });
+if (!tactile) addEventListener('touchmove', (ev) => {
   if (toucheY === null) return;
   const sens = Math.sign(toucheY - ev.touches[0].clientY);
   if (sens && concerne(sens)) ev.preventDefault();
 }, { passive: false });
-addEventListener('touchend', (ev) => {
+if (!tactile) addEventListener('touchend', (ev) => {
   if (toucheY === null) return;
   const dy = toucheY - ev.changedTouches[0].clientY, sens = Math.sign(dy);
   toucheY = null;
@@ -132,7 +135,7 @@ let calage = 0;
 addEventListener('scroll', () => {
   clearTimeout(calage);
   calage = setTimeout(() => {
-    if (anim || !enHistoire() || toucheY !== null) return;
+    if (tactile || anim || !enHistoire() || toucheY !== null) return;
     const proche = arrets.reduce((m, a) => (Math.abs(a - scrollY) < Math.abs(m - scrollY) ? a : m), arrets[0]);
     if (Math.abs(proche - scrollY) > 3) allerVers(proche, 700);
   }, 260);

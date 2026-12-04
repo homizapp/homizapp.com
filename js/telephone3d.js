@@ -22,7 +22,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   rendu.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.01, 20);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
 
   // Un studio pour les reflets : grandes boîtes à lumière douces aux couleurs du fond (rose à gauche, orange à droite,
   // blanc chaud en haut). Le métal noir des tranches les reflète : c'est ce qui dessine le contour et l'épaisseur.
@@ -54,14 +54,26 @@ export async function lancer({ toile, zone, etat, calme }) {
   texture.minFilter = THREE.LinearFilter;
   texture.anisotropy = rendu.capabilities.getMaxAnisotropy();
 
+  const vitres = [];
   modele.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material, n = m.name || '';
-    if (n === 'COLOUR_Black_Screen') { o.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }); return; }
+    // L'écran : l'image vient de la lumière propre de l'écran ; la vitre par-dessus reflète le studio comme un vrai verre.
+    if (n === 'COLOUR_Black_Screen') {
+      o.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+      // La vitre : une couche par-dessus l'écran qui n'ajoute que les reflets du studio (comme un vrai verre).
+      const vitre = new THREE.Mesh(o.geometry, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.04, metalness: 0, specularIntensity: 0.3, envMapIntensity: 0.8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      vitre.position.copy(o.position); vitre.quaternion.copy(o.quaternion); vitre.scale.copy(o.scale); vitre.renderOrder = 2;
+      vitres.push([o.parent, vitre]);
+      return;
+    }
     // Par défaut, les surfaces non métalliques reflètent peu le studio (sinon le noir vire au violet).
     if (!(m.metalness > 0.5)) m.envMapIntensity = 0.35;
     // Dos : verre noir mat.
-    if (n === 'COLOUR_Black_Backpanel' || n === 'COLOUR_Black_Antenna') Object.assign(m, { metalness: 0, roughness: 0.6, transparent: false, opacity: 1, depthWrite: true, envMapIntensity: 0.07 }), m.color.set(0x050506);
+    // Le panneau arrière du modèle se superpose mal au verre noir (le dos virait au violet) : on le cache,
+    // la coque en dessous donne déjà un dos noir mat.
+    if (n === 'COLOUR_Black_Backpanel') { o.visible = false; return; }
+    if (n === 'COLOUR_Black_Antenna') Object.assign(m, { metalness: 0, roughness: 0.6, envMapIntensity: 0.07 }), m.color.set(0x050506);
     // Coque en aluminium (tranches + dos + plateau photo, une seule pièce dans le modèle) :
     // métal noir satiné sur les tranches, noir mat sur le dos (selon l'orientation de chaque face).
     else if (n === 'COLOUR_Black_Side_Panel') { Object.assign(m, { metalness: 1, roughness: 0.3 }); m.color.set(0x34343a); dosMat(m); }
@@ -74,6 +86,8 @@ export async function lancer({ toile, zone, etat, calme }) {
     // Logo : brillant sur le dos mat, pour qu'on le voie.
     else if (n === 'COLOUR_Black_Apple') Object.assign(m, { roughness: 0.12, metalness: 0.6 }), m.color.set(0x2a2a30);
   });
+
+  vitres.forEach(([parent, v]) => parent.add(v));
 
   if (location.search.includes('debug')) window.__tel3d = { THREE, scene, camera, rendu, modele, ecran };
 
@@ -175,12 +189,12 @@ export async function lancer({ toile, zone, etat, calme }) {
   }
   // Billets : le billet remonte depuis le bas, puis l'écran défile pour présenter son code.
   function billets(l, o = {}) {
-    const monte = doux((l - 0.14) / 0.3), sc = doux((l - 0.56) / 0.22) * 280;
+    const monte = doux(l / 0.34), sc = doux((l - 0.56) / 0.22) * 280;
     capture('billets', { ...o, defile: sc, contenu: (im, h) => {
-      ctx.drawImage(im, 0, 0, L, 440, 0, 0, L, 440);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 440, L, h); ctx.clip();
+      ctx.drawImage(im, 0, 0, L, 392, 0, 0, L, 392);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 392, L, h); ctx.clip();
       ctx.globalAlpha = 0.35 + 0.65 * monte;
-      ctx.drawImage(im, 0, 440, L, h - 440, 0, 440 + (1 - monte) * 420, L, h - 440);
+      ctx.drawImage(im, 0, 392, L, h - 392, 0, 392 + (1 - monte) * 260, L, h - 392);
       ctx.restore();
     } });
   }
@@ -285,18 +299,15 @@ export async function lancer({ toile, zone, etat, calme }) {
   }
 
   // ---------- Poses du téléphone : [progression, centre x, centre y (part de l'écran), hauteur (part de l'écran), rotations y, x, z] ----------
-  // Ouverture : de dos. Puis un vrai tour complet (et un peu plus) avec des gros plans, jusqu'au QG de face.
-  // Ensuite, à chaque partie : vue entière, gros plan sur ce qui bouge à l'écran, puis on recule.
-  const A0 = PI - 0.8, A1 = 4 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
-  // Où regarder dans chaque partie (part de la hauteur de l'écran du téléphone, 0 = haut) : la carte du vote,
-  // le code du billet, la carte Porto, la bascule du programme, la liste du budget.
-  const FOCUS = [0, 0.5, 0.48, 0.42, 0.56, 0.5];
+  // Ouverture : de dos. Puis il se retourne (gros plan sur les objectifs, la tranche) jusqu'au QG de face.
+  // Ensuite, à chaque partie : le téléphone en entier, vu de biais, qui pivote d'un côté à l'autre.
+  const A0 = PI - 0.8, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
   function poses(e) {
     const K = [];
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
-      const hfM = Math.min(0.66, (bas - haut) * 1.02), cyM = (haut + bas) / 2;
+      const hfM = Math.min(0.64, (bas - haut) * 0.88), cyM = (haut + bas) / 2;
       const hfQG = Math.min(0.74, 1 - 2 * haut);
       K.push(
         [0, 0.56, cyHero, 0.64, A0, 0.1, -0.12],
@@ -304,18 +315,18 @@ export async function lancer({ toile, zone, etat, calme }) {
         [0.24, 0.5, 0.8, 1.35, 0, 0.26, -0.06],      // gros plan : les objectifs
         [0.4, 0.5, 0.48, 0.8, 0, 0.06, -0.06],       // puis il tourne en entier, centré
         [0.58, 0.5, 0.48, 0.76, 0, -0.04, 0.06],
-        [S1, 0.5, 0.5, hfQG, A1 - 4 * PI, 0.02, 0],
+        [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
-        [0.95, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
-        [1, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
+        [0.95, 0.5, cyM, hfM, -0.36, 0.12, 0.04],
+        [1, 0.5, cyM, hfM, -0.36, 0.12, 0.04],
       );
       for (let i = 1; i <= 5; i++) {
-        const s = i % 2 ? 1 : -1, hC = hfM * 1.6, cyC = cyM - (FOCUS[i] - 0.5) * hC;
-        K.push([i + 0.2, 0.5, cyM, hfM, s * 0.2, 0.03, -s * 0.02],
-          [i + 0.42, 0.5, cyC, hC, s * 0.07, 0.05, 0], [i + 0.62, 0.5, cyC, hC, s * 0.04, 0.04, 0],
-          [i + 0.86, 0.5, cyM, hfM, -s * 0.16, 0.03, s * 0.02]);
+        const s = i % 2 ? 1 : -1;
+        K.push([i + 0.2, 0.5, cyM, hfM, s * 0.42, 0.14, -s * 0.05],
+          [i + 0.45, 0.5, cyM, hfM * 1.03, s * 0.12, -0.06, s * 0.02], [i + 0.65, 0.5, cyM, hfM * 1.03, -s * 0.1, -0.04, 0],
+          [i + 0.88, 0.5, cyM, hfM, -s * 0.38, 0.12, s * 0.05]);
       }
-      K.push([6, 0.5, cyM, hfM, 0.12, 0.03, -0.02]);
+      K.push([6, 0.5, cyM, hfM, 0.26, 0.1, -0.03]);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
@@ -329,18 +340,18 @@ export async function lancer({ toile, zone, etat, calme }) {
       [0.24, 0.54, 0.86, 1.9, 0, 0.26, -0.06],     // gros plan : les objectifs
       [0.4, 0.5, 0.5, 1.08, 0, 0.06, -0.06],       // puis il tourne en entier, centré
       [0.58, 0.5, 0.5, 1.0, 0, -0.04, 0.06],
-      [S1, 0.5, 0.52, 0.88, A1 - 4 * PI, 0.02, 0],
+      [S1, 0.5, 0.52, 0.88, A1 - 2 * PI, 0.02, 0],
       [0.84, 0.5, 0.52, 0.88, -0.06, 0.02, 0],
-      [0.95, cxD, 0.54, h(0.88), -0.22, 0.03, 0.02],
-      [1, cxD, 0.54, h(0.88), -0.22, 0.03, 0.02],
+      [0.95, cxD, 0.54, h(0.84), -0.4, 0.14, 0.05],
+      [1, cxD, 0.54, h(0.84), -0.4, 0.14, 0.05],
     );
     for (let i = 1; i <= 5; i++) {
-      const s = i % 2 ? 1 : -1, hC = h(1.55), cyC = 0.54 - (FOCUS[i] - 0.5) * hC;
-      K.push([i + 0.2, cxD, 0.54, h(0.88), s * 0.24, 0.03, -s * 0.02],
-        [i + 0.42, cxD, cyC, hC, s * 0.08, 0.05, 0], [i + 0.62, cxD, cyC, hC, s * 0.05, 0.04, 0],
-        [i + 0.86, cxD, 0.54, h(0.88), -s * 0.2, 0.03, s * 0.02]);
+      const s = i % 2 ? 1 : -1;
+      K.push([i + 0.2, cxD, 0.54, h(0.84), s * 0.5, 0.16, -s * 0.06],
+        [i + 0.45, cxD, 0.54, h(0.88), s * 0.14, -0.06, s * 0.03], [i + 0.65, cxD, 0.54, h(0.88), -s * 0.1, -0.05, 0],
+        [i + 0.88, cxD, 0.54, h(0.84), -s * 0.45, 0.14, s * 0.06]);
     }
-    K.push([6, cxD, 0.54, h(0.88), 0.14, 0.03, -0.02]);
+    K.push([6, cxD, 0.54, h(0.84), 0.3, 0.1, -0.04]);
     return K;
   }
   function pose(pos, e) {
@@ -365,7 +376,11 @@ export async function lancer({ toile, zone, etat, calme }) {
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const d = HAUT / (hf * 2 * tan), visH = 2 * d * tan, visW = visH * camera.aspect;
     pivot.position.set((cx - 0.5) * visW, (0.5 - cy) * visH, -d);
-    pivot.rotation.set(rx, ry, rz, 'YXZ');
+    // Au repos, le téléphone flotte un peu et les reflets glissent dessus, même sans défiler.
+    const t = calme.matches ? 0 : performance.now() / 1000;
+    pivot.position.y += Math.sin(t * 0.9) * HAUT * 0.012;
+    pivot.rotation.set(rx + Math.sin(t * 0.7) * 0.025, ry + Math.sin(t * 0.45) * 0.05, rz + Math.sin(t * 0.6) * 0.012, 'YXZ');
+    scene.environmentRotation.y = Math.sin(t * 0.22) * 0.9;
   }
 
   // ---------- Tailles ----------
@@ -405,7 +420,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     const cleP = p.map((v) => v.toFixed(4)).join();
     const ecranChange = dessinerEcran(posAff);
     if (ecranChange) texture.needsUpdate = true;
-    if (cleP !== dernierePose || ecranChange || besoin) {
+    if (cleP !== dernierePose || ecranChange || besoin || !calme.matches) {
       placer(p, e);
       rendu.render(scene, camera);
       dernierePose = cleP; besoin = false;
@@ -414,7 +429,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       if (!toile.classList.contains('pret')) toile.classList.add('pret');
     }
     const fonduCalme = calme.matches && performance.now() - fonduDebut < 400;
-    if (posAff !== e.pos || fonduCalme) demander();
+    if (posAff !== e.pos || fonduCalme || !calme.matches) demander();
     else tPrec = 0;
   }
   function demander() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(image); }
@@ -436,7 +451,8 @@ function dosMat(m) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vNo;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat dos = smoothstep(0.55, 0.85, abs(normalize(vNo).z));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006), dos);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, dos);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, dos);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, dos);')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= mix(1.0, 0.18, dos);\nreflectedLight.indirectDiffuse *= mix(1.0, 0.25, dos);\n#include <aomap_fragment>');
   };
   m.customProgramCacheKey = () => 'dos-mat';
 }
@@ -461,5 +477,7 @@ function studio() {
   panneau(2.6, 4, [1, 0.55, 0.2], 2.8, [2.8, 0.2, -0.2]);        // orange, côté droit
   panneau(4, 1.2, [1, 0.9, 0.78], 1.8, [0, 2.8, -0.4]);       // blanc chaud, en haut
   panneau(1.6, 0.35, [1, 0.95, 0.9], 0.7, [0.6, 1.5, 2.4]);   // petit reflet blanc devant (objectifs, vitre)
+  panneau(1.4, 3.2, [1, 0.97, 0.95], 1.1, [-1.7, 1.2, 2.2]);  // grande fenêtre douce devant à gauche : le reflet qui glisse sur la vitre
+  panneau(0.5, 3.4, [1, 0.95, 0.92], 0.9, [2.0, 0.4, 1.8]);    // bande fine devant à droite : le liseré de lumière sur la vitre
   return s;
 }

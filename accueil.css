@@ -45,6 +45,13 @@ html { scroll-behavior: smooth; }
     radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
     radial-gradient(120% 90% at 90% 0%, rgba(255,154,61,.5), rgba(255,154,61,0) 60%),
     linear-gradient(155deg, var(--a) 0%, var(--b) 100%); }
+/* Deux lumières qui dérivent doucement, tout le temps, derrière le téléphone. */
+.fond { overflow: hidden; }
+.fond::before, .fond::after { content: ''; position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; will-change: transform; pointer-events: none; }
+.fond::before { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(255,214,60,.42), rgba(255,214,60,0)); animation: derive-a 17s ease-in-out infinite alternate; }
+.fond::after { right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, rgba(255,40,130,.55), rgba(255,40,130,0)); animation: derive-b 23s ease-in-out infinite alternate; }
+@keyframes derive-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(38vw, 18vh, 0) scale(1.15); } 100% { transform: translate3d(12vw, 46vh, 0) scale(.9); } }
+@keyframes derive-b { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-34vw, -26vh, 0) scale(.88); } 100% { transform: translate3d(-8vw, -50vh, 0) scale(1.1); } }
 .toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
 .toile.pret { opacity: 1; }
 .mot-fond { position: absolute; left: 50%; top: 92px; translate: -50% 0; display: flex; gap: .22em; line-height: .9; font-weight: 800; font-style: italic; letter-spacing: -.05em; font-size: clamp(96px, 14.5vw, 260px); pointer-events: none; user-select: none; white-space: nowrap; }
@@ -148,6 +155,7 @@ html { scroll-behavior: smooth; }
 /* « Réduire les animations » : pas de défilement animé ni de mouvement, seulement des fondus. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .fond::before, .fond::after { animation: none; }
   .pilule, .colonne { transition: none; }
   .pilule:hover, .colonne:hover { transform: none; }
 }

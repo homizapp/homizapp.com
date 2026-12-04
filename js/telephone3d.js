@@ -214,7 +214,8 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
   // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
-  const CARTE = [48, 408, 684, 734], R_CARTE = 46;
+  // La carte entière (mesurée sur la capture) : de 360 à 1192 de haut, coins de 66.
+  const CARTE = [48, 360, 684, 832], R_CARTE = 66, SOUS_PUCES = 374;
   function vote(l, o = {}) {
     const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
     const fondVote = (oo) => {
@@ -227,7 +228,9 @@ export async function lancer({ toile, zone, etat, calme }) {
         const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
         const [x, y, w, hc] = CARTE, px = x + w / 2, py = y + hc + 260;
         ctx.save();
-        ctx.translate(px + bascule * 24 + glisse * 1000, py - glisse * 90);
+        // La carte part à droite sans jamais passer sur les boutons du bas.
+        ctx.beginPath(); ctx.rect(0, 0, L, 1206); ctx.clip();
+        ctx.translate(px + bascule * 24 + glisse * 1000, py);
         ctx.rotate(bascule * 0.16 + glisse * 0.22);
         ctx.translate(-px, -py);
         ctx.shadowColor = 'rgba(26,16,51,0.28)'; ctx.shadowBlur = 50 * bascule; ctx.shadowOffsetY = 24 * bascule;
@@ -235,7 +238,11 @@ export async function lancer({ toile, zone, etat, calme }) {
         ctx.shadowColor = 'transparent';
         ctx.clip();
         img(IMG.vote, x, y, w, hc, x, y, w, hc);
+        // Sur la capture, le haut des boutons ✕ et ♥ mordait le bas de la carte : on refait ce bas (sans bouton).
+        img(IMG.vote, 150, 1160, 20, y + hc - 1160, 190, 1160, 420, y + hc - 1160);
         ctx.restore();
+        // Le haut de l'écran (titre, onglets, Lisbonne / Porto) reste par-dessus : la carte passe dessous, jamais dessus.
+        img(im, 0, 0, L, SOUS_PUCES, 0, 0, L, SOUS_PUCES);
       } });
     };
     if (vr <= 0) return fondVote(o);

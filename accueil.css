@@ -25,17 +25,15 @@ html { scroll-behavior: smooth; }
 .accueil .petit-bouton { min-height: 40px; padding: 9px 16px; font-size: 14px; background: #fff; color: var(--rose); }
 
 /* ---------- Barre du haut ---------- */
-.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px clamp(16px, 4vw, 48px); padding-top: max(12px, env(safe-area-inset-top)); color: #fff; transition: background .3s, color .3s, box-shadow .3s; }
-/* Pendant le récit : une barre en verre (floutée, à peine teintée) qui prend la couleur du fond derrière elle. */
-.nav.defile { background: rgba(255,255,255,.1); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); box-shadow: inset 0 -1px 0 rgba(255,255,255,.18); }
-.nav.colle { background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); color: var(--marine); box-shadow: 0 1px 0 rgba(26,16,51,.06); }
-.accueil .nav.colle .petit-bouton { background: linear-gradient(100deg, var(--rose), var(--orange)); color: #fff; }
+.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px clamp(16px, 4vw, 48px); padding-top: max(12px, env(safe-area-inset-top)); color: #fff; transition: opacity .3s, translate .3s; }
+/* Pas de barre floue en haut (elle cachait le haut du téléphone) : seulement le logo, les liens et le bouton.
+   Après le récit, sur les parties claires, le haut s'efface pour ne jamais passer sur un texte. */
+.nav.colle { opacity: 0; pointer-events: none; translate: 0 -10px; }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }
 .liens a { padding: 8px 14px; border-radius: 999px; font-weight: 500; font-size: 14px; transition: background .2s; }
 .liens a:hover { background: rgba(255,255,255,.18); }
-.nav.colle .liens a:hover { background: rgba(26,16,51,.06); }
 
 /* ---------- Le récit ---------- */
 .recit { position: relative; color: #fff; --g: clamp(20px, 6vw, 96px); }
@@ -167,3 +165,5 @@ html { scroll-behavior: smooth; }
 
 /* Le titre de l’ouverture ressort un peu sur le fond (les avions passent derrière). */
 .hero-texte h1, .hero-texte .chapo, .hero-texte .surtitre { text-shadow: 0 2px 22px rgba(140, 16, 60, .3); }
+/* Les avions passent derrière les textes des parties : une ombre douce garde le texte bien lisible. */
+.moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre { text-shadow: 0 2px 22px rgba(140, 16, 60, .3); }

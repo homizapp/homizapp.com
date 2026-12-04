@@ -267,31 +267,10 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     ctx.globalAlpha = 1;
   }
 
-  // Sous les textes (le titre de l'ouverture, puis le texte de chaque partie), on efface la carte et les avions,
-  // bords adoucis : rien ne passe jamais sur un texte.
-  // (Le flou et le décalage de l'ombre ne suivent pas le zoom de la toile : on les multiplie par dpr nous-mêmes.)
-  const textes = [...zone.querySelectorAll('.moment .texte')];
-  function degager(el, force) {
-    const r = el.getBoundingClientRect(), m = 28;
-    if (force <= 0 || r.bottom < -m || r.top > h + m || r.width === 0) return;
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = force;
-    ctx.shadowColor = '#000'; ctx.shadowBlur = 36 * dpr; ctx.shadowOffsetX = 10000 * dpr;
-    ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.roundRect(r.left - m - 10000, r.top - m, r.width + 2 * m, r.height + 2 * m, 40); ctx.fill();
-    ctx.restore();
-  }
-  function degagerTitre(p) {
-    if (titre) degager(titre, 1 - Math.min(1, p / 0.08));
-    for (const t of textes) degager(t, 1);
-  }
-
   function image(t) {
     raf = 0;
     if (!visible || document.hidden) return;
     dessiner(calme.matches ? 2600 : t);
-    degagerTitre(pLisse);
     if (!calme.matches) raf = requestAnimationFrame(image);
     else tPrec = 0;
   }

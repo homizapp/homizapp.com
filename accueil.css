@@ -245,8 +245,8 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
    vu de très près sans jamais passer sous le logo ni sous le texte (accueil.js règle --mh et --mb). */
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   .scene .toile {
-    -webkit-mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 46px), transparent var(--mb, 100%));
-    mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 46px), transparent var(--mb, 100%));
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 22px), transparent var(--mb, 100%));
+    mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 22px), transparent var(--mb, 100%));
   }
 }
 

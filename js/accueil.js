@@ -25,7 +25,7 @@ const lisse = (t) => t * t * (3 - 2 * t);
 
 // ---------- Mesures ----------
 // Bornes du défilement : on passe au moment suivant quand son texte arrive aux 6/10 de l'écran.
-let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0;
+let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0, hautsTextes = [];
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
   vh = toile.clientHeight || innerHeight; vw = innerWidth;
@@ -37,10 +37,13 @@ function mesurer() {
   const basTexte = (t) => Math.max(vh * 0.5, vh - t.offsetHeight - 84);
   // Où le texte s'affiche vraiment (posé en bas de l'écran par le CSS) : sur iPhone, l'écran est plus grand que la scène.
   const hautReel = (t) => {
-    const b = parseFloat(getComputedStyle(t).bottom);
-    return isNaN(b) ? basTexte(t) : Math.max(vh * 0.45, innerHeight - b - t.offsetHeight - toile.getBoundingClientRect().top - 12);
+    // Mesuré à l'écran (Safari peut poser le bas des éléments fixes plus bas que innerHeight), sans le petit glissement.
+    const decale = parseFloat((t.style.translate || '0 0').split(' ')[1]) || 0;
+    const y = t.getBoundingClientRect().top - decale - toile.getBoundingClientRect().top;
+    return Math.max(vh * 0.45, y - 12);
   };
-  hautTextes = mobile ? Math.min(...textes.map(hautReel)) : Math.max(90, (vh - hMax) / 2);
+  hautsTextes = mobile ? textes.map(hautReel) : [];   // le haut de chaque texte : le téléphone de cette partie tient au-dessus
+  hautTextes = mobile ? Math.min(...hautsTextes) : Math.max(90, (vh - hMax) / 2);
   textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? basTexte(t) : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
@@ -185,7 +188,9 @@ function maj() {
     // puis il se rouvre quand la partie blanche arrive.
     const m = lisse(borne((pos - 0.06) / 0.14)) * (1 - borne((monte + vh * 0.12) / (vh * 0.2)));
     scene.style.setProperty('--mh', (m * (nav.offsetHeight - 6)).toFixed(1) + 'px');
-    scene.style.setProperty('--mb', (vh - m * (vh - hautTextes + 4)).toFixed(1) + 'px');
+    const k = Math.min(hautsTextes.length - 1, Math.max(0, Math.floor(pos))), fr = pos - Math.floor(pos);
+    const hT = fr < 0.15 && k > 0 ? Math.min(hautsTextes[k], hautsTextes[k - 1]) : hautsTextes[k] ?? hautTextes;
+    scene.style.setProperty('--mb', (vh - m * (vh - hT - 10)).toFixed(1) + 'px');
   }
   textes.forEach((t, k) => {
     // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
@@ -238,7 +243,7 @@ else {
   import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
-      etat: () => ({ pos: posL, mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, cotes }),
+      etat: () => ({ pos: posL, mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, hautsTextes, cotes }),
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });
 }

@@ -490,23 +490,25 @@ export async function lancer({ toile, zone, etat, calme }) {
     const K = [];
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
-      // Sur téléphone, l'iPhone est vu de près dans le cadre entre l'en-tête et le texte (il s'y fond en haut et en
-      // bas, voir accueil.css) : il reste au centre, sans aller-retour de gauche à droite, et ce sont les angles et
-      // les gros plans qui changent (penché, vu d'en dessous, de face…).
-      const haut = 64 / e.vh, bas = e.hautTextes / e.vh, cadre = bas - haut, cyM = (haut + bas) / 2;
-      const large = (0.98 * e.vw) / (0.485 * e.vh);                     // la taille où il prend toute la largeur
-      const hf = Math.min(cadre * 1.45, large * 0.86);                 // au repos : déjà proche, un peu coupé en haut et en bas
-      const hz = Math.min(hf * 1.7, large * 1.6);                      // le gros plan
-      const hq = Math.min(hz, large * 1.12);                             // l'entrée : proche sans couper les côtés
-      const vise = (h, fy) => cyM - fy * h;                            // ce point de l'écran du téléphone au milieu du cadre
+      // Sur téléphone, l'iPhone est vu en entier dans le cadre entre l'en-tête et le texte (jamais coupé en haut ni en
+      // bas) : il reste au centre, sans aller-retour de gauche à droite. Ce sont les angles qui changent (penché, vu
+      // d'en dessous, de face…), avec un léger rapprochement à chaque nouvelle partie.
+      // Le cadre de chaque partie : de l'en-tête jusqu'au haut de son texte (les textes courts laissent plus de place).
+      const large = (0.94 * e.vw) / (0.485 * e.vh);                     // la taille où il prend toute la largeur
+      const cadreDe = (i) => {
+        const haut = 74 / e.vh, bas = ((e.hautsTextes?.[i] ?? e.hautTextes) - 12) / e.vh;
+        const hz = Math.min((bas - haut) * 1.02, large);                // le plus proche : il remplit le cadre
+        return { cy: (haut + bas) / 2, hz, hf: hz * 0.92 };            // hf : au repos, un peu plus loin
+      };
+      const q = cadreDe(0);
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        // Le QG : gros plan sur le haut de l'écran (Lisbonne et Porto, les dates, les potes), puis on recule un peu.
-        [0.22, 0.5, vise(hq, -0.3), hq, -0.16, 0.2, 0.04],
-        [0.42, 0.5, vise(hq * 1.04, -0.28), hq * 1.04, -0.06, 0.12, 0.01],
-        [0.62, 0.5, vise(hf, -0.12), hf, 0.08, 0.06, -0.02],
-        [0.9, 0.5, vise(hf, -0.12), hf, 0.05, 0.04, -0.01],
+        // Le QG : il arrive penché, puis se redresse.
+        [0.22, 0.5, q.cy, q.hz, -0.16, 0.2, 0.04],
+        [0.42, 0.5, q.cy, q.hz, -0.06, 0.12, 0.01],
+        [0.62, 0.5, q.cy, q.hf, 0.08, 0.06, -0.02],
+        [0.9, 0.5, q.cy, q.hf, 0.05, 0.04, -0.01],
       );
       // Chaque partie : [gros plan : ry, rx, rz] puis [au repos : ry, rx, rz]. rx > 0 : vu d'un peu en dessous.
       const ANGLES = [
@@ -517,15 +519,16 @@ export async function lancer({ toile, zone, etat, calme }) {
         [[-0.1, -0.18, 0.03], [0, 0.05, 0]],           // le budget
       ];
       for (let i = 1; i <= 5; i++) {
-        const fy = ZOOM[i - 1], [[ya, xa, za], [yr, xr, zr]] = ANGLES[i - 1];
+        const [[ya, xa, za], [yr, xr, zr]] = ANGLES[i - 1], { cy, hz, hf } = cadreDe(i);
         K.push(
-          [i + 0.12, 0.5, vise(hz, fy), hz, ya, xa, za],                               // gros plan sur ce qui se passe
-          [i + 0.45, 0.5, vise(hz * 1.05, fy), hz * 1.05, ya * 0.6, xa * 0.7, za * 0.5], // il glisse doucement
-          [i + 0.7, 0.5, vise(hf, fy * 0.5), hf, yr, xr, zr],                          // on recule un peu
-          [i + 0.92, 0.5, vise(hf, fy * 0.5), hf, yr * 0.7, xr, zr],
+          [i + 0.12, 0.5, cy, hz, ya, xa, za],                               // tout près, penché
+          [i + 0.45, 0.5, cy, hz, ya * 0.6, xa * 0.7, za * 0.5],             // il se redresse doucement
+          [i + 0.7, 0.5, cy, hf, yr, xr, zr],                                // on recule un peu
+          [i + 0.92, 0.5, cy, hf, yr * 0.7, xr, zr],
         );
       }
-      K.push([6, 0.5, vise(hf, -0.02), hf, 0, 0.05, 0]);
+      const f = cadreDe(5);
+      K.push([6, 0.5, f.cy, f.hf, 0, 0.05, 0]);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,

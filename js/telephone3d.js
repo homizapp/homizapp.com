@@ -327,24 +327,36 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Ouverture : de dos. Puis il se retourne (gros plan sur les objectifs, la tranche) jusqu'au QG de face.
   // Ensuite, à chaque partie : le téléphone en entier, vu de biais, qui pivote d'un côté à l'autre.
   const A0 = PI - 0.8, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
-  // Les plans entre deux parties : [rotation y, x, z, agrandissement]. Chacun garde le plan de la partie d'avant
-  // pendant le changement de texte, puis passe de face (pour lire l'écran), puis part vers le plan suivant.
+  // Les plans de chaque partie : le téléphone arrive en se déplaçant (un peu penché, l'écran toujours tourné vers nous),
+  // puis on zoome sur ce qui se passe à l'écran, puis on recule pour le voir en entier, et il repart vers le plan suivant.
+  // PLANS : [rotation y, x, z, taille, côté] ; côté = -1 à gauche, +1 à droite (l'écran se tourne alors vers le centre).
   const PLANS = [
-    [0.86, 0.1, -0.07, 1.0],     // de biais, côté droit
-    [-0.28, 0.52, 0.08, 0.9],     // plongée : on regarde l'écran d'au-dessus
-    [-0.92, -0.26, 0.1, 0.94],    // de biais, côté gauche, vu d'en bas
-    [0.5, 0.3, 0.26, 0.9],       // penché, comme tenu à la main
-    [0.3, -0.48, -0.06, 0.9],     // contre-plongée
-    [-0.8, 0.18, -0.12, 0.96],    // de biais, côté gauche
+    [-0.42, 0.12, 0.05, 0.96, 1],
+    [0.36, 0.3, -0.06, 0.92, -1],     // vu d'un peu au-dessus
+    [-0.38, -0.24, 0.08, 0.94, 1],    // vu d'un peu en dessous
+    [0.3, 0.16, 0.18, 0.92, -1],      // penché, comme tenu à la main
+    [-0.3, -0.34, -0.05, 0.92, 1],
+    [0.22, 0.1, -0.06, 0.96, -1],
   ];
-  const FACE = [[0.12, -0.05, 0.02], [-0.1, 0.03, -0.02], [0.1, -0.03, 0], [-0.12, -0.05, 0.02], [0.08, 0.02, -0.02]];
-  function suite(K, cx, cy, hf) {
-    const plan = (pos, [ry, rx, rz, g]) => K.push([pos, cx, cy, hf * g, ry, rx, rz]);
+  // Où zoomer dans chaque partie (hauteur dans le téléphone, 0 = milieu, négatif = vers le haut) :
+  // la carte du vote, le billet, la ville de Porto, la première activité, la liste du budget (qui défile).
+  const ZOOM = [-0.03, -0.13, -0.12, -0.1, -0.04];
+  function suite(K, e, cx, cy, hf, zoom, ecart) {
+    const plan = (pos, [ry, rx, rz, g, cote]) => {
+      // Sur grand écran le téléphone est à droite du texte : l'écran ne se détourne jamais trop vers la droite.
+      const r = e.mobile ? ry : (ry > 0 ? ry * 0.55 : ry);
+      K.push([pos, cx + cote * ecart, cy, hf * g, r, rx, rz]);
+    };
     plan(0.95, PLANS[0]); plan(1, PLANS[0]);
     for (let i = 1; i <= 5; i++) {
-      const [ry, rx, rz] = FACE[i - 1];
+      const hz = hf * zoom, fy = ZOOM[i - 1], s = i % 2 ? 1 : -1;
+      const cz = (v) => v - fy * hz;   // le point zoomé arrive à la hauteur voulue
       plan(i + 0.1, PLANS[i - 1]);
-      K.push([i + 0.42, cx, cy, hf * 1.02, ry, rx, rz], [i + 0.64, cx, cy, hf * 1.02, -ry * 0.6, rx, -rz]);
+      K.push(
+        [i + 0.3, cx, cz(cy - 0.04), hz, s * 0.1, -0.04, s * 0.02],           // zoom sur l'écran
+        [i + 0.5, cx, cz(cy - 0.04), hz * 1.04, -s * 0.06, -0.02, 0],        // il glisse doucement
+        [i + 0.7, cx, cy, hf * 1.02, -s * 0.12, 0.04, -s * 0.02],             // on recule : le téléphone en entier
+      );
       plan(i + 0.94, PLANS[i]);
     }
     plan(6, PLANS[5]);
@@ -365,7 +377,7 @@ export async function lancer({ toile, zone, etat, calme }) {
         [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
       );
-      suite(K, 0.5, cyM, hfM);
+      suite(K, e, 0.5, cyM, hfM, 1.55, 0.08);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
@@ -382,7 +394,10 @@ export async function lancer({ toile, zone, etat, calme }) {
       [S1, 0.5, 0.52, 0.8, A1 - 2 * PI, 0.02, 0],
       [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
     );
-    suite(K, cxD, 0.54, h(0.78));
+    // Le téléphone peut se déplacer dans la place libre à droite du texte.
+    const hd = h(0.78), largeur = hd * 0.485 * e.vh;
+    const ecart = Math.max(0, Math.min(0.06, ((libre - largeur) / 2 - 40) / e.vw));
+    suite(K, e, cxD, 0.54, hd, 1.6, ecart);
     return K;
   }
   function pose(pos, e) {

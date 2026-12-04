@@ -2,7 +2,7 @@
 :root { --rose:#FF348A; --corail:#FF6E2E; --orange:#FF791B; --jaune:#FFD000; --marine:#1A1033; --gris:#6B6380; --trait:#EEE6EA; --fond:#F6F6F9; }
 * { box-sizing: border-box; margin: 0; }
 /* Haut de l'écran sur iPhone (barre de Safari) en rose, comme le haut de la page. */
-html, body { background: #FF348A !important; }
+html, body { background: #FF5A55 !important; }
 .page { background: var(--fond); min-height: 100vh; }
 .accueil .page { min-height: 0; }
 body { font-family: Poppins, system-ui, sans-serif; color: var(--marine); background: var(--fond); min-height: 100vh; -webkit-font-smoothing: antialiased; }

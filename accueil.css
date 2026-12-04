@@ -43,9 +43,6 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Sur iPhone, quand les barres de Safari se replient en défilant, l'écran grandit : le fond et les avions vont
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
-/* Sur iPhone (iOS 26), la barre de Safari flotte en bas et la page doit continuer dessous : le fond déborde
-   un peu sous l'écran pour qu'on ne voie jamais une bande blanche derrière la barre. */
-.scene .fond { height: calc(100vh + 160px); height: calc(100lvh + 160px); }
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;
   background:
     radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
@@ -133,7 +130,7 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 .accueil main { background: var(--fond); }
 /* Derrière l'histoire, la page elle-même a la couleur du fond (et plus le gris clair de la page) : c'est ce que
    Safari sur iPhone voit tout en bas de l'écran et met sous sa barre. */
-.recit { background: var(--teinte, #FF4F71); }
+.recit { background: var(--teinte, #FF5A55); }
 
 /* ---------- Pied de page ---------- */
 .pied, .recap { --g: clamp(20px, 6vw, 96px); }
@@ -222,14 +219,24 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   html.textes-fixes .moment .texte, html.textes-fixes .moment.droite .texte { left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; }
 }
 
-/* Safari sur iPhone (iOS 26+) : quand une couleur domine tout en bas de l'écran, sa barre devient opaque (bande
-   blanche, la page s'arrête au-dessus) et ne redevient jamais transparente. Une bande transparente de 6 px collée
-   en bas (astuce de fantinel.dev) l'en empêche : la page continue sous la barre flottante, comme sur les autres sites. */
-.safari-barre { display: none; }
+/* Safari sur iPhone (testé dans Safari du simulateur iOS 27.2) :
+   - en bas, dès qu'un calque collé à l'écran (le fond, les avions, l'iPhone 3D) descend jusqu'à la barre de Safari,
+     Safari remplace la barre flottante par un aplat de la couleur de la page cachée derrière (c'était le gris très clair
+     de la page : la bande blanche). Les calques collés s'arrêtent donc un peu au-dessus de la barre et s'y fondent ;
+     sous la barre, c'est la page elle-même (fond rose-orange de l'histoire) qui défile, comme sur les autres sites ;
+   - en haut, derrière l'heure, Safari met la couleur du document (en haut de page) ou la page qui défile (plus bas) ;
+     l'en-tête collé y mélangeait aussi son bouton blanc. Le document, la page de l'histoire et les bords du fond
+     partagent donc une même couleur (voir peindre() dans accueil.js), et l'en-tête défile avec la page. */
 @supports (-webkit-touch-callout: none) {
-  .safari-barre { display: block; position: sticky; left: 0; bottom: -2px; width: 100%; height: 6px; background-color: transparent; z-index: 999; pointer-events: none; }
-  /* La scène collée ne touche plus le bas de l'écran (Safari rend sa barre opaque quand un élément collé y touche) ;
-     le fond, les avions et le téléphone, eux, continuent jusqu'en bas. */
-  .scene { height: calc(100svh - 14px); }
-  .scene .toile { bottom: auto; height: 100svh; }
+  .scene { height: calc(100svh - 40px); }
+  .scene .fond, .scene .vols, .scene .toile { bottom: auto; height: calc(100svh - 40px); }
+  .scene .fond, .scene .vols { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); }
+  .scene .toile { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 50px), transparent); }
+  /* L'en-tête défile avec la page (collé en haut, Safari mélangeait son bouton blanc à la couleur derrière l'heure). */
+  .nav { position: absolute; }
+  /* Le voile part de la couleur du document et passe au-dessus du fond, de la carte et de sa lueur d'horizon :
+     le haut de la scène se raccorde ainsi à la barre de Safari (opaque, teintée de cette même couleur). */
+  .scene .toile { z-index: 1; }
+  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 200px; pointer-events: none;
+    background: linear-gradient(to bottom, var(--bord, #FF5A55) max(60px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
 }

@@ -117,18 +117,19 @@ function peindre(pos) {
   s.setProperty('--lx', (mobile ? 50 : A[3] + (Bf[3] - A[3]) * t) + '%');
   s.setProperty('--ly', (mobile ? (pos < 0.5 ? 72 : 38) : A[4] + (Bf[4] - A[4]) * t) + '%');
   s.setProperty('--lumiere', (A[5] + (Bf[5] - A[5]) * t).toFixed(3));
-  // Le haut de l'écran sur iPhone (sous l'heure et la batterie) prend la couleur du fond, qui change en défilant ;
-  // une fois sorti de l'histoire (le récap, clair), il redevient clair.
+  // Bords de l'écran sur iPhone : Safari met derrière l'heure la couleur du document (en haut de page) ou la page qui
+  // défile (plus bas), et sous sa barre du bas la page qui défile. Une seule couleur, prise au milieu du dégradé, sert
+  // donc au document, à la page de l'histoire et aux bords du fond collé (qui s'y fondent en haut et en bas) :
+  // aucune cassure, quel que soit l'état des barres. Une fois sorti de l'histoire (le récap, clair), le document redevient clair.
   const sorti = scrollY > recit.offsetTop + recit.offsetHeight - vh * 0.5;
-  // Safari (iOS 26) prend la couleur du fond de la page pour le haut : on lui donne celle du haut du dégradé
-  // (rose qui tire un peu vers l'orange), pour que la bande sous l'heure se fonde dans le fond.
-  const haut = sorti ? '#F6F6F9' : melange(melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.09), '#FF9A3D', 0.22);
+  const bord = melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.55);
+  const haut = sorti ? '#F6F6F9' : bord;
   if (haut !== couleurHaut) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
     document.body.style.setProperty('background', haut, 'important');
-    if (!sorti) recit.style.setProperty('--teinte', melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.7));
     themeCouleur?.setAttribute('content', haut);
+    if (!sorti) { scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
   s.setProperty('--rose', (0.78 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));

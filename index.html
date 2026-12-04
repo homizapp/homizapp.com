@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Homiz · Le QG de vos voyages entre potes</title>
-<meta name="description" content="Crée un voyage, invite tes potes, votez pour le logement et les activités, rangez les billets et partagez le budget.">
-<meta property="og:title" content="Homiz · Le QG de vos voyages entre potes">
+<title>Homiz · Le voyage entre potes, sans la galère</title>
+<meta name="description" content="Crée le voyage, invite ta bande avec un lien, votez pour le logement et les activités en swipant, rangez les billets, faites le programme et partagez les dépenses.">
+<meta property="og:title" content="Homiz · Le voyage entre potes, sans la galère">
 <meta property="og:description" content="Vote, billets, programme et budget : tout le voyage au même endroit, pour toute la bande.">
 <meta property="og:image" content="https://homizapp.com/partage.png">
 <meta property="og:image:width" content="1200">
@@ -14,133 +14,209 @@
 <meta property="og:url" content="https://homizapp.com/">
 <meta name="theme-color" content="#FF348A">
 <link rel="icon" href="/logo.svg">
+<link rel="preload" as="image" href="/ecrans/qg.jpg">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/accueil.css">
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
 </head>
 <body class="accueil">
-<div class="page">
-<header class="hero">
-<svg class="filigrane" viewBox="0 0 100 100" aria-hidden="true"><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z"/></svg>
-<div class="barre"><a class="nom" href="/"><svg class="" viewBox="-6.25 -3 106 106" aria-hidden="true"><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="#fff"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="#fff"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="#fff"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="#fff"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="#fff"/></svg>Homiz</a><nav><a class="pilule verre" href="#comment">Comment ça marche</a><a class="pilule blanc" href="#bientot">Bientôt dispo</a></nav></div>
-<div class="hero-in">
-<div class="apparait vu">
-<h1>Le QG de vos voyages <span class="jaune">entre potes.</span></h1>
-<p class="chapo">Crée le voyage, invite ta bande, votez pour le logement, les activités et les restos. Billets, programme et budget : tout le monde a tout, au même endroit.</p>
-<div class="actions"><a class="pilule marine" href="#bientot"><ion-icon name="logo-apple"></ion-icon>Bientôt sur l’App Store</a><a class="pilule verre" href="#comment">Comment ça marche</a></div>
-<div class="preuves"><span><ion-icon name="heart"></ion-icon>Vote en groupe</span><span><ion-icon name="ticket"></ion-icon>Billets rangés</span><span><ion-icon name="wallet"></ion-icon>Comptes partagés</span></div>
-</div>
-<div class="telephone-zone"><div class="tel"><div class="ilot"></div><div class="ecran"><div class="haut">
-<div class="etiquette">PROCHAIN VOYAGE</div>
-<div class="titre">Lisbonne <ion-icon name="chevron-down" style="font-size:16px"></ion-icon></div>
-<div class="puces"><span class="puce"><ion-icon name="calendar-outline"></ion-icon>12 → 16 mai</span><span class="puce"><ion-icon name="time-outline"></ion-icon>J-18</span></div>
-<div class="potes"><div class="avatars"><i style="background:#D9D5E0"><ion-icon name="person"></ion-icon></i><i style="background:#D9D5E0"><ion-icon name="person"></ion-icon></i><i style="background:#D9D5E0"><ion-icon name="person"></ion-icon></i><i style="background:#D9D5E0"><ion-icon name="person"></ion-icon></i><i style="background:#D9D5E0"><ion-icon name="person"></ion-icon></i></div><span style="font-size:10px;font-weight:600">5 potes</span><span class="puce" style="background:#fff;color:#FF348A"><ion-icon name="person-add-outline"></ion-icon>Inviter</span></div>
-</div>
-<div class="corps">
-<div class="contour"><div class="dedans">
-<div class="ligne-i"><div class="carre"><ion-icon name="bed-outline"></ion-icon></div><div><div class="section-titre" style="margin:0">PROCHAINE ÉTAPE</div><div style="font-weight:800;font-style:italic;font-size:15px">Choisissez le logement</div><div style="font-size:9.5px;color:#6B6380">3 proposés : passez au vote</div></div></div>
-<div class="jauge"><b></b><b class="clair"></b><b></b><b></b><small>3/4</small></div>
-<span class="mbouton">Voter</span>
-</div></div>
-<div class="section-titre gris">LE VOYAGE</div>
-<div class="tuiles">
-<div class="tuile"><div><div class="carre deg"><ion-icon name="ticket"></ion-icon></div><strong>Billets</strong><span class="etat">2 billets</span></div></div>
-<div class="tuile"><div><div class="carre deg"><ion-icon name="calendar"></ion-icon></div><strong>Programme</strong><span class="etat">6 activités</span></div></div>
-<div class="tuile"><div><div class="carre deg"><ion-icon name="wallet"></ion-icon></div><strong>Budget</strong><span class="etat">423 € dépensés</span></div></div>
-<div class="tuile"><div><div class="carre deg"><ion-icon name="heart"></ion-icon></div><strong>Vote</strong><span class="etat">En cours</span></div></div>
-</div>
-</div><div class="onglets"><span class="actif"><ion-icon name="home"></ion-icon>QG</span><span class=""><ion-icon name="ticket-outline"></ion-icon>Billets</span><span class=""><ion-icon name="heart-outline"></ion-icon>Vote</span><span class=""><ion-icon name="wallet-outline"></ion-icon>Budget</span><span class=""><ion-icon name="person-outline"></ion-icon>Compte</span></div></div></div></div>
-</div>
+
+<header class="nav" id="nav">
+  <a class="nom" href="/" aria-label="Homiz, accueil"><svg viewBox="-6.25 -3 106 106" aria-hidden="true"><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="currentColor"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="currentColor"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="currentColor"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="currentColor"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="currentColor"/></svg><span>Homiz</span></a>
+  <nav class="liens" aria-label="Sections">
+    <a href="#vote">Le vote</a><a href="#billets">Les billets</a><a href="#villes">Plusieurs villes</a><a href="#budget">Le budget</a>
+  </nav>
+  <a class="pilule petit-bouton" href="#bientot"><ion-icon name="logo-apple"></ion-icon>Bientôt</a>
 </header>
 
-<section class="section centre" id="comment">
-<span class="surtitre"><ion-icon name="sparkles"></ion-icon>Comment ça marche</span>
-<h2>Trois étapes, et c’est parti.</h2>
-<p class="chapo">Fini les groupes WhatsApp où tout se perd. Homiz garde tout le voyage au même endroit, pour toute la bande.</p>
-<div class="etapes">
-<div class="etape apparait"><div class="num">1</div><h3>Crée le voyage</h3><p>La ville, les dates : Homiz prépare ton QG en dix secondes.</p></div>
-<div class="etape apparait"><div class="num">2</div><h3>Envoie le lien</h3><p>Tes potes touchent le lien et rejoignent le voyage. Pas de code à taper.</p></div>
-<div class="etape apparait"><div class="num">3</div><h3>Décidez ensemble</h3><p>Vote, billets, programme, budget : chacun ajoute, tout le monde voit.</p></div>
-</div>
+<main>
+<!-- 1. Ouverture : le grand mot derrière, le téléphone au milieu, le titre en bas à gauche -->
+<section class="hero" id="haut">
+  <div class="mot-fond" aria-hidden="true"><span>ENTRE</span><span>POTES</span></div>
+  <div class="halo" aria-hidden="true"></div>
+  <div class="hero-tel" id="heroTel">
+    <div class="tel"><img src="/ecrans/qg.jpg" alt="Le QG d’un voyage Lisbonne et Porto dans Homiz : les dates, le compte à rebours, les cinq potes et la prochaine étape" width="390" height="844"></div>
+  </div>
+  <div class="hero-texte">
+    <p class="surtitre clair">L’app des voyages entre potes</p>
+    <h1>Le voyage entre potes, <span class="jaune">sans la galère.</span></h1>
+    <p class="chapo">Un lien pour inviter la bande, et tout au même endroit : le vote du logement, les billets, le programme et les comptes.</p>
+    <div class="actions">
+      <a class="pilule blanche" href="#bientot"><ion-icon name="logo-apple"></ion-icon>Bientôt sur l’App Store</a>
+      <a class="pilule verre" href="#vote">Voir comment ça marche<ion-icon name="arrow-down"></ion-icon></a>
+    </div>
+  </div>
+  <div class="hero-compteur" aria-hidden="true"><span class="compteur" data-de="30" data-cible="12" data-avant="J-">J-12</span><small>avant Lisbonne</small></div>
 </section>
 
-<section class="section">
-<div class="fonction apparait">
-<div class="texte-f"><span class="surtitre"><ion-icon name="heart"></ion-icon>Le vote</span><h2>On vote, on swipe, on décide.</h2><p class="chapo">Chacun colle le lien d’un logement, d’une activité ou d’un resto. Homiz lit l’annonce toute seule, et le groupe vote en un geste.</p><ul class="liste-f"><li><ion-icon name="link-outline"></ion-icon><span>Colle un lien Booking, Airbnb ou GetYourGuide : photos, prix et adresse arrivent tout seuls.</span></li><li><ion-icon name="swap-horizontal-outline"></ion-icon><span>Swipe à droite si tu aimes, à gauche sinon.</span></li><li><ion-icon name="trophy-outline"></ion-icon><span>Le gagnant s’affiche en grand, et les activités choisies vont direct au programme.</span></li></ul></div>
-<div class="scene"><div class="tel"><div class="ilot"></div><div class="ecran"><div style="padding:46px 16px 10px;display:flex;justify-content:space-between;align-items:center">
-<div><div style="font-weight:800;font-style:italic;font-size:24px">Où on dort ?</div><div style="font-size:10px;color:#6B6380">Logement 1 sur 3</div></div>
-<span class="carre deg" style="border-radius:50%;width:36px;height:36px"><ion-icon name="add"></ion-icon></span></div>
-<div class="corps" style="padding-top:0">
-<div class="vote-carte">
-<div class="vote-photo"><img class="p1" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Art_Deco_Hotels_Ocean_Drive_South_Beach.jpg/960px-Art_Deco_Hotels_Ocean_Drive_South_Beach.jpg" alt="Hôtels Art déco et palmiers sur Ocean Drive, Miami Beach" loading="lazy"><img class="p2" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Lifeguard_stand%2C_Miami_Beach.jpg/960px-Lifeguard_stand%2C_Miami_Beach.jpg" alt="Poste de sauveteur sur la plage de Miami Beach" loading="lazy"><span class="site">booking.com</span><span class="likes">♥ 3 potes ont liké</span></div>
-<div class="texte"><h4>Villa South Beach</h4><div style="font-size:9.5px;color:#6B6380">Ajouté par Milan · South Beach, Miami</div><div class="prix">95 € / nuit / pers.</div><div style="font-size:9.5px;color:#6B6380;margin-top:2px">« La plage à 2 min, des palmiers partout »</div>
-<span class="mbouton marine"><ion-icon name="open-outline"></ion-icon> Voir l’annonce</span></div>
-</div>
-<div class="boutons-vote"><span><ion-icon name="close"></ion-icon></span><span class="oui"><ion-icon name="heart"></ion-icon></span></div>
-</div><div class="onglets"><span class=""><ion-icon name="home-outline"></ion-icon>QG</span><span class=""><ion-icon name="ticket-outline"></ion-icon>Billets</span><span class="actif"><ion-icon name="heart"></ion-icon>Vote</span><span class=""><ion-icon name="wallet-outline"></ion-icon>Budget</span><span class=""><ion-icon name="person-outline"></ion-icon>Compte</span></div></div></div></div>
-</div><div class="fonction inverse apparait">
-<div class="texte-f"><span class="surtitre"><ion-icon name="ticket"></ion-icon>Les billets</span><h2>Tous les billets, au même endroit.</h2><p class="chapo">Une capture d’écran de ta carte d’embarquement suffit : Homiz retrouve le code et le garde, prêt à montrer au contrôle.</p><ul class="liste-f"><li><ion-icon name="camera-outline"></ion-icon><span>Capture ou scan : avion, train, bus, bateau et activités.</span></li><li><ion-icon name="qr-code-outline"></ion-icon><span>Le code est redessiné bien net, même sans réseau.</span></li><li><ion-icon name="people-outline"></ion-icon><span>Toute la bande voit qui part quand.</span></li></ul></div>
-<div class="scene"><div class="tel"><div class="ilot"></div><div class="ecran"><div class="haut"><div class="etiquette">BILLETS</div><div class="titre">Lisbonne</div>
-<div class="puces"><span class="puce"><ion-icon name="airplane"></ion-icon>2 transports</span><span class="puce"><ion-icon name="ticket-outline"></ion-icon>1 activité</span></div></div>
-<div class="corps">
-<div class="section-titre">PROCHAIN BILLET</div>
-<div class="billet"><div class="tete"><div class="etiquette">VOL ALLER</div>
-<div class="trajet"><div><b>CDG</b><small>Paris</small></div><ion-icon name="airplane"></ion-icon><div style="text-align:right"><b>LIS</b><small>Lisbonne</small></div></div></div>
-<div class="infos"><div><small>Date</small><b>Ven. 12 mai</b></div><div><small>Heure</small><b>07:15</b></div><div><small>Porte</small><b>K42</b></div><div><small>Siège</small><b>14C</b></div></div>
-<div class="pointilles"></div><div class="code-barres"></div></div>
-<div class="section-titre gris">ENSUITE</div>
-<div class="petit-billet"><span class="carre deg"><ion-icon name="airplane"></ion-icon></span><div><div class="type">VOL RETOUR</div><b>LIS → CDG</b></div><div class="date">Mar.<b>16 mai</b></div></div>
-</div><div class="onglets"><span class=""><ion-icon name="home-outline"></ion-icon>QG</span><span class="actif"><ion-icon name="ticket"></ion-icon>Billets</span><span class=""><ion-icon name="heart-outline"></ion-icon>Vote</span><span class=""><ion-icon name="wallet-outline"></ion-icon>Budget</span><span class=""><ion-icon name="person-outline"></ion-icon>Compte</span></div></div></div></div>
-</div><div class="fonction apparait">
-<div class="texte-f"><span class="surtitre"><ion-icon name="wallet"></ion-icon>Le budget</span><h2>Les comptes, sans prise de tête.</h2><p class="chapo">Chacun note ce qu’il paie. Homiz calcule tout seul qui doit quoi à qui.</p><ul class="liste-f"><li><ion-icon name="calculator-outline"></ion-icon><span>Les dettes se calculent toutes seules, en rouge ce que tu dois.</span></li><li><ion-icon name="stats-chart-outline"></ion-icon><span>L’équilibre du groupe d’un coup d’œil.</span></li><li><ion-icon name="checkmark-circle-outline"></ion-icon><span>Un geste pour marquer un remboursement comme réglé.</span></li></ul></div>
-<div class="scene"><div class="tel"><div class="ilot"></div><div class="ecran"><div class="haut"><div class="etiquette">BUDGET · LISBONNE</div><div class="solde">+172,72 €</div><div style="font-size:11px;font-weight:500">On te doit</div>
-<div class="puces"><span class="puce"><ion-icon name="wallet-outline"></ion-icon>423,40 € dépensés</span></div></div>
-<div class="corps">
-<div class="section-titre gris">QUI DOIT QUOI</div>
-<div class="mcarte" style="padding:4px 12px">
-<div class="dette"><span class="rond"><ion-icon name="person"></ion-icon></span><div><b>Sami doit <span class="rouge">84,68 €</span></b><small>à toi</small></div><span class="regle"><ion-icon name="checkmark"></ion-icon>Réglé</span></div>
-<div class="dette"><span class="rond"><ion-icon name="person"></ion-icon></span><div><b>Léa doit <span class="rouge">49,36 €</span></b><small>à toi</small></div><span class="regle"><ion-icon name="checkmark"></ion-icon>Réglé</span></div>
-<div class="dette"><span class="rond"><ion-icon name="person"></ion-icon></span><div><b>Marvin doit <span class="rouge">38,68 €</span></b><small>à toi</small></div><span class="regle"><ion-icon name="checkmark"></ion-icon>Réglé</span></div>
-</div>
-<div class="section-titre gris">L’ÉQUILIBRE</div>
-<div class="mcarte equilibre">
-<div class="eq"><div class="g"></div><div class="d"><span class="pos">+172,72 €</span>Toi</div></div>
-<div class="eq"><div class="g">Marvin<span class="neg">−38,68 €</span></div><div class="d"></div></div>
-<div class="eq"><div class="g">Léa<span class="neg">−49,36 €</span></div><div class="d"></div></div>
-<div class="eq"><div class="g">Sami<span class="neg">−84,68 €</span></div><div class="d"></div></div>
-</div>
-</div><div class="onglets"><span class=""><ion-icon name="home-outline"></ion-icon>QG</span><span class=""><ion-icon name="ticket-outline"></ion-icon>Billets</span><span class=""><ion-icon name="heart-outline"></ion-icon>Vote</span><span class="actif"><ion-icon name="wallet"></ion-icon>Budget</span><span class=""><ion-icon name="person-outline"></ion-icon>Compte</span></div></div></div></div>
-</div><div class="fonction inverse apparait">
-<div class="texte-f"><span class="surtitre"><ion-icon name="calendar"></ion-icon>Le programme</span><h2>Le programme, jour par jour.</h2><p class="chapo">Les activités votées et ajoutées se rangent toutes seules, jour par jour, avec l’heure, le lieu et le lien de réservation.</p><ul class="liste-f"><li><ion-icon name="sunny-outline"></ion-icon><span>Les activités gagnantes du vote y vont direct.</span></li><li><ion-icon name="location-outline"></ion-icon><span>Le lieu en un tap, le lien de réservation aussi.</span></li><li><ion-icon name="today-outline"></ion-icon><span>Le jour J, l’écran « Aujourd’hui » montre la suite.</span></li></ul></div>
-<div class="scene"><div class="tel"><div class="ilot"></div><div class="ecran"><div class="haut"><div class="etiquette">PROGRAMME</div><div class="titre">Lisbonne</div>
-<div class="puces"><span class="puce"><ion-icon name="sunny-outline"></ion-icon>6 activités</span><span class="puce"><ion-icon name="restaurant-outline"></ion-icon>2 restos</span></div></div>
-<div class="corps">
-<div class="jour">VENDREDI 12 MAI</div>
-<div class="activite"><span class="vignette" style="background:linear-gradient(150deg,#FF348A,#FF791B)"><ion-icon name="airplane"></ion-icon></span><div><span class="heure"><ion-icon name="time-outline"></ion-icon>09:50</span><b>Arrivée à Lisbonne</b><small>Aéroport Humberto Delgado</small></div></div>
-<div class="activite"><span class="vignette" style="background:linear-gradient(150deg,#FFB020,#FF6E2E)"><ion-icon name="car-sport"></ion-icon></span><div><span class="heure"><ion-icon name="time-outline"></ion-icon>15:00</span><b>Tour en tuk-tuk</b><small>Alfama · choisi au vote</small></div></div>
-<div class="activite"><span class="vignette" style="background:linear-gradient(150deg,#7D5BA6,#FF348A)"><ion-icon name="restaurant"></ion-icon></span><div><span class="heure"><ion-icon name="time-outline"></ion-icon>20:30</span><b>Time Out Market</b><small>Cais do Sodré · 15 € / pers.</small></div></div>
-<div class="jour">SAMEDI 13 MAI</div>
-<div class="activite"><span class="vignette" style="background:linear-gradient(150deg,#1FA2FF,#12D8C2)"><ion-icon name="water"></ion-icon></span><div><span class="heure"><ion-icon name="time-outline"></ion-icon>10:00</span><b>Cours de surf</b><small>Costa da Caparica · 35 € / pers.</small></div></div>
-</div><div class="onglets"><span class="actif"><ion-icon name="home"></ion-icon>QG</span><span class=""><ion-icon name="ticket-outline"></ion-icon>Billets</span><span class=""><ion-icon name="heart-outline"></ion-icon>Vote</span><span class=""><ion-icon name="wallet-outline"></ion-icon>Budget</span><span class=""><ion-icon name="person-outline"></ion-icon>Compte</span></div></div></div></div>
-</div>
+<!-- 2. L'histoire : à gauche les grands chiffres, à droite le téléphone qui change d'écran -->
+<section class="histoire" id="histoire">
+  <div class="scene" aria-hidden="true">
+    <div class="scene-in">
+      <div class="nombre-fond" id="nombreFond">3</div>
+      <div class="halo-scene" id="haloScene"></div>
+      <div class="tel tel-scene" id="telScene">
+        
+        <img class="actif" data-ecran="vote" src="/ecrans/vote.jpg" alt="" width="390" height="844">
+        <img data-ecran="billets" src="/ecrans/billets.jpg" alt="" width="390" height="844" loading="lazy">
+        <img data-ecran="villes" src="/ecrans/villes.jpg" alt="" width="390" height="844" loading="lazy">
+        <img data-ecran="programme" src="/ecrans/programme.jpg" alt="" width="390" height="844" loading="lazy">
+        <img data-ecran="budget" src="/ecrans/budget.jpg" alt="" width="390" height="844" loading="lazy">
+      </div>
+      <ul class="reperes" id="reperes"></ul>
+    </div>
+  </div>
+
+  <div class="etapes">
+    <article class="etape" id="vote" data-ecran="vote" data-nombre="3" data-teinte="rose" data-reperes="Logement, activités, restos|Le gagnant s’affiche en grand">
+      <div class="chiffre"><span class="compteur" data-cible="3">3</span><small>choses à décider<br>ensemble</small></div>
+      <p class="surtitre"><ion-icon name="heart"></ion-icon>Le vote</p>
+      <h2>Tout le monde swipe, zéro débat.</h2>
+      <p class="chapo">Colle le lien d’un logement Booking ou Airbnb, d’une activité ou d’un resto : Homiz lit l’annonce, photos et prix compris. Chacun swipe de son côté, et le gagnant s’affiche en grand.</p>
+      <div class="tel tel-mobile"><img src="/ecrans/vote.jpg" alt="Le vote du logement dans Homiz : la carte de la Villa Alfama, à liker ou à passer" width="390" height="844" loading="lazy"></div>
+    </article>
+
+    <article class="etape" id="billets" data-ecran="billets" data-nombre="5" data-teinte="orange" data-reperes="Capture d’écran ou scan|Le code prêt pour le contrôle">
+      <div class="chiffre"><span class="compteur" data-cible="5">5</span><small>types de billets :<br>avion, train, bus, bateau, activité</small></div>
+      <p class="surtitre"><ion-icon name="airplane"></ion-icon>Les billets</p>
+      <h2>Tous vos billets au même endroit.</h2>
+      <p class="chapo">Une capture d’écran de ta carte d’embarquement ou un scan suffit : Homiz retrouve le code et le garde, prêt à montrer au contrôle, même sans réseau.</p>
+      <div class="tel tel-mobile"><img src="/ecrans/billets.jpg" alt="Les billets dans Homiz : le vol Paris–Lisbonne avec son code, puis le train pour Porto" width="390" height="844" loading="lazy"></div>
+    </article>
+
+    <article class="etape" id="villes" data-ecran="villes" data-nombre="2" data-teinte="jaune" data-reperes="Le jour d’arrivée dans chaque ville|Un logement voté par ville">
+      <div class="chiffre"><span class="compteur" data-cible="2">2</span><small>villes, ou plus,<br>dans un seul voyage</small></div>
+      <p class="surtitre"><ion-icon name="location"></ion-icon>Plusieurs villes</p>
+      <h2>Lisbonne, puis Porto. Un seul voyage.</h2>
+      <p class="chapo">Ajoute les villes et le jour où vous arrivez dans chacune. Le logement se vote ville par ville, et vous n’avez pas encore les dates ? Le voyage se crée quand même.</p>
+      <div class="tel tel-mobile"><img src="/ecrans/villes.jpg" alt="La création d’un voyage en deux villes dans Homiz : Lisbonne, puis Porto à partir du dimanche" width="390" height="844" loading="lazy"></div>
+    </article>
+
+    <article class="etape" id="programme" data-ecran="programme" data-nombre="J1" data-teinte="rose" data-reperes="Chaque jour avec sa ville|L’heure, le lieu, le prix">
+      <div class="chiffre"><span class="compteur" data-cible="7" data-avant="J">J7</span><small>jour par jour,<br>du départ au retour</small></div>
+      <p class="surtitre"><ion-icon name="calendar"></ion-icon>Le programme</p>
+      <h2>Jour après jour, de Lisbonne à Porto.</h2>
+      <p class="chapo">Les activités gagnantes passent au programme en un geste, avec l’heure, le lieu et le prix. Chaque jour affiche la ville où vous êtes.</p>
+      <div class="tel tel-mobile"><img src="/ecrans/programme.jpg" alt="Le programme du premier jour dans Homiz : la tour de Belém à 10 h, puis les pastéis à midi" width="390" height="844" loading="lazy"></div>
+    </article>
+
+    <article class="etape" id="budget" data-ecran="budget" data-nombre="22" data-teinte="orange" data-reperes="Converti en euros au taux du jour|En rouge, ce que tu dois">
+      <div class="chiffre"><span class="compteur" data-cible="22">22</span><small>devises :<br>dollars, couronnes, livres…</small></div>
+      <p class="surtitre"><ion-icon name="wallet"></ion-icon>Le budget</p>
+      <h2>Qui doit combien à qui ? Clair et net.</h2>
+      <p class="chapo">Chacun note ce qu’il paie, même en dollars. Homiz convertit au taux du jour et calcule qui doit quoi. Vous vous remboursez comme d’habitude (Lydia, Wero, virement), et on le note en un geste.</p>
+      <div class="tel tel-mobile"><img src="/ecrans/budget.jpg" alt="Le budget dans Homiz : ce que tu dois, qui doit quoi à qui, et les soldes de chacun" width="390" height="844" loading="lazy"></div>
+    </article>
+  </div>
 </section>
 
-<div class="fin">
-<section class="bandeau apparait" id="bientot"><div>
-<svg class="h-fond" viewBox="0 0 100 100" aria-hidden="true"><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z"/></svg>
-<h2>Bientôt sur <span class="jaune">l’App Store.</span></h2>
-<p>Homiz est en test avec une petite bande d’amis. Tu veux l’essayer en avant-première ? Écris-nous.</p>
-<div class="actions"><a class="pilule jaune" href="mailto:homiz.app@outlook.com?subject=Je%20veux%20tester%20Homiz"><ion-icon name="mail"></ion-icon>Je veux tester</a></div>
-</div></section>
+<!-- 3. Le récapitulatif : avant / avec Homiz -->
+<section class="recap" id="recap">
+  <p class="surtitre"><ion-icon name="sparkles"></ion-icon>Tout pour partir entre potes</p>
+  <h2>Le groupe WhatsApp, version rangée.</h2>
+  <div class="colonnes">
+    <div class="colonne sans">
+      <h3>Sans Homiz</h3>
+      <ul>
+        <li><ion-icon name="close-circle"></ion-icon>Le lien Airbnb perdu sous des centaines de messages</li>
+        <li><ion-icon name="close-circle"></ion-icon>« Qui a les billets ? » la veille du départ</li>
+        <li><ion-icon name="close-circle"></ion-icon>Un tableau des dépenses que personne n’ouvre</li>
+        <li><ion-icon name="close-circle"></ion-icon>Le programme dans la tête d’un seul pote</li>
+      </ul>
+    </div>
+    <div class="colonne avec">
+      <h3>Avec Homiz</h3>
+      <ul>
+        <li><ion-icon name="checkmark-circle"></ion-icon>Les logements en cartes : on swipe, le gagnant s’affiche</li>
+        <li><ion-icon name="checkmark-circle"></ion-icon>Tous les billets dans l’app, le code prêt</li>
+        <li><ion-icon name="checkmark-circle"></ion-icon>Qui doit quoi, calculé tout seul</li>
+        <li><ion-icon name="checkmark-circle"></ion-icon>Le programme jour par jour, pour toute la bande</li>
+      </ul>
+      <a class="pilule degrade" href="#bientot">Je veux Homiz<ion-icon name="arrow-forward"></ion-icon></a>
+    </div>
+  </div>
+</section>
 
-<footer class="pied"><span>© 2026 Homiz · Les voyages entre potes<br><small class="credits">Photos de Miami : <a href="https://commons.wikimedia.org/wiki/File:Art_Deco_Hotels_Ocean_Drive_South_Beach.jpg">Phillip Pessar</a> (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) et <a href="https://commons.wikimedia.org/wiki/File:Lifeguard_stand,_Miami_Beach.jpg">Radomianin</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), Wikimedia Commons</small></span><span><a href="/confidentialite/">Confidentialité</a><a href="mailto:homiz.app@outlook.com">Contact</a></span></footer>
-</div>
+<!-- 4. Le départ -->
+<section class="bandeau" id="bientot">
+  <div class="mot-fond petit" aria-hidden="true"><span>BIENTÔT</span></div>
+  <h2>Prêts pour le <span class="jaune">prochain départ ?</span></h2>
+  <p>Homiz arrive bientôt sur l’App Store. Il est en test avec une petite bande d’amis : tu veux l’essayer avant tout le monde ? Écris-nous.</p>
+  <div class="actions"><a class="pilule blanche" href="mailto:homiz.app@outlook.com?subject=Je%20veux%20tester%20Homiz"><ion-icon name="mail"></ion-icon>Je veux tester</a></div>
+</section>
+</main>
+
+<footer class="pied">
+  <div class="pied-haut">
+    <a class="nom sombre" href="/"><svg viewBox="-6.25 -3 106 106" aria-hidden="true"><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="#FFD000" transform="translate(6.4 6.4)"/><path d="M23.969 9.729 C24.928 6.535 27.868 4.348 31.202 4.348 L42.725 4.348 C45.178 4.348 46.937 6.712 46.232 9.062 L41.364 25.283 C40.405 28.477 37.465 30.664 34.131 30.664 L22.608 30.664 C20.155 30.664 18.396 28.299 19.101 25.950 Z" fill="currentColor"/><path d="M69.570 9.733 C70.527 6.537 73.468 4.348 76.804 4.348 L88.347 4.348 C90.799 4.348 92.558 6.711 91.854 9.059 L86.998 25.278 C86.041 28.474 83.100 30.664 79.763 30.664 L68.221 30.664 C65.769 30.664 64.010 28.301 64.713 25.952 Z" fill="currentColor"/><path d="M14.709 40.616 C15.669 37.425 18.608 35.240 21.940 35.240 L79.090 35.240 C81.544 35.240 83.303 37.607 82.596 39.957 L78.678 52.977 C77.717 56.168 74.779 58.352 71.446 58.352 L14.297 58.352 C11.843 58.352 10.083 55.986 10.791 53.636 Z" fill="currentColor"/><path d="M6.464 68.081 C7.422 64.887 10.362 62.700 13.697 62.700 L25.215 62.700 C27.667 62.700 29.427 65.065 28.721 67.414 L23.853 83.635 C22.894 86.829 19.954 89.016 16.620 89.016 L5.102 89.016 C2.649 89.016 0.890 86.651 1.595 84.302 Z" fill="currentColor"/><path d="M52.064 68.085 C53.021 64.889 55.962 62.700 59.298 62.700 L70.841 62.700 C73.293 62.700 75.052 65.063 74.348 67.412 L69.492 83.631 C68.535 86.827 65.594 89.016 62.258 89.016 L50.715 89.016 C48.263 89.016 46.504 86.653 47.208 84.304 Z" fill="currentColor"/></svg><span>Homiz</span></a>
+    <span><a href="/confidentialite/">Confidentialité</a><a href="mailto:homiz.app@outlook.com">Contact</a></span>
+  </div>
+  <p class="credits">© 2026 Homiz · Les voyages entre potes. Captures de l’app avec un voyage d’exemple. Photos sur Wikimedia Commons : <a href="https://commons.wikimedia.org/wiki/File:Alfama_Rooftops_and_Tagus_River_View,_Lisbon_(54733698959).jpg" rel="noopener">Alfama</a> par Dale Cruse (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="noopener">CC BY 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Lisboa_-_Torre_de_Bel%C3%A9m_-_2017-08-16_-_02.jpg" rel="noopener">Tour de Belém</a> par Mathieu Kappler (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem_(4128575449).jpg" rel="noopener">Pastéis de Belém</a> par Heather Cowper (<a href="https://creativecommons.org/licenses/by/2.0/deed.fr" rel="noopener">CC BY 2.0</a>).</p>
+</footer>
 
 <script>
-const obs = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('vu'), obs.unobserve(e.target))), { threshold: 0.15 });
-document.querySelectorAll('.apparait').forEach((el) => obs.observe(el));
+(() => {
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.getElementById('nav');
+  const heroTel = document.getElementById('heroTel');
+  const etapes = [...document.querySelectorAll('.etape')];
+  const telScene = document.getElementById('telScene');
+  const ecrans = [...telScene.querySelectorAll('img')];
+  const nombreFond = document.getElementById('nombreFond');
+  const haloScene = document.getElementById('haloScene');
+  const reperes = document.getElementById('reperes');
+  let active = null;
+
+  // Les grands chiffres comptent jusqu'à leur valeur quand ils arrivent à l'écran (J-30 → J-12 pour le compte à rebours).
+  const compter = (el) => {
+    if (el.dataset.fait) return;
+    el.dataset.fait = '1';
+    const cible = +el.dataset.cible, de = +(el.dataset.de ?? 0), avant = el.dataset.avant ?? '';
+    if (calme) return (el.textContent = avant + cible);
+    const t0 = performance.now(), duree = 1100;
+    const pas = (t) => {
+      const p = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = avant + Math.round(de + (cible - de) * e);
+      if (p < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+  const vus = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (compter(e.target), vus.unobserve(e.target))), { threshold: 0.6 });
+  document.querySelectorAll('.compteur').forEach((el) => { if (!calme) el.textContent = (el.dataset.avant ?? '') + (el.dataset.de ?? 0); vus.observe(el); });
+
+  // L'étape au milieu de l'écran choisit l'écran du téléphone, le grand chiffre derrière et la couleur du halo.
+  const activer = (etape) => {
+    if (etape === active) return;
+    active = etape;
+    ecrans.forEach((img) => img.classList.toggle('actif', img.dataset.ecran === etape.dataset.ecran));
+    nombreFond.textContent = etape.dataset.nombre;
+    nombreFond.classList.remove('entre'); void nombreFond.offsetWidth; nombreFond.classList.add('entre');
+    haloScene.dataset.teinte = etape.dataset.teinte;
+    reperes.innerHTML = etape.dataset.reperes.split('|').map((r, i) => `<li class="r${i}"><span>${r}</span></li>`).join('');
+  };
+  const obsEtapes = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && activer(e.target)), { rootMargin: '-45% 0px -45% 0px' });
+  etapes.forEach((el) => obsEtapes.observe(el));
+  activer(etapes[0]);
+
+  // Le téléphone bouge un peu avec le défilement : il penche, tourne et remonte.
+  const mouvement = () => {
+    const h = innerHeight;
+    nav.classList.toggle('colle', scrollY > 30);
+    if (calme) return;
+    const p = Math.min(1, scrollY / h);
+    heroTel.style.transform = `translate3d(0, ${p * 90}px, 0) rotate(${-7 + p * 12}deg) scale(${1 - p * 0.06})`;
+    if (active) {
+      const r = active.getBoundingClientRect();
+      const q = Math.max(0, Math.min(1, (h / 2 - r.top) / r.height)) - 0.5;
+      telScene.style.transform = `perspective(1400px) rotateY(${q * -16}deg) rotateZ(${q * 5}deg) translate3d(0, ${q * -36}px, 0)`;
+    }
+  };
+  let attente = false;
+  addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(() => { attente = false; mouvement(); }); } }, { passive: true });
+  addEventListener('resize', mouvement);
+  mouvement();
+})();
 </script>
-</div>
 <script>
 // La page s'ouvre toujours tout en haut (Safari ne remet pas l'endroit où on s'était arrêté).
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

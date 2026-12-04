@@ -20,7 +20,10 @@ export async function lancer({ toile, zone, etat, calme }) {
   rendu.outputColorSpace = THREE.SRGBColorSpace;
   rendu.toneMapping = THREE.ACESFilmicToneMapping;
   rendu.toneMappingExposure = 1.1;
-  let ratio = Math.min(window.devicePixelRatio || 1, 3);
+  // Sur téléphone, la toile couvre tout l'écran : en 2x au lieu de 3x, 2,25 fois moins de points à calculer à chaque
+  // image (la différence ne se voit pas, la fluidité si).
+  const etroit = matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1)');
+  let ratio = Math.min(window.devicePixelRatio || 1, etroit.matches ? 2 : 3);
   rendu.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
@@ -497,7 +500,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       const large = (0.94 * e.vw) / (0.485 * e.vh);                     // la taille où il prend toute la largeur
       const cadreDe = (i) => {
         const haut = 74 / e.vh, bas = ((e.hautsTextes?.[i] ?? e.hautTextes) - 12) / e.vh;
-        const hz = Math.min((bas - haut) * 1.02, large);                // le plus proche : il remplit le cadre
+        const hz = Math.min((bas - haut) * 1.0, large);                // le plus proche : il remplit le cadre
         return { cy: (haut + bas) / 2, hz, hf: hz * 0.92 };            // hf : au repos, un peu plus loin
       };
       const q = cadreDe(0);

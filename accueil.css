@@ -237,16 +237,15 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   /* Le voile part de la couleur du document et passe au-dessus du fond, de la carte et de sa lueur d'horizon :
      le haut de la scène se raccorde ainsi à la barre de Safari (opaque, teintée de cette même couleur). */
   .scene .toile { z-index: 1; }
+  /* Safari teinte la barre de l'heure d'après le fond de l'en-tête : il a la couleur du haut de la page (invisible
+     dessus), et devient clair avec la partie blanche. Le téléphone reste toujours sous l'en-tête, jamais dessous. */
+  .nav.defile, .nav.colle { background-color: var(--haut, #FF5A55); }
+  /* À la fin, l'en-tête reste là (vide) pour que la barre de l'heure prenne la couleur claire de la partie blanche. */
+  .nav.colle { opacity: 1; translate: none; }
+  .nav > * { transition: opacity .3s; }
+  .nav.colle > * { opacity: 0; }
+  .nav.colle::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none;
+    background: linear-gradient(to bottom, var(--haut), transparent); }
   .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; pointer-events: none;
     background: linear-gradient(to bottom, #FF5A55, var(--bord, #FF5A55) max(84px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
 }
-
-/* Sur téléphone, pendant l'histoire, l'iPhone se fond juste sous l'en-tête et juste au-dessus du texte : il peut être
-   vu de très près sans jamais passer sous le logo ni sous le texte (accueil.js règle --mh et --mb). */
-@media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  .scene .toile {
-    -webkit-mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 22px), transparent var(--mb, 100%));
-    mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 22px), transparent var(--mb, 100%));
-  }
-}
-

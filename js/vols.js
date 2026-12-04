@@ -105,15 +105,15 @@ const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lisse = (t) => t * t * (3 - 2 * t);
 const tour = (l) => ((((l + 180) % 360) + 360) % 360) - 180;          // longitude ramenée entre -180 et 180
 
-export function lancerVols({ toile, zone, calme, pos, titre }) {
+export function lancerVols({ toile, zone, calme, pos, titre, textes: lesTextes }) {
   const ctx = toile.getContext('2d');
-  let w = 0, h = 0, dpr = 1, visible = true, raf = 0, pLisse = pos(), tPrec = 0;
+  let w = 0, h = 0, haut0 = 0, dpr = 1, visible = true, raf = 0, pLisse = pos(), tPrec = 0;
   // Chaque route : sa durée et son moment de départ, pour que les avions ne partent jamais ensemble.
   const vols = ROUTES.map(([a, b, dec], i) => ({ a: VILLES[a], b: VILLES[b], nb: b, duree: 9 + ((i * 37) % 7), dec }));
 
   function tailles() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    w = toile.clientWidth; h = toile.clientHeight;
+    w = toile.clientWidth; h = toile.clientHeight; haut0 = toile.getBoundingClientRect().top;
     toile.width = Math.round(w * dpr); toile.height = Math.round(h * dpr);
   }
 
@@ -196,9 +196,9 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     ctx.textBaseline = 'middle';
     const places = [];                                  // les noms déjà posés : on n'en superpose jamais deux
     // Les textes des parties visibles : aucun nom de ville ne passe dessous (ils se chevauchaient, surtout à la fin).
-    const haut0 = toile.getBoundingClientRect().top;
-    const textes = [...document.querySelectorAll('.moment .texte')].map((t) => [t.getBoundingClientRect(), +(t.style.opacity || 0)])
-      .filter(([, o]) => o > 0.02).map(([r, o]) => [r.left - 16, r.top - haut0 - 14, r.right + 16, r.bottom - haut0 + 14, o]);
+    // (positions gardées par la page : on ne relit pas la page à chaque image, c'est ce qui la ralentissait)
+    const textes = (lesTextes ? lesTextes() : []).filter((b) => b[4] > 0.02)
+      .map(([l, t, r, b, o]) => [l - 16, t - haut0 - 14, r + 16, b - haut0 + 14, o]);
     for (const [nom, [lon, lat]] of Object.entries(VILLES)) {
       const q = surCarte(lon, lat);
       if (!q || q.x < -80 || q.x > w + 80) continue;

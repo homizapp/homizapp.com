@@ -26,6 +26,9 @@ const lisse = (t) => t * t * (3 - 2 * t);
 // ---------- Mesures ----------
 // Bornes du défilement : on passe au moment suivant quand son texte arrive aux 6/10 de l'écran.
 let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0, hautsTextes = [];
+// Mesures gardées (lues une fois, pas à chaque image : lire la page en pleine animation la ralentit).
+let couleurBord = '', fonduH = 1;
+let navBas = 0, recitBas = 0, lignesHero = [], boites = [], opacites = [];
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
   vh = toile.clientHeight || innerHeight; vw = innerWidth;
@@ -42,7 +45,13 @@ function mesurer() {
     const y = t.getBoundingClientRect().top - decale - toile.getBoundingClientRect().top;
     return Math.max(vh * 0.45, y - 12);
   };
-  hautsTextes = mobile ? textes.map(hautReel) : [];   // le haut de chaque texte : le téléphone de cette partie tient au-dessus
+  hautsTextes = mobile ? textes.map(hautReel) : [];
+  const decaleDe = (t) => parseFloat((t.style.translate || '0 0').split(' ')[1]) || 0;
+  boites = textes.map((t) => { const r = t.getBoundingClientRect(), d = decaleDe(t); return [r.left, r.top - d, r.right, r.bottom - d]; });
+  navBas = nav.getBoundingClientRect().bottom;
+  recitBas = recit.getBoundingClientRect().bottom + scrollY;
+  fonduH = parseFloat(getComputedStyle(document.querySelector('.recap'), '::before').height) || vh * 0.38;
+  lignesHero = [...heroTexte.children].map((el) => [el, el.getBoundingClientRect().top + scrollY]);   // le haut de chaque texte : le téléphone de cette partie tient au-dessus
   hautTextes = mobile ? Math.min(...hautsTextes) : Math.max(90, (vh - hMax) / 2);
   textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? basTexte(t) : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
@@ -114,6 +123,7 @@ const FONDS = [
   [5.6, '#F72F7F', '#FF791B', 66, 48, 0.42],
 ];
 let couleurHaut = '';
+const fondVu = {};
 const themeCouleur = document.querySelector('meta[name="theme-color"]');
 const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const melange = (a, b, t) => { const x = rvb(a), y = rvb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -122,7 +132,9 @@ function peindre(pos) {
   for (let i = 0; i < FONDS.length - 1; i++) if (pos < FONDS[i + 1][0]) { k = i; break; }
   const A = FONDS[k], Bf = FONDS[Math.min(k + 1, FONDS.length - 1)];
   const t = A === Bf ? 0 : lisse(borne((pos - A[0]) / (Bf[0] - A[0])));
-  const s = fond.style, mobile = etroit.matches;
+  const mobile = etroit.matches;
+  // Le fond n'est repeint que si une valeur a vraiment changé (repeindre tout l'écran coûte cher sur téléphone).
+  const s = { setProperty: (k, v) => { if (fondVu[k] !== v) { fondVu[k] = v; fond.style.setProperty(k, v); } } };
   s.setProperty('--a', melange(A[1], Bf[1], t));
   s.setProperty('--b', melange(A[2], Bf[2], t));
   s.setProperty('--lx', (mobile ? 50 : A[3] + (Bf[3] - A[3]) * t) + '%');
@@ -132,16 +144,18 @@ function peindre(pos) {
   // défile (plus bas), et sous sa barre du bas la page qui défile. Une seule couleur, prise au milieu du dégradé, sert
   // donc au document, à la page de l'histoire et aux bords du fond collé (qui s'y fondent en haut et en bas) :
   // aucune cassure, quel que soit l'état des barres. Une fois sorti de l'histoire (le récap, clair), le document redevient clair.
-  const sorti = scrollY > recit.offsetTop + recit.offsetHeight - vh * 0.5;
+  // À la fin, la barre de l'heure prend la couleur du fondu vers le blanc au bord bas de l'en-tête (vide à ce moment-là)
+  // (le fondu est linéaire : u = part déjà passée), sans marche entre la barre et la page.
   const bord = melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.55);
-  const haut = sorti ? '#F6F6F9' : bord;
+  const u = borne((scrollY + navBas - (recitBas - fonduH)) / fonduH);   // au bord bas de l'en-tête
+  const haut = u >= 1 ? '#f6f6f9' : u <= 0 ? bord : melange(bord, '#f6f6f9', Math.round(u * 40) / 40);
+  if (bord !== couleurBord) { couleurBord = bord; scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   if (haut !== couleurHaut) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
     document.body.style.setProperty('background', haut, 'important');
     document.documentElement.style.setProperty('--haut', haut);
     themeCouleur?.setAttribute('content', haut);
-    if (!sorti) { scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
   s.setProperty('--rose', (0.78 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
@@ -169,11 +183,10 @@ function maj() {
     heroTexte.style.opacity = (1 - f).toFixed(3);
     heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
     // Sur téléphone, chaque ligne s'efface en arrivant sous le logo (la barre du haut est transparente).
-    if (etroit.matches) {
-      const bas = nav.getBoundingClientRect().bottom;
-      for (const el of heroTexte.children) {
-        const h = el.getBoundingClientRect().top, marge = Math.min(60, h + scrollY - bas);   // déjà tout près au départ : marge réduite
-        el.style.opacity = borne((h - bas - marge + 60) / 60).toFixed(3);
+    if (etroit.matches && f < 1) {
+      for (const [el, y0] of lignesHero) {
+        const marge = Math.min(60, y0 - navBas);                            // déjà tout près au départ : marge réduite
+        el.style.opacity = borne((y0 - scrollY - navBas - marge + 60) / 60).toFixed(3);
       }
     }
   }
@@ -182,27 +195,23 @@ function maj() {
   // le téléphone traverse vers 0,9 : le texte est déjà parti.
   const fin = scrollY - B.at(-1);                                   // après la dernière partie : le récap arrive
   // Combien la partie blanche est déjà montée dans l'écran (mesuré à l'écran : juste aussi quand Safari réduit sa barre).
-  const monte = innerHeight - recit.getBoundingClientRect().bottom;
-  if (etroit.matches) {
-    // Le cadre de l'iPhone (voir accueil.css) : ouvert à l'ouverture, entre l'en-tête et le texte pendant l'histoire,
-    // puis il se rouvre quand la partie blanche arrive.
-    const m = lisse(borne((pos - 0.06) / 0.14)) * (1 - borne((monte + vh * 0.12) / (vh * 0.2)));
-    scene.style.setProperty('--mh', (m * (nav.offsetHeight - 6)).toFixed(1) + 'px');
-    const k = Math.min(hautsTextes.length - 1, Math.max(0, Math.floor(pos))), fr = pos - Math.floor(pos);
-    const hT = fr < 0.15 && k > 0 ? Math.min(hautsTextes[k], hautsTextes[k - 1]) : hautsTextes[k] ?? hautTextes;
-    scene.style.setProperty('--mb', (vh - m * (vh - hT - 10)).toFixed(1) + 'px');
-  }
+  const monte = innerHeight - (recitBas - scrollY);
   textes.forEach((t, k) => {
     // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
     const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.52 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
     const sortie = k === textes.length - 1 ? Math.min(1 - borne(fin / (vh * 0.2)), 1 - borne((monte + vh * 0.12) / (vh * 0.12))) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
     const op = calme.matches ? (Math.min(entree, sortie) > 0.5 ? 1 : 0) : Math.min(entree, sortie);
+    opacites[k] = op;
     t.style.opacity = op.toFixed(3);
     t.style.translate = calme.matches ? '' : `0 ${((1 - entree) * 14 - (1 - sortie) * 10).toFixed(1)}px`;
     t.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
   });
   // À la fin, dès que la partie blanche monte, la carte (villes, avions) et le haut s'effacent : plus rien ne se chevauche.
   vols.style.opacity = (1 - borne((monte + vh * 0.1) / (vh * 0.25))).toFixed(3);
+  // Le téléphone aussi : il s'efface avant de passer sous la barre de l'heure (plus de téléphone coupé net en haut).
+  const sortieTel = 1 - borne((monte + vh * 0.05) / (vh * 0.3));
+  if (sortieTel < 1) { toile.style.transition = 'none'; toile.style.opacity = sortieTel.toFixed(3); }
+  else if (toile.style.opacity) { toile.style.opacity = ''; toile.style.transition = ''; }
   const colle = monte > -vh * 0.05;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);
@@ -233,7 +242,7 @@ document.fonts?.ready.then(remesurer);
 remesurer();
 
 // ---------- Le fond : des avions qui volent d'une ville à l'autre ----------
-import('./vols.js' + V).then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression, titre: heroTexte })).catch(() => {});
+import('./vols.js' + V).then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression, titre: heroTexte, textes: () => boites.map((b, k) => [...b, opacites[k] || 0]) })).catch(() => {});
 
 // ---------- L'iPhone en 3D ----------
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();

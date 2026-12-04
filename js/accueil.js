@@ -28,7 +28,7 @@ const lisse = (t) => t * t * (3 - 2 * t);
 let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0;
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
-  vh = scene.clientHeight || innerHeight; vw = innerWidth;
+  vh = toile.clientHeight || innerHeight; vw = innerWidth;
   const mobile = etroit.matches;
   // Les textes des moments : centrés en hauteur sur grand écran ; en bas de l'écran sur téléphone (sous l'iPhone).
   const hMax = Math.max(...textes.map((t) => t.offsetHeight));
@@ -127,6 +127,7 @@ function peindre(pos) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
     document.body.style.setProperty('background', haut, 'important');
+    if (!sorti) recit.style.setProperty('--teinte', melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.7));
     themeCouleur?.setAttribute('content', haut);
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).

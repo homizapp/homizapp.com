@@ -227,9 +227,13 @@ export async function lancer({ toile, zone, etat, calme }) {
     const PUCES = [[48, 198, teinte(54, 343)], [267, 152, teinte(273, 343)]];
     const y0 = Math.round(351 * f);
     c.fillStyle = FOND; c.fillRect(0, y0, W, Math.round(1372 * f) - y0);
+    // Le bas des lettres descend jusqu'à ~354 : on remet les puces telles quelles jusqu'à 359 (la carte ne les
+    // couvre qu'en dessous), puis on referme leur bas d'une couleur unie.
+    const y1 = Math.round(359 * f);
     for (const [x, w, coul] of PUCES) {
       c.save(); c.beginPath(); c.roundRect(x * f, 315 * f, w * f, 56 * f, 28 * f); c.clip();
-      c.fillStyle = coul; c.fillRect(x * f, y0, w * f, 22 * f); c.restore();
+      c.drawImage(im, x * f, y0, w * f, y1 - y0, x * f, y0, w * f, y1 - y0);
+      c.fillStyle = coul; c.fillRect(x * f, y1, w * f, 15 * f); c.restore();
     }
     // 2. La carte seule, avec son haut (caché par les puces) et son bas (caché par les boutons) refaits.
     const [sx, sy, sw, sh] = SRC.map((v) => v * f);
@@ -258,9 +262,9 @@ export async function lancer({ toile, zone, etat, calme }) {
     const pr = preparer(nom);
     if (!pr) return img(IMG[nom], 0, 0, L, h, 0, 0, L, h);
     img(pr.fond, 0, 0, L, h, 0, 0, L, h);
-    boutonsVote(IMG[nom], h, coeur);
     poserCarte(pr.carte);
     if (part) part();
+    boutonsVote(IMG[nom], h, coeur);      // les boutons toujours par-dessus : la carte qui part passe dessous
   }
   const contenuVote = (im, h) => ecranVote('vote', h);
 
@@ -275,13 +279,17 @@ export async function lancer({ toile, zone, etat, calme }) {
         ecranVote('vote2', h, 1 - 0.1 * Math.sin(PI * borne(sw / 0.5)), () => {
           const pr = preparer('vote');
           if (!pr) return;
-          const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
-          const [x, y, w, hc] = DEST, px = x + w / 2, py = y + hc + 260;
+          // Comme dans l'app : la carte penche un peu sous le pouce puis file à droite en s'effaçant.
+          // Elle tourne autour de son centre et descend juste ce qu'il faut pour que son coin gauche ne monte
+          // jamais sur les puces ; les boutons sont redessinés par-dessus.
+          const bascule = doux(sw / 0.35), glisse = Math.pow(borne((sw - 0.15) / 0.85), 1.5);
+          const [x, y, w, hc] = DEST, px = x + w / 2, py = y + hc / 2;
+          const th = 0.05 * bascule + 0.2 * glisse, s = 1 - 0.03 * bascule;
           ctx.save();
-          // La carte entière part à droite. Elle reste dans sa zone : jamais sur les puces, jamais sur les boutons.
-          ctx.beginPath(); ctx.rect(0, 374, L, DEST[1] + hc + 12 - 374); ctx.clip();
-          ctx.translate(px + bascule * 24 + glisse * 1000, py);
-          ctx.rotate(bascule * 0.16 + glisse * 0.22);
+          ctx.beginPath(); ctx.rect(0, 375, L, HU); ctx.clip();
+          ctx.globalAlpha = 1 - Math.pow(glisse, 2);
+          ctx.translate(px + 26 * bascule + 820 * glisse, py + (w / 2) * s * Math.sin(th) + 6 * bascule);
+          ctx.rotate(th); ctx.scale(s, s);
           ctx.translate(-px, -py);
           poserCarte(pr.carte, 1 + 2 * bascule);
           ctx.restore();
@@ -335,16 +343,16 @@ export async function lancer({ toile, zone, etat, calme }) {
       ctx.restore();
     } });
   }
-  // Budget : on voit d'abord les dépenses, puis tout remonte dans le récap « Qui doit quoi ».
+  // Budget : on voit d'abord les dépenses, puis tout remonte jusqu'aux soldes (Noah en positif).
   function budget(l, o = {}) {
     const im = IMG.budget, max = charge('budget') ? (hauteur(im) - 300) - (HU - ST - 300 - BAS_IOS) : 0;
     const sc = max * (1 - doux((l - 0.22) / 0.4));
     capture('budget', { ...o, defile: sc, contenu: (im, h) => {
       img(im, 0, 0, L, h, 0, 0, L, h);
-      // Remonté tout en haut, le titre « Les soldes » et le haut de sa carte restaient coincés sous le bouton :
-      // on les efface en douceur à l'arrivée.
+      // Remonté tout en haut, « Qui doit quoi » resterait coupé sous le bouton : on l'efface en douceur à l'arrivée,
+      // l'écran finit sur les soldes entiers.
       const a = 1 - borne(sc / 80);
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = FOND; ctx.fillRect(0, 1130, L, h - 1130); ctx.globalAlpha = 1; }
+      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = FOND; ctx.fillRect(0, 992, L, h - 992); ctx.globalAlpha = 1; }
     } });
   }
   // QG : les cartes « Au programme » passaient sous la barre d'onglets (titre coupé) : on les referme plus haut.

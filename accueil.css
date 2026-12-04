@@ -86,7 +86,7 @@ html { scroll-behavior: smooth; }
 /* Chaque moment est haut : son texte reste collé pendant que l'écran du téléphone s'anime (temps de lecture). */
 .moment { height: 190vh; height: 190svh; padding: 0 var(--g); }
 /* Le QG, juste après l'ouverture : plus court (plus de long gros plan sans texte). */
-.moment.tourne { height: 150vh; height: 150svh; }
+.moment.tourne { height: 110vh; height: 110svh; }
 #vote { height: 240vh; height: 240svh; }
 .moment .texte { position: sticky; top: var(--haut-texte, 24vh); max-width: min(480px, 40vw); padding-top: 12px; }
 .chiffre { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
@@ -95,7 +95,10 @@ html { scroll-behavior: smooth; }
 .moment h2, .recap h2, .bandeau h2 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; font-style: italic; margin: 0; }
 
 /* ---------- Récapitulatif ---------- */
-.recap { padding: 120px var(--g) 110px; text-align: center; background: var(--fond); }
+.recap { position: relative; padding: 120px var(--g) 110px; text-align: center; background: var(--fond); }
+/* Pas de coupure nette entre le fond animé et le bas blanc : un dégradé qui fond doucement vers le blanc. */
+.recap::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 38vh; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(246,246,249,0), rgba(246,246,249,.55) 55%, var(--fond)); }
 .recap .surtitre { justify-content: center; }
 .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 980px; margin: 48px auto 0; text-align: left; }
 .colonne { border-radius: 28px; padding: 30px; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }

@@ -237,9 +237,16 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   /* Le voile part de la couleur du document et passe au-dessus du fond, de la carte et de sa lueur d'horizon :
      le haut de la scène se raccorde ainsi à la barre de Safari (opaque, teintée de cette même couleur). */
   .scene .toile { z-index: 1; }
-  /* L'en-tête reste en haut : Safari teinte la zone de l'heure d'après lui, il porte donc la couleur du haut de la page
-     (la même que le voile juste dessous : on ne le voit pas). */
-  .nav.defile { background-color: var(--haut, #FF5A55); }
   .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; pointer-events: none;
-    background: linear-gradient(to bottom, var(--bord, #FF5A55) max(84px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
+    background: linear-gradient(to bottom, #FF5A55, var(--bord, #FF5A55) max(84px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
 }
+
+/* Sur téléphone, pendant l'histoire, l'iPhone se fond juste sous l'en-tête et juste au-dessus du texte : il peut être
+   vu de très près sans jamais passer sous le logo ni sous le texte (accueil.js règle --mh et --mb). */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .scene .toile {
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 46px), transparent var(--mb, 100%));
+    mask-image: linear-gradient(to bottom, transparent var(--mh, 0px), #000 calc(var(--mh, 0px) + 34px), #000 calc(var(--mb, 100%) - 46px), transparent var(--mb, 100%));
+  }
+}
+

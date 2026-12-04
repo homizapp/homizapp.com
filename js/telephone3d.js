@@ -490,21 +490,42 @@ export async function lancer({ toile, zone, etat, calme }) {
     const K = [];
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
-      const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
-      const hfM = Math.min(0.64, (bas - haut) * 0.97), cyM = (haut + bas) / 2;   // l'iPhone prend presque toute la place libre
-      const hzM = Math.min(hfM * 1.75, (0.94 * e.vw) / (0.485 * e.vh));   // le gros plan, jamais plus large que l'écran
+      // Sur téléphone, l'iPhone est vu de près dans le cadre entre l'en-tête et le texte (il s'y fond en haut et en
+      // bas, voir accueil.css) : il reste au centre, sans aller-retour de gauche à droite, et ce sont les angles et
+      // les gros plans qui changent (penché, vu d'en dessous, de face…).
+      const haut = 64 / e.vh, bas = e.hautTextes / e.vh, cadre = bas - haut, cyM = (haut + bas) / 2;
+      const large = (0.98 * e.vw) / (0.485 * e.vh);                     // la taille où il prend toute la largeur
+      const hf = Math.min(cadre * 1.45, large * 0.86);                 // au repos : déjà proche, un peu coupé en haut et en bas
+      const hz = Math.min(hf * 1.7, large * 1.6);                      // le gros plan
+      const hq = Math.min(hz, large * 1.12);                             // l'entrée : proche sans couper les côtés
+      const vise = (h, fy) => cyM - fy * h;                            // ce point de l'écran du téléphone au milieu du cadre
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        // Le QG : gros plan sur le haut de l'écran (Lisbonne et Porto, les dates, les potes), puis le téléphone
-        // recule au-dessus du texte « Le QG », qui n'apparaît qu'à ce moment-là.
-        [0.22, 0.5, haut + hzM / 2 - 0.02, hzM, -0.08, 0.08, 0.02],
-        [0.42, 0.5, haut + hzM / 2 - 0.05, hzM * 1.03, 0.04, 0.05, 0],
-        [0.62, 0.5, cyM, hfM, -0.1, 0.03, 0.01],
-        [0.84, 0.5, cyM, hfM, -0.06, 0.02, 0],
+        // Le QG : gros plan sur le haut de l'écran (Lisbonne et Porto, les dates, les potes), puis on recule un peu.
+        [0.22, 0.5, vise(hq, -0.3), hq, -0.16, 0.2, 0.04],
+        [0.42, 0.5, vise(hq * 1.04, -0.28), hq * 1.04, -0.06, 0.12, 0.01],
+        [0.62, 0.5, vise(hf, -0.12), hf, 0.08, 0.06, -0.02],
+        [0.9, 0.5, vise(hf, -0.12), hf, 0.05, 0.04, -0.01],
       );
-      // Sur téléphone, le zoom reste entre la barre du haut et l'encadré de texte (rien ne passe dessous).
-      suite(K, e, () => 0.5, cyM, hfM, Math.min(1.55, (bas - haut) / hfM / 1.04), 0.08, [haut, bas]);
+      // Chaque partie : [gros plan : ry, rx, rz] puis [au repos : ry, rx, rz]. rx > 0 : vu d'un peu en dessous.
+      const ANGLES = [
+        [[-0.24, 0.22, 0.06], [-0.07, 0.07, 0.02]],    // le vote : penché, vu d'en dessous
+        [[0.2, -0.14, -0.07], [0.06, 0.03, -0.03]],    // les billets : vu d'un peu au-dessus
+        [[-0.14, 0.26, -0.05], [-0.03, 0.08, 0.02]],   // les villes
+        [[0.26, 0.12, 0.08], [0.05, 0.04, 0]],         // le programme : tenu à la main
+        [[-0.1, -0.18, 0.03], [0, 0.05, 0]],           // le budget
+      ];
+      for (let i = 1; i <= 5; i++) {
+        const fy = ZOOM[i - 1], [[ya, xa, za], [yr, xr, zr]] = ANGLES[i - 1];
+        K.push(
+          [i + 0.12, 0.5, vise(hz, fy), hz, ya, xa, za],                               // gros plan sur ce qui se passe
+          [i + 0.45, 0.5, vise(hz * 1.05, fy), hz * 1.05, ya * 0.6, xa * 0.7, za * 0.5], // il glisse doucement
+          [i + 0.7, 0.5, vise(hf, fy * 0.5), hf, yr, xr, zr],                          // on recule un peu
+          [i + 0.92, 0.5, vise(hf, fy * 0.5), hf, yr * 0.7, xr, zr],
+        );
+      }
+      K.push([6, 0.5, vise(hf, -0.02), hf, 0, 0.05, 0]);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,

@@ -35,7 +35,12 @@ function mesurer() {
   // Sur téléphone, chaque texte est posé en bas, juste au-dessus de « Descends pour la suite » ; l'iPhone garde
   // la place au-dessus du plus haut d'entre eux.
   const basTexte = (t) => Math.max(vh * 0.5, vh - t.offsetHeight - 84);
-  hautTextes = mobile ? Math.min(...textes.map(basTexte)) : Math.max(90, (vh - hMax) / 2);
+  // Où le texte s'affiche vraiment (posé en bas de l'écran par le CSS) : sur iPhone, l'écran est plus grand que la scène.
+  const hautReel = (t) => {
+    const b = parseFloat(getComputedStyle(t).bottom);
+    return isNaN(b) ? basTexte(t) : Math.max(vh * 0.45, innerHeight - b - t.offsetHeight - toile.getBoundingClientRect().top - 12);
+  };
+  hautTextes = mobile ? Math.min(...textes.map(hautReel)) : Math.max(90, (vh - hMax) / 2);
   textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? basTexte(t) : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
@@ -160,6 +165,14 @@ function maj() {
     const f = borne(progression() / (etroit.matches ? 0.035 : 0.09));   // lui suit le défilement (il défile avec la page)
     heroTexte.style.opacity = (1 - f).toFixed(3);
     heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
+    // Sur téléphone, chaque ligne s'efface en arrivant sous le logo (la barre du haut est transparente).
+    if (etroit.matches) {
+      const bas = nav.getBoundingClientRect().bottom;
+      for (const el of heroTexte.children) {
+        const h = el.getBoundingClientRect().top, marge = Math.min(60, h + scrollY - bas);   // déjà tout près au départ : marge réduite
+        el.style.opacity = borne((h - bas - marge + 60) / 60).toFixed(3);
+      }
+    }
   }
   // Les textes sont posés à leur place, fixes : un seul à la fois, qui apparaît et s'efface avec l'histoire
   // (pas avec le défilement), pour rester en phase avec le téléphone. Quand le texte suivant est de l'autre côté,
@@ -167,6 +180,13 @@ function maj() {
   const fin = scrollY - B.at(-1);                                   // après la dernière partie : le récap arrive
   // Combien la partie blanche est déjà montée dans l'écran (mesuré à l'écran : juste aussi quand Safari réduit sa barre).
   const monte = innerHeight - recit.getBoundingClientRect().bottom;
+  if (etroit.matches) {
+    // Le cadre de l'iPhone (voir accueil.css) : ouvert à l'ouverture, entre l'en-tête et le texte pendant l'histoire,
+    // puis il se rouvre quand la partie blanche arrive.
+    const m = lisse(borne((pos - 0.06) / 0.14)) * (1 - borne((monte + vh * 0.12) / (vh * 0.2)));
+    scene.style.setProperty('--mh', (m * (nav.offsetHeight - 6)).toFixed(1) + 'px');
+    scene.style.setProperty('--mb', (vh - m * (vh - hautTextes + 4)).toFixed(1) + 'px');
+  }
   textes.forEach((t, k) => {
     // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
     const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.52 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));

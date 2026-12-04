@@ -97,7 +97,8 @@ const ROUTES = [
 ];
 
 // Un petit avion vu de dessus, nez vers la droite.
-const AVION = new Path2D('M11 0 2.5-1.5-3-9h-2.4l2.6 7.4-5.6.2L-11-4.6h-1.6l1.4 4.6-1.4 4.6h1.6l2.6-3.2 5.6.2L-5.4 9H-3l5.5-7.5Z');
+// (nez arrondi, ailes en flèche aux bouts arrondis, deux réacteurs, empennage)
+const AVION = new Path2D('M12 0C12-.75 11.3-1.15 10-1.15H2.6L-3.6-10.2Q-4.1-10.8-4.9-10.7L-5.3-10.5-3.4-1.2H-8.6L-11-4.3Q-11.4-4.7-12-4.5L-11.6-1Q-12.6-.6-12.6 0T-11.6 1L-12 4.5Q-11.4 4.7-11 4.3L-8.6 1.2H-3.4L-5.3 10.5-4.9 10.7Q-4.1 10.8-3.6 10.2L2.6 1.15H10C11.3 1.15 12 .75 12 0ZM1.7-5H-.5A.65.65 0 0 0-.5-3.7H1.7A.65.65 0 0 0 1.7-5ZM1.7 3.7H-.5A.65.65 0 0 0-.5 5H1.7A.65.65 0 0 0 1.7 3.7Z');
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lisse = (t) => t * t * (3 - 2 * t);
 const tour = (l) => ((((l + 180) % 360) + 360) % 360) - 180;          // longitude ramenée entre -180 et 180

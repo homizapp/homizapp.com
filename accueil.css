@@ -193,10 +193,10 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Sur ordinateur (souris) : une petite souris dont la molette descend, au lieu de la flèche. */
 .indice .souris { display: none; width: 24px; height: 38px; border: 2px solid #fff; border-radius: 14px; position: relative; margin-bottom: 6px; box-shadow: 0 2px 12px rgba(120,10,50,.35); }
 .indice .souris::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: molette 1.6s ease-in-out infinite; }
+/* Sur ordinateur : la même flèche que sur téléphone, un peu plus petite. */
 @media (hover: hover) and (pointer: fine) {
-  .indice { font-size: 13.5px; bottom: 22px; }
-  .indice .souris { display: block; }
-  .indice ion-icon { display: none; }
+  .indice { font-size: 11.5px; bottom: 18px; }
+  .indice ion-icon { font-size: 19px; }
 }
 @keyframes molette { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
 .indice.visible { opacity: .95; translate: -50% 0; }
@@ -217,4 +217,14 @@ html.textes-fixes .moment .texte { position: fixed; top: var(--haut-texte, 24vh)
 html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   html.textes-fixes .moment .texte, html.textes-fixes .moment.droite .texte { left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; }
+}
+
+/* Safari sur iPhone (iOS 26+) colore ses barres du haut et du bas avec l'élément collé au bord de l'écran ;
+   notre fond animé n'a pas de couleur à lui, alors Safari mettait du blanc. Deux fines bandes collées aux bords,
+   de la couleur du haut et du bas du dégradé (mises à jour en défilant), lui donnent la bonne couleur. */
+.teinte { display: none; }
+@supports (-webkit-touch-callout: none) {
+  .teinte { display: block; position: fixed; left: 0; right: 0; height: 3px; z-index: 1; pointer-events: none; background: #FF348A; }
+  #teinte-haut { top: 0; }
+  #teinte-bas { bottom: 0; background: #FF7A3A; }
 }

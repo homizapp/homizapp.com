@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://homizapp.com/">
 <meta name="theme-color" content="#FF348A">
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/style.css?v=30">
-<link rel="stylesheet" href="/accueil.css?v=30">
+<link rel="stylesheet" href="/style.css?v=31">
+<link rel="stylesheet" href="/accueil.css?v=31">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=30"></script>
+<script type="module" src="/js/accueil.js?v=31"></script>
 </head>
 <body class="accueil">
 
@@ -29,7 +29,7 @@
   <nav class="liens" aria-label="Sections">
     <a href="#vote">Le vote</a><a href="#billets">Les billets</a><a href="#villes">Le voyage</a><a href="#budget">Le budget</a>
   </nav>
-  <a class="pilule petit-bouton" href="#bientot"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon>Bientôt</a>
+  <a class="pilule petit-bouton" href="#bientot" aria-label="Bientôt sur l’App Store et Google Play"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon><ion-icon name="logo-google-playstore" aria-hidden="true"></ion-icon>Bientôt</a>
 </header>
 <!-- Tant qu’on est dans l’histoire et qu’on ne défile pas : on rappelle qu’il y a une suite en dessous. -->
 <div class="indice" id="indice" aria-hidden="true"><span class="souris"></span><ion-icon name="chevron-down"></ion-icon>Descends pour la suite</div>
@@ -43,12 +43,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=30" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=30" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=30" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=30" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=30" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=30" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=31" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=31" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=31" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=31" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=31" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=31" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 
@@ -59,8 +59,7 @@
         <h1>Le voyage entre potes, <span class="jaune">sans la galère.</span></h1>
         <p class="chapo">Un lien pour inviter la bande, et tout au même endroit : le vote du logement, les billets, le programme et les comptes.</p>
         <div class="actions">
-          <a class="pilule blanche magasin" href="#bientot"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon><span><small>Bientôt sur</small>l’App Store</span></a>
-          <a class="pilule blanche magasin" href="#bientot"><ion-icon name="logo-google-playstore" aria-hidden="true"></ion-icon><span><small>Bientôt sur</small>Google Play</span></a>
+          <a class="pilule blanche" href="#bientot"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon>Bientôt sur l’App Store</a>
           <a class="pilule verre" href="#vote">Voir comment ça marche<ion-icon name="arrow-down" aria-hidden="true"></ion-icon></a>
         </div>
       </div>

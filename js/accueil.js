@@ -35,6 +35,25 @@ function mesurer() {
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
   texteDroite = mobile ? 0 : Math.max(...textes.map((t) => t.getBoundingClientRect().right), heroTexte.getBoundingClientRect().right);
   heroBas = heroTexte.getBoundingClientRect().bottom + scrollY;
+  poserCrans(mobile);
+}
+
+// ---------- Sur téléphone : une page par geste ----------
+// Un repère d'arrêt par écran complet : l'ouverture, le QG de face, puis chaque partie une fois son animation
+// finie (vote → gagnant, billet → code, …). Le défilement s'arrête toujours sur l'un d'eux, jamais entre deux.
+const ARRETS = [0, 0.84, 1.82, 2.82, 3.82, 4.82, 5.82];
+const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B[i] + (p - i) * (B[i + 1] - B[i]); };
+let crans = [];
+function poserCrans(actif) {
+  crans.forEach((c) => c.remove()); crans = [];
+  document.documentElement.classList.toggle('crans', actif);
+  if (!actif) return;
+  for (const p of ARRETS) {
+    const c = document.createElement('div');
+    c.className = 'cran'; c.setAttribute('aria-hidden', 'true');
+    c.style.top = Math.round(versY(p)) + 'px';
+    document.body.appendChild(c); crans.push(c);
+  }
 }
 
 // Progression continue : 0 = ouverture (dos), 1 = QG de face, 2 = fin du vote, … 6 = fin du budget.

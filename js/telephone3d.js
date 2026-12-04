@@ -473,9 +473,12 @@ export async function lancer({ toile, zone, etat, calme }) {
       K.push(
         [i + 0.3, cx, cz(cy - 0.04), hz, s * 0.1, -0.04, s * 0.02],           // zoom sur l'écran
         [i + 0.5, cx, cz(cy - 0.04), hz * 1.04, -s * 0.06, -0.02, 0],        // il glisse doucement
-        [i + 0.7, cx, cy, hf * 1.02, -s * 0.12, 0.04, -s * 0.02],             // on recule : le téléphone en entier
+        // On recule : le téléphone en entier, bien au centre de sa place, l'écran un peu tourné vers le texte
+        // (sur ordinateur, le texte est à gauche). Il reste ainsi à l'arrêt de la partie (i + 0,82 sur téléphone).
+        [i + 0.7, cx, cy, hf * 1.02, e.mobile ? -0.06 : -0.13, 0.03, 0],
+        [i + 0.88, cx, cy, hf * 1.02, e.mobile ? -0.06 : -0.13, 0.03, 0],
       );
-      plan(i + 0.94, PLANS[i]);
+      plan(i + 0.97, PLANS[i]);
     }
     plan(6, PLANS[5]);
   }
@@ -513,7 +516,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       [0.84, cxD, 0.54, hd, -0.06, 0.02, 0],
     );
     // Le téléphone peut se déplacer dans la place libre à droite du texte.
-    const ecart = Math.max(0, Math.min(0.06, ((libre - largeur) / 2 - 40) / e.vw));
+    const ecart = Math.max(0, Math.min(0.03, ((libre - largeur) / 2 - 40) / e.vw));   // il ne part jamais trop à droite
     suite(K, e, cxD, 0.54, hd, 1.6, ecart);
     return K;
   }

@@ -217,9 +217,17 @@ html.textes-fixes .moment .texte { position: fixed; top: var(--haut-texte, 24vh)
 html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   html.textes-fixes .moment .texte, html.textes-fixes .moment.droite .texte { left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; }
-  /* Posé en bas, juste au-dessus de « Descends pour la suite » : il suit le bas de l'écran quand la barre de Safari se réduit. */
+  /* Posé en bas, juste au-dessus de l'aperçu du texte suivant : il suit le bas de l'écran quand la barre de Safari se réduit. */
   html.textes-fixes .moment .texte { top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* Sous le texte, le début du suivant en transparence (il s'efface vers le bas) : donne envie de continuer. */
+  .apercu { position: fixed; left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom));
+    height: 66px; overflow: hidden; padding: 0 20px; z-index: 3; color: #fff; pointer-events: none; opacity: 0; visibility: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent); mask-image: linear-gradient(to bottom, #000 25%, transparent); }
+  .apercu h2 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; font-style: italic; margin: 0; }
+  .apercu .surtitre { color: #fff; margin-bottom: 6px; }
+  .apercu h2, .apercu .surtitre { text-shadow: 0 1px 14px rgba(120, 10, 50, .45); }
 }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .apercu { display: none; } }
 
 /* Safari sur iPhone (testé dans Safari du simulateur iOS 27.2) :
    - en bas, dès qu'un calque collé à l'écran (le fond, les avions, l'iPhone 3D) descend jusqu'à la barre de Safari,

@@ -11,6 +11,17 @@ const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
 const textes = blocs.slice(1).map((m) => m.querySelector('.texte'));   // le QG et chaque partie
+// Sur téléphone, sous chaque texte : le début du suivant (petit titre et phrase), en transparence.
+const apercus = textes.map((t, k) => {
+  const suivant = textes[k + 1] ?? document.querySelector('.recap');
+  const a = document.createElement('div');
+  a.className = 'apercu';
+  a.setAttribute('aria-hidden', 'true');
+  a.append(suivant.querySelector('.surtitre').cloneNode(true), suivant.querySelector('h2').cloneNode(true));
+  document.querySelector('.calques').append(a);
+  return a;
+});
+const apercuVu = [];
 document.documentElement.classList.add('textes-fixes');
 // Où est le téléphone sur ordinateur, pour le QG puis chaque partie : 1 = à droite (texte à gauche), -1 = à gauche.
 const cotes = blocs.slice(1).map((m) => (m.classList.contains('droite') ? -1 : 1));
@@ -197,14 +208,22 @@ function maj() {
   // Combien la partie blanche est déjà montée dans l'écran (mesuré à l'écran : juste aussi quand Safari réduit sa barre).
   const monte = innerHeight - (recitBas - scrollY);
   textes.forEach((t, k) => {
-    // Sur téléphone, le texte du QG attend la fin du gros plan sur le haut de l'écran.
-    const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.52 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
+    // Sur téléphone, le texte du QG arrive en même temps que le téléphone se pose.
+    const entree = k === 0 ? lisse(borne((pos - (etroit.matches ? 0.12 : 0.06)) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
     const sortie = k === textes.length - 1 ? Math.min(1 - borne(fin / (vh * 0.2)), 1 - borne((monte + vh * 0.12) / (vh * 0.12))) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
     const op = calme.matches ? (Math.min(entree, sortie) > 0.5 ? 1 : 0) : Math.min(entree, sortie);
     opacites[k] = op;
     t.style.opacity = op.toFixed(3);
     t.style.translate = calme.matches ? '' : `0 ${((1 - entree) * 14 - (1 - sortie) * 10).toFixed(1)}px`;
     t.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+  });
+  // L'aperçu du texte suivant apparaît et s'efface avec son texte, en plus transparent.
+  if (etroit.matches) apercus.forEach((a, k) => {
+    const o = (0.4 * opacites[k]).toFixed(2);
+    if (apercuVu[k] === o) return;
+    apercuVu[k] = o;
+    a.style.opacity = o;
+    a.style.visibility = o > 0 ? 'visible' : 'hidden';
   });
   // À la fin, dès que la partie blanche monte, la carte (villes, avions) et le haut s'effacent : plus rien ne se chevauche.
   vols.style.opacity = (1 - borne((monte + vh * 0.1) / (vh * 0.25))).toFixed(3);
@@ -229,7 +248,7 @@ const indice = $('#indice');
 function montrerIndice() {
   const p = progression();
   // Sur téléphone, tout en haut, le bouton « Voir comment ça marche » le dit déjà (et la flèche tomberait sur l'iPhone).
-  indice.classList.toggle('visible', (p > 0.15 || !etroit.matches) && p < 5.85 && recit.getBoundingClientRect().bottom > innerHeight * 1.15);
+  indice.classList.toggle('visible', !etroit.matches && p < 5.85 && recit.getBoundingClientRect().bottom > innerHeight * 1.15);
 }
 const demander = () => { if (!boucle) boucle = requestAnimationFrame(lisser); };
 addEventListener('scroll', demander, { passive: true });

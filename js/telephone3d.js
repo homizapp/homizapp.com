@@ -1,0 +1,441 @@
+// L'iPhone noir en 3D (Three.js) : une seule scène, rendue seulement quand quelque chose bouge et quand elle est à
+// l'écran. La progression du défilement (0 → 6) donne la pose du téléphone et ce que montre son écran.
+// Modèle : « Apple iPhone 18 Pro Max Black 2026 » par extraakash (Sketchfab), compressé pour le web.
+
+import * as THREE from 'three';
+import { GLTFLoader } from './three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './three/addons/libs/meshopt_decoder.module.js';
+
+const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lisse = (t) => t * t * (3 - 2 * t);
+const doux = (t) => { t = borne(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const entre = (a, b, t) => a + (b - a) * t;
+const PI = Math.PI;
+
+export async function lancer({ toile, zone, etat, calme }) {
+  // ---------- Rendu ----------
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  rendu.outputColorSpace = THREE.SRGBColorSpace;
+  rendu.toneMapping = THREE.ACESFilmicToneMapping;
+  rendu.toneMappingExposure = 1.1;
+  let ratio = Math.min(window.devicePixelRatio || 1, 2);
+  rendu.setPixelRatio(ratio);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.01, 20);
+
+  // Un studio pour les reflets : grandes boîtes à lumière douces aux couleurs du fond (rose à gauche, orange à droite,
+  // blanc chaud en haut). Le métal noir des tranches les reflète : c'est ce qui dessine le contour et l'épaisseur.
+  const pmrem = new THREE.PMREMGenerator(rendu);
+  scene.environment = pmrem.fromScene(studio(), 0.03).texture;
+  pmrem.dispose();
+  const cle = new THREE.DirectionalLight(0xfff0e6, 1.4);
+  cle.position.set(1.5, 2.5, 3);
+  scene.add(cle);
+
+  // ---------- Le modèle ----------
+  const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await chargeur.loadAsync('/modeles/iphone.glb');
+  const modele = gltf.scene;
+  const boite = new THREE.Box3().setFromObject(modele);
+  const HAUT = boite.getSize(new THREE.Vector3()).y;
+  modele.position.sub(boite.getCenter(new THREE.Vector3()));
+  const pivot = new THREE.Group();
+  pivot.add(modele);
+  scene.add(pivot);
+
+  // L'écran : une toile 2D où l'on dessine les vraies captures de Homiz, posée sur la surface de l'écran du modèle.
+  const ecran = document.createElement('canvas');
+  const ctx = ecran.getContext('2d');
+  const texture = new THREE.CanvasTexture(ecran);
+  texture.flipY = false;                      // l'écran du modèle a v = 0 en haut
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.anisotropy = rendu.capabilities.getMaxAnisotropy();
+
+  modele.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material, n = m.name || '';
+    if (n === 'COLOUR_Black_Screen') { o.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }); return; }
+    // Par défaut, les surfaces non métalliques reflètent peu le studio (sinon le noir vire au violet).
+    if (!(m.metalness > 0.5)) m.envMapIntensity = 0.35;
+    // Dos : verre noir mat.
+    if (n === 'COLOUR_Black_Backpanel' || n === 'COLOUR_Black_Antenna') Object.assign(m, { metalness: 0, roughness: 0.72, transparent: false, opacity: 1, depthWrite: true, envMapIntensity: 0.22 }), m.color.set(0x070709);
+    // Coque en aluminium (tranches + dos + plateau photo, une seule pièce dans le modèle) :
+    // métal noir satiné sur les tranches, noir mat sur le dos (selon l'orientation de chaque face).
+    else if (n === 'COLOUR_Black_Side_Panel') { Object.assign(m, { metalness: 1, roughness: 0.3 }); m.color.set(0x34343a); dosMat(m); }
+    else if (n === 'COLOUR_Black_Side_Panel_Gloss' || n.startsWith('COLOUR_Black_Aniso')) Object.assign(m, { metalness: 1, roughness: 0.2 }), m.color.set(0x3a3a40);
+    // Objectifs : verre brillant.
+    else if (n === 'BASE_Glass' || n === 'BASE_Cam_Lens_Outer') Object.assign(m, { roughness: 0.02, metalness: 0, envMapIntensity: 1.8 });
+    else if (n.startsWith('BASE_Cam_Lens')) Object.assign(m, { roughness: 0.06, envMapIntensity: 1.6 });
+    // Vitre avant autour de l'écran : noire et brillante.
+    else if (n === 'BASE_Glass_Black') Object.assign(m, { roughness: 0.05, metalness: 0 });
+    // Logo : brillant sur le dos mat, pour qu'on le voie.
+    else if (n === 'COLOUR_Black_Apple') Object.assign(m, { roughness: 0.12, metalness: 0.6 }), m.color.set(0x2a2a30);
+  });
+
+  if (location.search.includes('debug')) window.__tel3d = { THREE, scene, camera, rendu, modele, ecran };
+
+  // ---------- Les captures ----------
+  const ECR = {
+    qg: { f: 'qg.jpg', bas: 140, clair: true },
+    vote: { f: 'vote.jpg', bas: 140 },
+    vote2: { f: 'vote2.jpg', bas: 140 },
+    verdict: { f: 'verdict.jpg', bas: 218, clair: true, masque: [8, 1580, 100, 104] },
+    billets: { f: 'billets-long.jpg', bas: 130, clair: true },
+    villes: { f: 'villes.jpg', bas: 168, clair: true },
+    programme: { f: 'programme.jpg', bas: 168 },
+    porto: { f: 'programme-porto.jpg', bas: 168 },
+    budget: { f: 'budget-long.jpg', bas: 300, clair: true },
+  };
+  const IMG = {};
+  let besoin = true;
+  for (const [k, e] of Object.entries(ECR)) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => { besoin = true; demander(); };
+    im.src = '/ecrans/' + e.f;
+    IMG[k] = im;
+  }
+  const charge = (k) => IMG[k].complete && IMG[k].naturalWidth > 0;
+
+  // Unités : la toile fait 780 de large (comme les captures) ; HU = sa hauteur dans ces unités.
+  // Le haut (ST) reçoit l'heure et l'île, comme sur un vrai iPhone ; les captures commencent dessous.
+  const L = 780, RAPPORT = 0.4606;            // largeur / hauteur de la surface d'écran du modèle
+  const HU = Math.round(L / RAPPORT), ST = 110, FOND = '#F6F6F9';
+
+  // Dessine une capture : contenu (défilable), bande du haut étirée sous l'heure, barre du bas fixée en bas.
+  function capture(nom, o = {}) {
+    const e = ECR[nom], im = IMG[nom];
+    ctx.save();
+    ctx.translate(o.dx || 0, o.dy || 0);
+    ctx.globalAlpha = o.alpha ?? 1;
+    ctx.fillStyle = FOND;
+    ctx.fillRect(0, 0, L, HU);
+    if (!charge(nom)) { ctx.restore(); return; }
+    const H = im.naturalHeight, sc = o.defile || 0, h = H - e.bas;
+    ctx.drawImage(im, 0, sc, L, 2, 0, 0, L, ST + 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, ST, L, HU - ST - e.bas); ctx.clip();
+    ctx.translate(0, ST - sc);
+    if (o.contenu) o.contenu(im, h); else ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+    ctx.restore();
+    ctx.drawImage(im, 0, h, L, e.bas, 0, HU - e.bas, L, e.bas);
+    if (e.masque) { const [x, y, w, hh] = e.masque; ctx.fillStyle = FOND; ctx.fillRect(x, HU - (H - y), w, hh); }
+    ctx.restore();
+  }
+
+  // Passage d'un écran à l'autre, comme dans iOS : le nouveau arrive de la droite, l'ancien recule un peu.
+  function pousser(avant, apres, t) {
+    avant({ dx: -t * L * 0.3 });
+    ctx.fillStyle = `rgba(26,16,51,${(0.25 * t).toFixed(3)})`;
+    ctx.fillRect(0, 0, L, HU);
+    const x = (1 - t) * L;
+    const g = ctx.createLinearGradient(x - 40, 0, x, 0);
+    g.addColorStop(0, 'rgba(26,16,51,0)'); g.addColorStop(1, `rgba(26,16,51,${(0.22 * (1 - t)).toFixed(3)})`);
+    ctx.fillStyle = g; ctx.fillRect(x - 40, 0, 40, HU);
+    apres({ dx: x });
+  }
+
+  const arrondi = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+
+  // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
+  // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
+  const CARTE = [47, 447, 684, 836], R_CARTE = 46;
+  function vote(l, o = {}) {
+    const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
+    const fondVote = (oo) => {
+      if (sw <= 0) return capture('vote', oo);
+      capture('vote2', { ...oo, contenu: (im, h) => {
+        ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+        // Le cœur s'enfonce puis remonte au moment du swipe.
+        const p = Math.sin(PI * borne(sw / 0.5));
+        if (p > 0 && charge('vote')) { const s = 1 - 0.1 * p, cx = 481, cy = 1428, r = 100; ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.drawImage(IMG.vote2, cx - r, cy - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r); ctx.restore(); }
+        if (!charge('vote')) return;
+        const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
+        const [x, y, w, hc] = CARTE, px = x + w / 2, py = y + hc + 260;
+        ctx.save();
+        ctx.translate(px + bascule * 24 + glisse * 1000, py - glisse * 90);
+        ctx.rotate(bascule * 0.16 + glisse * 0.22);
+        ctx.translate(-px, -py);
+        ctx.shadowColor = 'rgba(26,16,51,0.28)'; ctx.shadowBlur = 50 * bascule; ctx.shadowOffsetY = 24 * bascule;
+        arrondi(x, y, w, hc, R_CARTE); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.clip();
+        ctx.drawImage(IMG.vote, x, y, w, hc, x, y, w, hc);
+        ctx.restore();
+      } });
+    };
+    if (vr <= 0) return fondVote(o);
+    if (vr >= 1) return capture('verdict', o);
+    fondVote({ ...o });
+    ctx.fillStyle = `rgba(26,16,51,${(0.3 * vr).toFixed(3)})`; ctx.fillRect(0, 0, L, HU);
+    capture('verdict', { ...o, dy: (1 - vr) * HU });
+  }
+  // Billets : le billet remonte depuis le bas, puis l'écran défile pour présenter son code.
+  function billets(l, o = {}) {
+    const monte = doux((l - 0.2) / 0.28), sc = doux((l - 0.56) / 0.22) * 280;
+    capture('billets', { ...o, defile: sc, contenu: (im, h) => {
+      ctx.drawImage(im, 0, 0, L, 440, 0, 0, L, 440);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 440, L, h); ctx.clip();
+      ctx.drawImage(im, 0, 440, L, h - 440, 0, 440 + (1 - monte) * 1000, L, h - 440);
+      ctx.restore();
+    } });
+  }
+  // Villes : Lisbonne d'abord, puis Porto arrive avec son jour d'arrivée.
+  const PORTO = [47, 606, 684, 214], R_PORTO = 34;
+  function villes(l, o = {}) {
+    const p = doux((l - 0.22) / 0.3);
+    capture('villes', { ...o, contenu: (im, h) => {
+      ctx.drawImage(im, 0, 0, L, h, 0, 0, L, h);
+      if (p >= 1) return;
+      const [x, y, w, hc] = PORTO;
+      ctx.fillStyle = FOND; ctx.fillRect(x - 8, y - 6, w + 16, hc + 12);
+      ctx.save(); ctx.translate((1 - p) * 820, 0); ctx.globalAlpha = 0.4 + 0.6 * p;
+      arrondi(x, y, w, hc, R_PORTO); ctx.clip(); ctx.drawImage(im, x, y, w, hc, x, y, w, hc); ctx.restore();
+    } });
+  }
+  // Programme : on passe d'un jour à Lisbonne à un jour à Porto.
+  function programme(l, o = {}) {
+    const p = doux((l - 0.42) / 0.26), coupe = 478;
+    capture('programme', { ...o, contenu: (im, h) => {
+      ctx.drawImage(im, 0, 0, L, coupe, 0, 0, L, coupe);
+      if (p > 0 && charge('porto')) { ctx.globalAlpha = p; ctx.drawImage(IMG.porto, 0, 0, L, coupe, 0, 0, L, coupe); ctx.globalAlpha = 1; }
+      ctx.save(); ctx.beginPath(); ctx.rect(0, coupe, L, h); ctx.clip();
+      ctx.drawImage(im, 0, coupe, L, h - coupe, -p * L, coupe, L, h - coupe);
+      if (p > 0 && charge('porto')) ctx.drawImage(IMG.porto, 0, coupe, L, h - coupe, (1 - p) * L, coupe, L, h - coupe);
+      ctx.restore();
+    } });
+  }
+  // Budget : on voit d'abord les dépenses, puis tout remonte dans le récap « Qui doit quoi ».
+  function budget(l, o = {}) {
+    const max = 2700 - (HU - ST - 300);
+    capture('budget', { ...o, defile: max * (1 - doux((l - 0.22) / 0.4)) });
+  }
+  const MOMENTS = [null, vote, billets, villes, programme, budget];
+  const FINS = [(o) => capture('qg', o), (o) => vote(1, o), (o) => billets(1, o), (o) => villes(1, o), (o) => programme(1, o), (o) => budget(1, o)];
+
+  // Heure, réseau, batterie et île, par-dessus tout.
+  function barre(clair) {
+    const c = clair ? '#fff' : '#1A1033';
+    ctx.fillStyle = c; ctx.strokeStyle = c;
+    ctx.font = '600 31px -apple-system, "SF Pro Text", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('9:41', 132, 56);
+    for (let i = 0; i < 4; i++) { arrondi(560 + i * 11, 64 - 7 - i * 5, 7, 9 + i * 5, 2); ctx.fill(); }
+    ctx.lineWidth = 2.5; ctx.globalAlpha = 0.45; arrondi(622, 44, 50, 24, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    arrondi(626, 48, 38, 16, 4); ctx.fill();
+    arrondi(675, 51, 4, 10, 2); ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000'; arrondi(L / 2 - 112, 20, 224, 66, 33); ctx.fill();
+  }
+
+  // Version calme (« Réduire les animations ») : pas d'animation dans l'écran, seulement un fondu d'un écran à l'autre.
+  const souvenir = document.createElement('canvas'), sctx = souvenir.getContext('2d');
+  let cleCalme = '', fonduDebut = 0;
+  function etatCalme(pos) {
+    if (pos < 1) return [0, 0];
+    const i = Math.min(5, Math.floor(pos)), l = pos - i;
+    return [i, (i === 1 || i === 4) && l < 0.55 ? 0.3 : 1];
+  }
+
+  let signature = '';
+  function dessinerEcran(pos) {
+    const k = ecran.width / L;
+    if (calme.matches) {
+      const [i, l] = etatCalme(pos), cleN = i + ':' + l;
+      const t = performance.now();
+      if (cleN !== cleCalme) {
+        if (cleCalme) { souvenir.width = ecran.width; souvenir.height = ecran.height; sctx.drawImage(ecran, 0, 0); fonduDebut = t; }
+        cleCalme = cleN;
+      }
+      const a = borne((t - fonduDebut) / 350);
+      const sig = cleN + a.toFixed(2) + ecran.width;
+      if (sig === signature && !besoin) return false;
+      signature = sig;
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      if (i === 0) capture('qg'); else if (i === 1 && l < 1) capture('vote'); else if (i === 4 && l < 1) capture('programme'); else FINS[i]();
+      barre(i === 0 || i === 2 || i === 3 || i === 5 || (i === 1 && l === 1));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (a < 1) { ctx.globalAlpha = 1 - a; ctx.drawImage(souvenir, 0, 0); ctx.globalAlpha = 1; }
+      return true;
+    }
+    const sig = pos.toFixed(4) + ecran.width;
+    if (sig === signature && !besoin) return false;
+    signature = sig;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    let clair = true;
+    if (pos < 1) {
+      capture('qg');
+      const allume = lisse(borne((pos - 0.42) / 0.3));
+      barre(true);
+      if (allume < 1) { ctx.fillStyle = `rgba(0,0,0,${(1 - allume).toFixed(3)})`; ctx.fillRect(0, 0, L, HU); }
+    } else {
+      const i = Math.min(5, Math.floor(pos)), l = pos >= 6 ? 1 : pos - i;
+      const t = doux(l / 0.14);
+      if (t < 1) pousser(FINS[i - 1], (o) => MOMENTS[i](l, o), t); else MOMENTS[i](l);
+      if (i === 1) clair = t < 0.5 ? true : l > 0.7;
+      else if (i === 4) clair = t < 0.5;
+      else if (i === 5) clair = t < 0.5 ? false : l > 0.5;
+      barre(clair);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return true;
+  }
+
+  // ---------- Poses du téléphone : [progression, centre x, centre y (part de l'écran), hauteur (part de l'écran), rotations y, x, z] ----------
+  function poses(e) {
+    if (e.mobile) {
+      const cyHero = (e.heroBas + 26) / e.vh + 0.31;
+      const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
+      const hfM = Math.min(0.62, (bas - haut) * 0.97), cyM = (haut + bas) / 2;
+      const hfQG = Math.min(0.7, 1 - 2 * haut - 0.04);
+      return [
+        [0, 0.56, cyHero, 0.62, PI - 0.8, 0.1, -0.12],
+        [0.08, 0.56, cyHero - 0.02, 0.62, PI - 0.74, 0.1, -0.11],
+        [0.36, 0.53, entre(cyHero, 0.47, 0.6), 0.64, PI / 2 + 0.12, 0.05, -0.05],
+        [0.56, 0.5, 0.48, 0.66, PI / 2 - 0.12, 0.03, -0.02],
+        [0.8, 0.5, 0.5, hfQG, -0.05, 0.02, 0],
+        [1, 0.5, 0.5, hfQG, -0.05, 0.02, 0],
+        [1.16, 0.5, cyM, hfM, -0.2, 0.03, 0.02], [2, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
+        [2.16, 0.5, cyM, hfM, 0.18, 0.02, -0.02], [3, 0.5, cyM, hfM, 0.14, 0.02, -0.02],
+        [3.16, 0.5, cyM, hfM, -0.18, 0.03, 0.02], [4, 0.5, cyM, hfM, -0.14, 0.03, 0.02],
+        [4.16, 0.5, cyM, hfM, 0.16, 0.02, -0.02], [5, 0.5, cyM, hfM, 0.12, 0.02, -0.02],
+        [5.16, 0.5, cyM, hfM, -0.14, 0.03, 0.02], [6, 0.5, cyM, hfM, -0.1, 0.03, 0.02],
+      ];
+    }
+    // Grand écran : texte à gauche, téléphone à droite ; il se recentre pendant la rotation.
+    const libre = e.vw - e.texteDroite, cxD = (e.texteDroite + e.vw) / 2 / e.vw;
+    const hfMax = (libre - 70) / (0.485 * e.vh);
+    const h = (v) => Math.min(v, hfMax);
+    return [
+      [0, cxD, 0.55, h(0.78), PI - 0.8, 0.1, -0.12],
+      [0.08, cxD, 0.545, h(0.78), PI - 0.74, 0.1, -0.11],
+      [0.36, entre(cxD, 0.5, 0.35), 0.52, 0.8, PI / 2 + 0.12, 0.05, -0.05],
+      [0.56, entre(cxD, 0.5, 0.7), 0.51, 0.8, PI / 2 - 0.12, 0.03, -0.02],
+      [0.8, 0.5, 0.5, 0.82, -0.06, 0.02, 0],
+      [1, 0.5, 0.5, 0.82, -0.06, 0.02, 0],
+      [1.16, cxD, 0.5, h(0.84), -0.26, 0.03, 0.02], [2, cxD, 0.5, h(0.84), -0.2, 0.03, 0.02],
+      [2.16, cxD, 0.5, h(0.82), 0.22, 0.02, -0.02], [3, cxD, 0.5, h(0.82), 0.17, 0.02, -0.02],
+      [3.16, cxD, 0.5, h(0.82), -0.22, 0.03, 0.02], [4, cxD, 0.5, h(0.82), -0.17, 0.03, 0.02],
+      [4.16, cxD, 0.5, h(0.82), 0.18, 0.02, -0.02], [5, cxD, 0.5, h(0.82), 0.14, 0.02, -0.02],
+      [5.16, cxD, 0.5, h(0.84), -0.16, 0.03, 0.02], [6, cxD, 0.5, h(0.84), -0.12, 0.03, 0.02],
+    ];
+  }
+  function pose(pos, e) {
+    const K = poses(e);
+    if (calme.matches) {
+      // Version calme : de face, sans mouvement ; une seule pose pour l'ouverture, une pour le reste.
+      const k = pos < 0.5 ? [...K[0]] : [...K[K.length - 1]];
+      k[4] = -0.06; k[5] = 0.02; k[6] = 0;
+      if (pos < 0.5 && e.mobile) k[3] = 0.6;
+      return k;
+    }
+    let a = K[0], b = K[0];
+    for (let i = 0; i < K.length - 1; i++) { if (pos <= K[i + 1][0]) { a = K[i]; b = K[i + 1]; break; } a = b = K[K.length - 1]; }
+    const t = a === b ? 0 : lisse(borne((pos - a[0]) / (b[0] - a[0])));
+    return a.map((v, i) => entre(v, b[i], t));
+  }
+  function placer(p, e) {
+    const [, cx, cy, hf, ry, rx, rz] = p;
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = HAUT / (hf * 2 * tan), visH = 2 * d * tan, visW = visH * camera.aspect;
+    pivot.position.set((cx - 0.5) * visW, (0.5 - cy) * visH, -d);
+    pivot.rotation.set(rx, ry, rz, 'YXZ');
+  }
+
+  // ---------- Tailles ----------
+  function tailles() {
+    const e = etat(), w = toile.clientWidth, h = toile.clientHeight;
+    rendu.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    // Toile de l'écran : à peu près la taille où on la voit, pour que les captures restent nettes.
+    const vu = (0.073 / 0.163) * 0.9 * h * ratio;
+    const W = Math.round(borne(vu, 420, 780) / 2) * 2;
+    if (W !== ecran.width) { ecran.width = W; ecran.height = Math.round(W / RAPPORT); texture.dispose(); }
+    besoin = true;
+    return e;
+  }
+
+  // ---------- Boucle : rendu seulement si quelque chose change et si la scène est visible ----------
+  let visible = true, raf = 0, tPrec = 0, posAff = etat().pos, dernierePose = '', poseCalme = -1;
+  let cumul = 0, nb = 0;
+  tailles();
+  function image(t) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const e = etat(), dt = tPrec ? Math.min(0.05, (t - tPrec) / 1000) : 1 / 60;
+    tPrec = t;
+    if (calme.matches) posAff = e.pos;
+    else { posAff += (e.pos - posAff) * (1 - Math.exp(-dt * 9)); if (Math.abs(e.pos - posAff) < 0.0003) posAff = e.pos; }
+    // Version calme : on change de pose derrière un fondu.
+    if (calme.matches) {
+      const idx = posAff < 0.5 ? 0 : 1;
+      if (poseCalme !== -1 && idx !== poseCalme && !toile.classList.contains('fondu')) {
+        toile.classList.add('fondu');
+        setTimeout(() => { poseCalme = idx; besoin = true; toile.classList.remove('fondu'); demander(); }, 260);
+      } else if (poseCalme === -1) poseCalme = idx;
+    }
+    const p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
+    const cleP = p.map((v) => v.toFixed(4)).join();
+    const ecranChange = dessinerEcran(posAff);
+    if (ecranChange) texture.needsUpdate = true;
+    if (cleP !== dernierePose || ecranChange || besoin) {
+      placer(p, e);
+      rendu.render(scene, camera);
+      dernierePose = cleP; besoin = false;
+      // Si les images tardent, on baisse la résolution (téléphones modestes).
+      if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.026 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
+      if (!toile.classList.contains('pret')) toile.classList.add('pret');
+    }
+    const fonduCalme = calme.matches && performance.now() - fonduDebut < 400;
+    if (posAff !== e.pos || fonduCalme) demander();
+    else tPrec = 0;
+  }
+  function demander() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(image); }
+  addEventListener('scroll', demander, { passive: true });
+  addEventListener('resize', () => { tailles(); demander(); });
+  document.addEventListener('visibilitychange', demander);
+  calme.addEventListener?.('change', () => { besoin = true; poseCalme = -1; demander(); });
+  new IntersectionObserver(([x]) => { visible = x.isIntersecting; if (visible) { besoin = true; demander(); } }).observe(zone);
+  demander();
+}
+
+// Les faces tournées vers l'avant ou l'arrière deviennent noires et mates ; les tranches gardent le métal satiné.
+function dosMat(m) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vNo;')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvNo = objectNormal;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vNo;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat dos = smoothstep(0.55, 0.85, abs(normalize(vNo).z));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006), dos);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, dos);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, dos);');
+  };
+  m.customProgramCacheKey = () => 'dos-mat';
+}
+
+// Le studio de lumière (pour les reflets seulement, il n'est jamais affiché).
+function studio() {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x140a10);
+  const panneau = (w, h, rvb, force, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    m.material.color.setRGB(rvb[0] * force, rvb[1] * force, rvb[2] * force);
+    m.position.set(...pos);
+    m.lookAt(0, 0, 0);
+    s.add(m);
+  };
+  // Devant le téléphone, presque rien : le dos et l'écran restent noirs. Les couleurs sont derrière et sur les côtés :
+  // ce sont les arêtes, vues de biais, qui les reflètent (le contour chaud).
+  panneau(3, 4, [1, 0.2, 0.54], 5, [-1.8, 0.3, -2.4]);      // rose, derrière à gauche
+  panneau(3, 4, [1, 0.47, 0.1], 5, [1.8, 0.2, -2.4]);       // orange, derrière à droite
+  panneau(2.4, 1.4, [1, 0.83, 0.2], 1.6, [0, -1.2, -2.4]);    // jaune, derrière en bas
+  panneau(2.6, 4, [1, 0.32, 0.5], 2.8, [-2.8, 0.2, -0.2]);       // rose, côté gauche
+  panneau(2.6, 4, [1, 0.55, 0.2], 2.8, [2.8, 0.2, -0.2]);        // orange, côté droit
+  panneau(4, 1.2, [1, 0.9, 0.78], 1.8, [0, 2.8, -0.4]);       // blanc chaud, en haut
+  panneau(1.6, 0.35, [1, 0.95, 0.9], 0.7, [0.6, 1.5, 2.4]);   // petit reflet blanc devant (objectifs, vitre)
+  return s;
+}

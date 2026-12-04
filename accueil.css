@@ -1,95 +1,92 @@
-/* Page d'accueil de homizapp.com : un iPhone qui bouge et change d'écran quand on fait défiler, de grands chiffres,
-   les couleurs de Homiz (rose → orange, jaune pour les moments forts, marine pour le texte, fond gris très clair). */
-.accueil { --tel-l: 300px; overflow-x: hidden; }
-/* style.css (partagé avec /rejoindre et /confidentialite) centre « main » sur 460 px : pas sur l'accueil. */
+/* Page d'accueil de homizapp.com : un iPhone noir en 3D, collé à l'écran, qui tourne et change d'écran quand on
+   fait défiler. Couleurs de Homiz : rose → orange, jaune pour les moments forts, marine pour le texte sur fond clair. */
+
+/* style.css (partagé avec /rejoindre et /confidentialite) centre « main » sur 460 px et le pied de page :
+   pas sur l'accueil. */
 .accueil main { max-width: none; margin: 0; padding: 0; display: block; }
-.accueil .pied { text-align: left; }
-.accueil main, .accueil .pied { background: var(--fond); }
+.accueil { overflow-x: clip; }
 .accueil a { color: inherit; text-decoration: none; }
 .accueil img { display: block; }
+.accueil .pied { text-align: left; }
+html { scroll-behavior: smooth; }
 .jaune { color: var(--jaune); }
+.visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.accueil :focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; border-radius: 999px; }
 
 /* ---------- Boutons ---------- */
-.pilule { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 14px 22px; font: 600 15px Poppins, system-ui, sans-serif; cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s; white-space: nowrap; }
-.pilule ion-icon { font-size: 18px; }
+.pilule { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; padding: 13px 22px; font: 600 15px Poppins, system-ui, sans-serif; cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s; white-space: nowrap; }
+.pilule ion-icon { font-size: 18px; flex: none; }
 .pilule:hover { transform: translateY(-2px); }
-.pilule:active { transform: scale(.97); }
+.pilule:active { transform: scale(.97); transition-duration: .08s; }
 .pilule.blanche { background: #fff; color: var(--marine); box-shadow: 0 10px 30px rgba(26,16,51,.18); }
-.pilule.blanche:hover { box-shadow: 0 14px 36px rgba(26,16,51,.24); }
-.pilule.verre { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.pilule.verre:hover { background: rgba(255,255,255,.28); }
+.pilule.verre { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.pilule.verre:hover { background: rgba(255,255,255,.3); }
 .pilule.degrade { background: linear-gradient(100deg, var(--rose), var(--orange)); color: #fff; box-shadow: 0 12px 30px rgba(255,52,138,.3); }
-.accueil .petit-bouton { padding: 10px 16px; font-size: 14px; background: #fff; color: var(--rose); }
+.accueil .petit-bouton { min-height: 40px; padding: 9px 16px; font-size: 14px; background: #fff; color: var(--rose); }
 
 /* ---------- Barre du haut ---------- */
-.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px clamp(18px, 4vw, 48px); padding-top: max(14px, env(safe-area-inset-top)); color: #fff; transition: background .3s, color .3s, box-shadow .3s, padding .3s; }
-.nav.colle { background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); color: var(--marine); box-shadow: 0 1px 0 rgba(26,16,51,.06); padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px; }
+.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px clamp(16px, 4vw, 48px); padding-top: max(12px, env(safe-area-inset-top)); color: #fff; transition: background .3s, color .3s, box-shadow .3s; }
+.nav.colle { background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); color: var(--marine); box-shadow: 0 1px 0 rgba(26,16,51,.06); }
 .accueil .nav.colle .petit-bouton { background: linear-gradient(100deg, var(--rose), var(--orange)); color: #fff; }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }
-.liens a { padding: 8px 14px; border-radius: 999px; font-weight: 500; font-size: 14px; opacity: .92; transition: background .2s, opacity .2s; }
-.liens a:hover { background: rgba(255,255,255,.18); opacity: 1; }
+.liens a { padding: 8px 14px; border-radius: 999px; font-weight: 500; font-size: 14px; transition: background .2s; }
+.liens a:hover { background: rgba(255,255,255,.18); }
 .nav.colle .liens a:hover { background: rgba(26,16,51,.06); }
 
-/* ---------- Téléphone ---------- */
-.tel { position: relative; width: var(--tel-l); aspect-ratio: 390 / 844; border-radius: calc(var(--tel-l) * .16); padding: calc(var(--tel-l) * .035); background: #120B24; box-shadow: 0 0 0 1.5px rgba(255,255,255,.12) inset, 0 40px 80px -20px rgba(26,16,51,.45), 0 18px 36px -18px rgba(26,16,51,.4); }
-.tel > img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--tel-l) * .125); background: var(--fond); }
-
-/* ---------- 1. Ouverture ---------- */
-.hero { position: relative; min-height: max(720px, 100svh); overflow: hidden; color: #fff; background: radial-gradient(120% 90% at 85% 10%, #FF9A3D 0%, transparent 55%), linear-gradient(155deg, var(--rose) 0%, var(--corail) 55%, var(--orange) 100%); display: grid; grid-template-columns: 1.05fr .95fr; align-items: end; padding: 120px clamp(18px, 5vw, 72px) 64px; gap: 24px; }
+/* ---------- Le récit ---------- */
+.recit { position: relative; color: #fff; --g: clamp(20px, 6vw, 96px); }
+/* La scène reste collée à l'écran pendant tout le récit ; les textes (.calques) passent par-dessus. */
+.scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0; }
+.fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;
+  background:
+    radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
+    radial-gradient(120% 90% at 90% 0%, rgba(255,154,61,.5), rgba(255,154,61,0) 60%),
+    linear-gradient(155deg, var(--a) 0%, var(--b) 100%); }
+.toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
+.toile.pret { opacity: 1; }
 .mot-fond { position: absolute; left: 50%; top: 92px; translate: -50% 0; display: flex; gap: .22em; line-height: .9; font-weight: 800; font-style: italic; letter-spacing: -.05em; font-size: clamp(96px, 14.5vw, 260px); pointer-events: none; user-select: none; white-space: nowrap; }
 .mot-fond span { color: rgba(255,255,255,.16); }
-/* Le mot coupé en deux teintes : le haut en blanc transparent, le bas en jaune doux. */
-.mot-fond span:last-child { background: linear-gradient(180deg, rgba(255,255,255,.16) 0 52%, rgba(255,212,0,.75) 52% 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.halo { position: absolute; right: 18%; top: 50%; width: 520px; height: 520px; translate: 50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(255,212,0,.55), rgba(255,212,0,0) 65%); filter: blur(10px); pointer-events: none; }
-.hero-tel { grid-column: 2; grid-row: 1; justify-self: start; margin-left: 6%; align-self: center; position: relative; z-index: 2; --tel-l: clamp(250px, 22vw, 320px); transform: rotate(-7deg); will-change: transform; animation: monte 1s cubic-bezier(.2,.8,.2,1) both; }
-.hero-texte { grid-column: 1; grid-row: 1; position: relative; z-index: 3; max-width: 560px; animation: monte .9s .1s cubic-bezier(.2,.8,.2,1) both; }
+.mot-fond span:last-child { background: linear-gradient(180deg, rgba(255,255,255,.16) 0 52%, rgba(255,212,0,.7) 52% 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Téléphone dessiné, seulement si la 3D ne peut pas s'afficher. */
+.tel { position: relative; width: var(--tel-l, 300px); aspect-ratio: 390 / 844; border-radius: calc(var(--tel-l, 300px) * .16); background: #0d0a14; box-shadow: 0 0 0 1.5px rgba(255,255,255,.14) inset, 0 40px 80px -20px rgba(26,16,51,.45); }
+.tel > img { position: absolute; inset: calc(var(--tel-l, 300px) * .035); width: calc(100% - var(--tel-l, 300px) * .07); height: calc(100% - var(--tel-l, 300px) * .07); object-fit: cover; border-radius: calc(var(--tel-l, 300px) * .125); opacity: 0; transition: opacity .4s; }
+.tel > img.actif { opacity: 1; }
+.secours { display: none; position: absolute; --tel-l: min(300px, 36vh); right: 12%; top: 50%; translate: 0 -50%; }
+.sans-3d .secours { display: block; }
+.sans-3d .toile { display: none; }
+
+.calques { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; }
+.bloc { position: relative; }
+.ouverture { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; padding: 112px var(--g) clamp(40px, 8vh, 80px); }
+.hero-texte { max-width: 560px; }
 .surtitre { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--rose); margin-bottom: 12px; }
-.surtitre.clair { color: #fff; opacity: .9; }
-.hero h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; font-style: italic; }
-.chapo { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; margin-top: 16px; color: var(--gris); }
-.hero .chapo { color: #fff; opacity: .95; max-width: 470px; }
+.recit .surtitre { color: #fff; }
+.surtitre ion-icon { font-size: 16px; }
+.ouverture h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; font-style: italic; }
+.chapo { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; margin-top: 16px; color: var(--gris); }
+.recit .chapo { color: #fff; font-weight: 500; text-shadow: 0 1px 14px rgba(140,20,60,.25); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hero-compteur { position: absolute; z-index: 3; right: clamp(18px, 5vw, 72px); bottom: 64px; text-align: right; }
+.hero-compteur { position: absolute; right: var(--g); bottom: clamp(40px, 8vh, 80px); text-align: right; }
 .hero-compteur .compteur { display: block; font-weight: 800; font-style: italic; font-size: clamp(44px, 5vw, 72px); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.hero-compteur small { font-weight: 600; font-size: 14px; opacity: .9; }
-@keyframes monte { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
+.hero-compteur small { font-weight: 600; font-size: 14px; }
 
-/* ---------- 2. L'histoire : chiffres à gauche, téléphone collant à droite ---------- */
-.histoire { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0 clamp(18px, 5vw, 72px); }
-.etapes { grid-column: 1; grid-row: 1; }
-.etape { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; max-width: 520px; padding: 80px 0; }
-.chiffre { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 26px; }
-.chiffre .compteur { font-weight: 800; font-style: italic; font-size: clamp(96px, 11vw, 168px); line-height: .8; letter-spacing: -.06em; background: linear-gradient(160deg, var(--rose), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; font-variant-numeric: tabular-nums; }
-.chiffre small { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--gris); padding-bottom: 8px; }
-.etape h2, .recap h2, .bandeau h2 { font-size: clamp(32px, 3.8vw, 52px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; font-style: italic; margin: 0; }
-.etape .surtitre ion-icon { font-size: 16px; }
-.scene { grid-column: 2; grid-row: 1; position: relative; }
-.scene-in { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
-.nombre-fond { position: absolute; font-weight: 800; font-style: italic; letter-spacing: -.07em; font-size: clamp(260px, 30vw, 460px); line-height: 1; color: rgba(255,52,138,.07); user-select: none; }
-.nombre-fond.entre { animation: entreNombre .7s cubic-bezier(.2,.8,.2,1); }
-@keyframes entreNombre { from { opacity: 0; transform: translateY(40px) scale(.92); } to { opacity: 1; transform: none; } }
-.halo-scene { position: absolute; width: 440px; height: 440px; border-radius: 50%; filter: blur(30px); opacity: .55; transition: background .6s; background: radial-gradient(circle, rgba(255,52,138,.45), transparent 65%); }
-.halo-scene[data-teinte="orange"] { background: radial-gradient(circle, rgba(255,121,27,.45), transparent 65%); }
-.halo-scene[data-teinte="jaune"] { background: radial-gradient(circle, rgba(255,212,0,.6), transparent 65%); }
-.tel-scene { --tel-l: clamp(260px, 22vw, 320px); will-change: transform; transition: transform .12s linear; }
-.tel-scene > img { position: absolute; inset: calc(var(--tel-l) * .035); width: calc(100% - var(--tel-l) * .07); height: calc(100% - var(--tel-l) * .07); opacity: 0; transform: scale(1.04); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
-.tel-scene > img.actif { opacity: 1; transform: none; }
-/* Les repères qui pointent vers le téléphone (comme les légendes d'un produit). */
-.reperes { position: absolute; inset: 0; list-style: none; padding: 0; pointer-events: none; }
-.reperes li { position: absolute; display: flex; align-items: center; gap: 10px; animation: repere .6s cubic-bezier(.2,.8,.2,1) both; }
-.reperes li span { background: #fff; border: 1.5px solid var(--trait); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 13px; color: var(--marine); box-shadow: 0 10px 24px -12px rgba(26,16,51,.25); white-space: nowrap; }
-.reperes li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 5px rgba(255,52,138,.18); order: 2; }
-.reperes .r0 { top: 24%; right: calc(50% + var(--tel-l) / 2 - 18px); }
-.reperes .r1 { bottom: 22%; left: calc(50% + var(--tel-l) / 2 - 18px); animation-delay: .12s; }
-.reperes .r1::before { order: 0; }
-.scene { --tel-l: clamp(260px, 22vw, 320px); }
-@keyframes repere { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
-.tel-mobile { display: none; }
+/* Le temps de la rotation : pas de texte, le téléphone prend toute la place. */
+.tourne { height: 150vh; height: 150svh; }
 
-/* ---------- 3. Récapitulatif ---------- */
-.recap { padding: 120px clamp(18px, 5vw, 72px) 110px; text-align: center; }
+/* Chaque moment est haut : son texte reste collé pendant que l'écran du téléphone s'anime (temps de lecture). */
+.moment { height: 190vh; height: 190svh; padding: 0 var(--g); }
+#vote { height: 240vh; height: 240svh; }
+.moment .texte { position: sticky; top: var(--haut-texte, 24vh); max-width: min(480px, 40vw); padding-top: 12px; }
+.chiffre { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
+.chiffre .compteur { font-weight: 800; font-style: italic; font-size: clamp(80px, 9vw, 150px); line-height: .8; letter-spacing: -.06em; color: #fff; padding-right: .08em; font-variant-numeric: tabular-nums; }
+.chiffre small { font-size: 14px; line-height: 1.4; font-weight: 600; color: #fff; padding-bottom: 6px; }
+.moment h2, .recap h2, .bandeau h2 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; font-style: italic; margin: 0; }
+
+/* ---------- Récapitulatif ---------- */
+.recap { padding: 120px var(--g) 110px; text-align: center; background: var(--fond); }
 .recap .surtitre { justify-content: center; }
 .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 980px; margin: 48px auto 0; text-align: left; }
 .colonne { border-radius: 28px; padding: 30px; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
@@ -101,20 +98,21 @@
 .sans { background: #ECEAF0; color: var(--gris); }
 .sans li ion-icon { color: #B7B0C4; }
 .avec { background: #fff; border: 2px solid transparent; background-image: linear-gradient(#fff, #fff), linear-gradient(130deg, var(--rose), var(--orange), var(--jaune)); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 30px 60px -30px rgba(255,52,138,.35); }
-.avec:hover { box-shadow: 0 36px 70px -30px rgba(255,52,138,.45); }
 .avec li ion-icon { color: var(--rose); }
 .avec .pilule { margin-top: 26px; }
 
-/* ---------- 4. Bandeau final ---------- */
+/* ---------- Bandeau final ---------- */
 .bandeau { position: relative; overflow: hidden; margin: 0 clamp(12px, 3vw, 40px); border-radius: 40px; padding: 110px 24px; text-align: center; color: #fff; background: radial-gradient(90% 120% at 15% 0%, #FF9A3D 0%, transparent 55%), linear-gradient(150deg, var(--rose), var(--corail) 55%, var(--orange)); }
 .bandeau .mot-fond.petit { font-size: clamp(90px, 17vw, 260px); top: 50%; translate: -50% -50%; }
 .bandeau .mot-fond.petit span { color: rgba(255,255,255,.12); background: none; }
 .bandeau h2, .bandeau p, .bandeau .actions { position: relative; }
-.bandeau p { max-width: 560px; margin: 18px auto 0; font-size: 18px; line-height: 1.55; opacity: .95; }
+.bandeau p { max-width: 560px; margin: 18px auto 0; font-size: 18px; line-height: 1.55; }
 .bandeau .actions { justify-content: center; }
+.accueil main { background: var(--fond); }
 
 /* ---------- Pied de page ---------- */
-.pied { padding: 56px clamp(18px, 5vw, 72px) calc(40px + env(safe-area-inset-bottom)); color: var(--gris); font-size: 14px; }
+.pied, .recap { --g: clamp(20px, 6vw, 96px); }
+.pied { background: var(--fond); padding: 56px var(--g) calc(40px + env(safe-area-inset-bottom)); color: var(--gris); font-size: 14px; }
 .pied-haut { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--trait); }
 .pied-haut a { margin-left: 18px; font-weight: 500; }
 .pied-haut a:hover { color: var(--rose); }
@@ -122,30 +120,35 @@
 .credits { margin-top: 18px; font-size: 12px; line-height: 1.6; }
 .credits a { text-decoration: underline; }
 
-/* ---------- Téléphone et tablette ---------- */
-@media (max-width: 960px) {
+/* ---------- Téléphone (et fenêtres étroites ou en hauteur) : titre en haut, iPhone dessous, textes en bas ---------- */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
   .liens { display: none; }
-  .hero { grid-template-columns: 1fr; align-items: start; padding-top: 104px; padding-bottom: 48px; text-align: left; }
-  .hero-texte { grid-row: 1; }
-  .hero-tel { grid-column: 1; grid-row: 2; --tel-l: min(62vw, 270px); margin: 24px 0 0; justify-self: center; }
-  .mot-fond { top: auto; bottom: 34%; flex-direction: column; align-items: center; gap: 0; font-size: clamp(90px, 30vw, 200px); }
-  .halo { right: 50%; top: 70%; width: 380px; height: 380px; }
-  .hero-compteur { bottom: auto; top: 108px; display: none; }
-  .histoire { grid-template-columns: 1fr; }
-  .scene { display: none; }
-  .etape { min-height: 0; padding: 72px 0 24px; margin: 0 auto; }
-  .tel-mobile { display: block; --tel-l: min(70vw, 290px); margin: 40px auto 0; transform: rotate(var(--penche, -3deg)); transition: transform .2s linear; }
-  .etape:nth-child(even) .tel-mobile { --penche: 3deg; }
+  .ouverture { align-items: flex-start; padding-top: 88px; padding-bottom: 24px; }
+  .ouverture h1 { font-size: clamp(34px, 10vw, 56px); }
+  .recit .chapo { font-size: 15.5px; margin-top: 12px; }
+  .actions { margin-top: 18px; gap: 10px; }
+  .actions .pilule { flex: 1 1 auto; }
+  .hero-compteur { display: none; }
+  .mot-fond { top: auto; bottom: 16%; flex-direction: column; align-items: center; gap: 0; font-size: clamp(90px, 30vw, 200px); }
+  .moment { padding: 0 12px; }
+  .moment .texte { max-width: 560px; margin: 0 auto; padding: 16px 20px 18px; border-radius: 28px; background: linear-gradient(160deg, rgba(240,40,120,.55), rgba(255,110,40,.5)); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 20px 50px -24px rgba(120,20,50,.45); }
+  .chiffre { margin-bottom: 8px; gap: 10px; }
+  .chiffre .compteur { font-size: 52px; }
+  .chiffre small { font-size: 12.5px; padding-bottom: 2px; }
+  .moment h2 { font-size: clamp(24px, 6.8vw, 34px); }
+  .recit .surtitre { margin-bottom: 6px; }
+  .secours { right: auto; left: 50%; top: 9vh; translate: -50% 0; --tel-l: min(240px, 25vh); }
   .colonnes { grid-template-columns: 1fr; }
   .recap { padding-top: 90px; }
   .bandeau { padding: 80px 22px; border-radius: 32px; }
   .pied-haut a { margin: 0 18px 0 0; }
 }
 
-/* « Réduire les animations » : pas de mouvement, seulement les fondus. */
+/* « Réduire les animations » : pas de défilement animé ni de mouvement, seulement des fondus. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-tel, .hero-texte, .reperes li, .nombre-fond.entre { animation: none !important; }
-  .hero-tel, .tel-scene, .tel-mobile { transform: none !important; transition: none !important; }
-  .tel-scene > img { transform: none !important; }
+  html { scroll-behavior: auto; }
   .pilule, .colonne { transition: none; }
+  .pilule:hover, .colonne:hover { transform: none; }
 }
+
+.toile.fondu { opacity: 0 !important; transition: opacity .25s ease; }

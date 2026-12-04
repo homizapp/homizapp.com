@@ -52,8 +52,10 @@ export async function lancer({ toile, zone, etat, calme }) {
   const texture = new THREE.CanvasTexture(ecran);
   texture.flipY = false;                      // l'écran du modèle a v = 0 en haut
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;           // la toile a déjà la taille où on la voit : pas besoin, et l'envoi reste léger
-  texture.minFilter = THREE.LinearFilter;
+  // Lissage quand l'écran est vu de biais ou de loin (sinon les bords scintillent et semblent se déformer).
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy());
 
   const vitres = [];
   modele.traverse((o) => {
@@ -154,7 +156,9 @@ export async function lancer({ toile, zone, etat, calme }) {
     ctx.fillRect(0, 0, L, HU);
     if (!charge(nom)) { ctx.restore(); return; }
     const H = hauteur(im), sc = o.defile || 0, h = H - e.bas, bas = HU - BAS_IOS - e.bas;
-    img(im, 0, sc, L, 2, 0, 0, L, ST + 1);
+    // Sous l'heure : la couleur du haut de la capture (sa toute première ligne, unie), même quand l'écran défile.
+    // (Avant, c'était une ligne du milieu de l'écran qui était étirée : un effet de bande déformée.)
+    img(im, 0, 0, L, 2, 0, 0, L, ST + 1);
     ctx.save();
     ctx.beginPath(); ctx.rect(0, ST, L, bas - ST); ctx.clip();
     ctx.translate(0, ST - sc);

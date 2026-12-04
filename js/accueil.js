@@ -11,6 +11,7 @@ const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
 const textes = blocs.slice(1).map((m) => m.querySelector('.texte'));   // le QG et chaque partie
+document.documentElement.classList.add('textes-fixes');
 // Où est le téléphone sur ordinateur, pour le QG puis chaque partie : 1 = à droite (texte à gauche), -1 = à gauche.
 const cotes = blocs.slice(1).map((m) => (m.classList.contains('droite') ? -1 : 1));
 const secours = [...document.querySelectorAll('#secours img')];
@@ -43,73 +44,35 @@ function mesurer() {
   poserCrans();
 }
 
-// ---------- Les étapes (ordinateur) ----------
-// Deux façons de descendre, comme sur les sites qui racontent au défilement :
-//  - un petit coup de molette ou de trackpad : la page continue toute seule jusqu'à l'étape suivante ;
-//  - un long défilement : on va où on veut, librement ; quand on lâche, la page finit doucement jusqu'à
-//    l'étape suivante dans le sens où on allait (jamais bloquée entre deux).
-// Le passage animé va à vitesse lente et régulière (~4 s pour une étape entière) : on a le temps de voir le
-// téléphone tourner, la carte partir, le billet monter… Reprendre la molette arrête le passage aussitôt.
-// Sur téléphone (écran tactile), défilement libre au doigt, sans étapes.
-// Un arrêt par écran complet : l'ouverture, le QG, puis chaque partie une fois son animation finie.
+// ---------- Le défilement : libre, et un téléphone qui garde son rythme ----------
+// Comme les pages produit d'Apple : on défile librement (molette, trackpad, doigt, clavier, barre), rien n'est
+// bloqué ni tiré tout seul. Ce qui était « trop rapide », c'est que l'animation suivait le défilement au pixel :
+// un coup de trackpad jouait 2 s d'animation en 0,3 s. Désormais l'histoire (le téléphone, ses écrans, les textes,
+// les couleurs) suit le défilement avec un rythme à elle : elle rattrape vite quand on est loin, mais ralentit en
+// approchant, et ne descend jamais sous un pas tranquille. Arrêté n'importe où, elle finit son mouvement en douceur.
+// Les liens du menu mènent à l'écran complet de chaque partie (l'ouverture, le QG, puis chaque partie animée).
 const ARRETS = [0, 0.84, 1.82, 2.82, 3.82, 4.82, 5.82];
 const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B[i] + (p - i) * (B[i + 1] - B[i]); };
-let arrets = [];                                   // en pixels, + le haut du récap (la sortie de l'histoire)
-function poserCrans() {
-  arrets = ARRETS.map((p) => Math.round(versY(p)));
-  const recap = $('#recap');
-  if (recap) arrets.push(Math.round(recap.getBoundingClientRect().top + scrollY));
-}
-const tactile = matchMedia('(pointer: coarse)').matches;
+let arrets = [];
+function poserCrans() { arrets = ARRETS.map((p) => Math.round(versY(p))); }
 let anim = null;
-const enHistoire = () => scrollY < arrets.at(-1) - 4;
 function allerVers(y) {
   if (anim) cancelAnimationFrame(anim.raf);
   const de = scrollY, dist = y - de;
   if (Math.abs(dist) < 2) return;
-  // Même vitesse lente partout (une étape entière ≈ 4 s) ; courbe douce, sans accélération brusque.
-  const duree = calme.matches ? 450 : Math.max(700, Math.min(4800, Math.abs(dist) * 2.4));
+  const duree = calme.matches ? 0 : Math.max(500, Math.min(1400, 400 + Math.abs(dist) * 0.25));
   const t0 = performance.now(), doux = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const pas = (t) => {
     if (!anim) return;
-    const k = Math.min(1, (t - t0) / duree);
+    const k = duree ? Math.min(1, (t - t0) / duree) : 1;
     scrollTo({ top: de + dist * doux(k), behavior: 'instant' });
-    if (k < 1) anim.raf = requestAnimationFrame(pas); else { anim = null; posee = scrollY; }
+    if (k < 1) anim.raf = requestAnimationFrame(pas); else anim = null;
   };
-  anim = { raf: requestAnimationFrame(pas), vers: y };
+  anim = { raf: requestAnimationFrame(pas) };
 }
-const arreter = () => { if (anim) { cancelAnimationFrame(anim.raf); anim = null; posee = scrollY; } };
-const suivant = (y, sens) => (sens > 0 ? arrets.find((a) => a > y + 4) : [...arrets].reverse().find((a) => a < y - 4));
-// La molette reprend la main tout de suite (on peut toujours défiler librement, même pendant un passage).
+const arreter = () => { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } };
 addEventListener('wheel', arreter, { passive: true });
-addEventListener('mousedown', arreter, { passive: true });   // la barre de défilement
-// Quand on lâche : on finit jusqu'à l'étape suivante dans le sens du geste.
-// « posee » = où la page était posée avant le geste (le premier événement arrive déjà un peu plus loin).
-let posee = scrollY, calage = 0;
-addEventListener('scroll', () => {
-  if (anim || tactile) return;
-  clearTimeout(calage);
-  calage = setTimeout(() => {
-    const parti = posee; posee = scrollY;
-    if (anim || !enHistoire()) return;
-    const bouge = scrollY - parti;
-    let cible;
-    if (Math.abs(bouge) < 6) cible = arrets.reduce((m, a) => (Math.abs(a - scrollY) < Math.abs(m - scrollY) ? a : m), arrets[0]);
-    else cible = bouge > 0 ? arrets.find((a) => a >= scrollY - 2) : [...arrets].reverse().find((a) => a <= scrollY + 2);
-    if (cible !== undefined && Math.abs(cible - scrollY) > 3) allerVers(cible);
-  }, 160);
-}, { passive: true });
-// Clavier : flèches, Page suivante / précédente, espace → l'étape d'à côté.
-const concerne = (sens) => (sens > 0 ? scrollY < arrets.at(-1) - 4 : scrollY <= arrets.at(-1) + 4 && scrollY > 2);
-addEventListener('keydown', (ev) => {
-  if (ev.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  const sens = { ArrowDown: 1, PageDown: 1, ' ': ev.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[ev.key];
-  if (!sens || !concerne(sens)) return;
-  ev.preventDefault();
-  const c = suivant(anim ? anim.vers : scrollY, sens);
-  if (c !== undefined) allerVers(c);
-});
-// Les liens du menu (Le vote, Les billets…) mènent à l'étape de la partie, avec le même passage animé.
+addEventListener('touchstart', arreter, { passive: true });
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest?.('a[href^="#"]');
   const cible = a && document.querySelector(a.getAttribute('href'));
@@ -158,25 +121,42 @@ function peindre(pos) {
 
 // ---------- À chaque image : fond, titre qui s'efface, barre du haut, téléphone de secours ----------
 let ecranActif = '';
+// La position « de l'histoire » : elle suit le défilement à son rythme (voir plus haut).
+let posL = 0, tPrec = 0, boucle = 0;
+function lisser(t) {
+  boucle = 0;
+  const cible = progression(), dt = tPrec ? Math.min(0.05, (t - tPrec) / 1000) : 1 / 60;
+  tPrec = t;
+  const ecart = cible - posL;
+  if (calme.matches || Math.abs(ecart) < 0.0005) posL = cible;
+  else {
+    // Vitesse (en parties par seconde) : rapide quand on est loin, jamais sous 0,3 (~3 s pour une partie).
+    const v = Math.min(2.5, Math.max(0.3, Math.abs(ecart) * 0.8));
+    posL += Math.sign(ecart) * Math.min(Math.abs(ecart), v * dt);
+  }
+  maj();
+  if (posL !== cible) boucle = requestAnimationFrame(lisser); else tPrec = 0;
+}
 function maj() {
-  const pos = progression();
+  const pos = posL;
   peindre(pos);
   if (!calme.matches) {
     // Le titre s'efface vite, avant d'arriver sous la barre du haut (plus de texte fantôme).
-    const f = borne(pos / (etroit.matches ? 0.035 : 0.09));
+    const f = borne(progression() / (etroit.matches ? 0.035 : 0.09));   // lui suit le défilement (il défile avec la page)
     heroTexte.style.opacity = (1 - f).toFixed(3);
     heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
   }
-  // Passation des textes : un seul à la fois. Celui qui s'en va s'efface dès qu'il quitte sa place ; le suivant
-  // n'apparaît qu'en arrivant près de la sienne. Même arrêté entre deux, on ne voit jamais deux textes collés.
-  if (!calme.matches) textes.forEach((t, k) => {
-    const place = parseFloat(t.style.getPropertyValue('--haut-texte')) || 0;
-    const ecart = t.getBoundingClientRect().top - place;
-    let op = ecart < 0 ? 1 - -ecart / 80 : 1 - (ecart - 50) / 130;
-    // Sur ordinateur, quand la partie suivante a son texte de l'autre côté, le téléphone traverse l'écran
-    // (de 0,9 à 0,99) : le texte s'efface juste avant, pour que le téléphone ne passe jamais dessus.
-    if (!etroit.matches && cotes[k + 1] !== undefined && cotes[k + 1] !== cotes[k]) op = Math.min(op, 1 - lisse(borne((pos - k - 0.85) / 0.05)));
-    t.style.opacity = op >= 1 ? '' : Math.max(0, op).toFixed(3);
+  // Les textes sont posés à leur place, fixes : un seul à la fois, qui apparaît et s'efface avec l'histoire
+  // (pas avec le défilement), pour rester en phase avec le téléphone. Quand le texte suivant est de l'autre côté,
+  // le téléphone traverse vers 0,9 : le texte est déjà parti.
+  const fin = scrollY - B.at(-1);                                   // après la dernière partie : le récap arrive
+  textes.forEach((t, k) => {
+    const entree = k === 0 ? lisse(borne((pos - 0.06) / 0.1)) : lisse(borne((pos - k + 0.03) / 0.1));
+    const sortie = k === textes.length - 1 ? 1 - borne(fin / (vh * 0.35)) : 1 - lisse(borne((pos - k - 0.86) / 0.07));
+    const op = calme.matches ? (Math.min(entree, sortie) > 0.5 ? 1 : 0) : Math.min(entree, sortie);
+    t.style.opacity = op.toFixed(3);
+    t.style.translate = calme.matches ? '' : `0 ${((1 - entree) * 14 - (1 - sortie) * 10).toFixed(1)}px`;
+    t.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
   });
   const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
   nav.classList.toggle('colle', colle);
@@ -198,12 +178,11 @@ function montrerIndice() {
   clearTimeout(repos);
   repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', (p > 0.6 || !etroit.matches) && p < 5.85); }, 1200);
 }
-let attente = 0;
-const demander = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; maj(); }); };
+const demander = () => { if (!boucle) boucle = requestAnimationFrame(lisser); };
 addEventListener('scroll', demander, { passive: true });
 addEventListener('scroll', montrerIndice, { passive: true });
 montrerIndice();
-const remesurer = () => { mesurer(); maj(); };
+const remesurer = () => { mesurer(); demander(); };
 addEventListener('resize', remesurer);
 etroit.addEventListener('change', remesurer);
 document.fonts?.ready.then(remesurer);
@@ -220,7 +199,7 @@ else {
   import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
-      etat: () => ({ pos: progression(), mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, cotes }),
+      etat: () => ({ pos: posL, mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, cotes }),
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });
 }

@@ -270,8 +270,10 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
   // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
+  // Le swipe ne suit plus le défilement (une carte arrêtée à moitié avait l'air d'un bug) : dès qu'on arrive
+  // au vote, il part tout seul en un geste complet (~0,6 s), comme un vrai doigt ; en remontant, il revient.
   function vote(l, o = {}) {
-    const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
+    const sw = l >= 1 ? 1 : swipe, vr = doux((l - 0.62) / 0.16);
     const fondVote = (oo) => {
       if (sw <= 0) return capture('vote', { ...oo, contenu: contenuVote });
       capture('vote2', { ...oo, contenu: (im, h) => {
@@ -384,7 +386,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     return [i, (i === 1 || i === 4) && l < 0.55 ? 0.3 : 1];
   }
 
-  let signature = '';
+  let signature = '', swipe = 0;
   function dessinerEcran(pos) {
     const k = ecran.width / L;
     if (calme.matches) {
@@ -405,7 +407,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       if (a < 1) { ctx.globalAlpha = 1 - a; ctx.drawImage(souvenir, 0, 0); ctx.globalAlpha = 1; }
       return true;
     }
-    const sig = (pos < 1 ? 'qg' : pos.toFixed(4)) + ecran.width;
+    const sig = (pos < 1 ? 'qg' : pos.toFixed(4)) + ecran.width + (pos > 1 && pos < 2 ? 's' + swipe.toFixed(3) : '');
     if (sig === signature && !besoin) return false;
     signature = sig;
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -558,6 +560,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     raf = 0;
     if (!visible || document.hidden) return;
     const e = etat(), dt = tPrec ? Math.min(0.05, (t - tPrec) / 1000) : 1 / 60;
+    const dtVrai = tPrec ? Math.min(0.3, (t - tPrec) / 1000) : 1 / 60;   // le vrai temps écoulé (pour le swipe)
     tPrec = t;
     if (calme.matches) posAff = e.pos;
     else {
@@ -578,6 +581,9 @@ export async function lancer({ toile, zone, etat, calme }) {
     }
     const p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
     const cleP = p.map((v) => v.toFixed(4)).join();
+    // Le swipe du vote : un geste entier, à vitesse fixe, déclenché quand on arrive au milieu du vote.
+    const cible = posAff >= 1.3 ? 1 : 0;
+    if (swipe !== cible) swipe = cible > swipe ? Math.min(1, swipe + dtVrai / 0.6) : Math.max(0, swipe - dtVrai / 0.4);
     const ecranChange = dessinerEcran(posAff);
     if (ecranChange) texture.needsUpdate = true;
     if (cleP !== dernierePose || ecranChange || besoin || !calme.matches) {

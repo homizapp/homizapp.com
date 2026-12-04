@@ -162,3 +162,6 @@ html { scroll-behavior: smooth; }
 }
 
 .toile.fondu { opacity: 0 !important; transition: opacity .25s ease; }
+
+/* Le titre de l’ouverture ressort un peu sur le fond (les avions passent derrière). */
+.hero-texte h1, .hero-texte .chapo, .hero-texte .surtitre { text-shadow: 0 2px 22px rgba(140, 16, 60, .3); }

@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from './three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/addons/libs/meshopt_decoder.module.js';
 
+const V = new URL(import.meta.url).search;   // même version que la page, pour les captures
+
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lisse = (t) => t * t * (3 - 2 * t);
 const doux = (t) => { t = borne(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -22,7 +24,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   rendu.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 20);
 
   // Un studio pour les reflets : grandes boîtes à lumière douces aux couleurs du fond (rose à gauche, orange à droite,
   // blanc chaud en haut). Le métal noir des tranches les reflète : c'est ce qui dessine le contour et l'épaisseur.
@@ -50,9 +52,8 @@ export async function lancer({ toile, zone, etat, calme }) {
   const texture = new THREE.CanvasTexture(ecran);
   texture.flipY = false;                      // l'écran du modèle a v = 0 en haut
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = true;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.anisotropy = rendu.capabilities.getMaxAnisotropy();
+  texture.generateMipmaps = false;           // la toile a déjà la taille où on la voit : pas besoin, et l'envoi reste léger
+  texture.minFilter = THREE.LinearFilter;
 
   const vitres = [];
   modele.traverse((o) => {
@@ -60,11 +61,30 @@ export async function lancer({ toile, zone, etat, calme }) {
     const m = o.material, n = m.name || '';
     // L'écran : l'image vient de la lumière propre de l'écran ; la vitre par-dessus reflète le studio comme un vrai verre.
     if (n === 'COLOUR_Black_Screen') {
-      o.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+      // Un écran n'est jamais aussi blanc qu'un reflet de fenêtre : légèrement en dessous, pour que les reflets se voient.
+      o.material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, color: 0xeaeaea });
       // La vitre : une couche par-dessus l'écran qui n'ajoute que les reflets du studio (comme un vrai verre).
       const vitre = new THREE.Mesh(o.geometry, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.04, metalness: 0, specularIntensity: 0.3, envMapIntensity: 0.8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
       vitre.position.copy(o.position); vitre.quaternion.copy(o.quaternion); vitre.scale.copy(o.scale); vitre.renderOrder = 2;
       vitres.push([o.parent, vitre]);
+      // Le reflet d'une grande fenêtre sur la vitre : il glisse quand le téléphone tourne (il dépend de l'angle de vue).
+      const reflet = new THREE.Mesh(o.geometry, new THREE.ShaderMaterial({
+        vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }',
+        fragmentShader: `varying vec3 vN; varying vec3 vP;
+          void main(){
+            vec3 n = normalize(vN), v = normalize(vP), r = reflect(v, n);
+            float d = r.x * 0.8 + r.y * 0.6;
+            float fenetre = smoothstep(0.24, 0.15, abs(d - 0.22));
+            float filet = smoothstep(0.035, 0.0, abs(d + 0.34));
+            float fres = pow(1.0 - abs(dot(v, n)), 4.0);
+            float a = fenetre * 0.22 + filet * 0.14 + fres * 0.25;
+            gl_FragColor = vec4(vec3(1.0, 0.97, 0.94) * a, 1.0);
+          }`,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      }));
+      reflet.position.copy(o.position); reflet.quaternion.copy(o.quaternion); reflet.scale.copy(o.scale); reflet.renderOrder = 3;
+      vitres.push([o.parent, reflet]);
       return;
     }
     // Par défaut, les surfaces non métalliques reflètent peu le studio (sinon le noir vire au violet).
@@ -109,7 +129,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     const im = new Image();
     im.decoding = 'async';
     im.onload = () => { besoin = true; demander(); };
-    im.src = '/ecrans/' + e.f;
+    im.src = '/ecrans/' + e.f + V;
     IMG[k] = im;
   }
   const charge = (k) => IMG[k].complete && IMG[k].naturalWidth > 0;
@@ -282,16 +302,14 @@ export async function lancer({ toile, zone, etat, calme }) {
       if (a < 1) { ctx.globalAlpha = 1 - a; ctx.drawImage(souvenir, 0, 0); ctx.globalAlpha = 1; }
       return true;
     }
-    const sig = pos.toFixed(4) + ecran.width;
+    const sig = (pos < 1 ? 'qg' : pos.toFixed(4)) + ecran.width;
     if (sig === signature && !besoin) return false;
     signature = sig;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     let clair = true;
     if (pos < 1) {
-      capture('qg');
-      const allume = lisse(borne((pos - 0.6) / 0.16));
+      capture('qg');                 // l'écran est allumé dès le début : on le voit dès que le téléphone se retourne
       barre(true);
-      if (allume < 1) { ctx.fillStyle = `rgba(0,0,0,${(1 - allume).toFixed(3)})`; ctx.fillRect(0, 0, L, HU); }
     } else {
       const i = Math.min(5, Math.floor(pos)), l = pos >= 6 ? 1 : pos - i;
       const t = doux(l / 0.14);
@@ -309,6 +327,28 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Ouverture : de dos. Puis il se retourne (gros plan sur les objectifs, la tranche) jusqu'au QG de face.
   // Ensuite, à chaque partie : le téléphone en entier, vu de biais, qui pivote d'un côté à l'autre.
   const A0 = PI - 0.8, A1 = 2 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
+  // Les plans entre deux parties : [rotation y, x, z, agrandissement]. Chacun garde le plan de la partie d'avant
+  // pendant le changement de texte, puis passe de face (pour lire l'écran), puis part vers le plan suivant.
+  const PLANS = [
+    [0.86, 0.1, -0.07, 1.0],     // de biais, côté droit
+    [-0.28, 0.52, 0.08, 0.9],     // plongée : on regarde l'écran d'au-dessus
+    [-0.92, -0.26, 0.1, 0.94],    // de biais, côté gauche, vu d'en bas
+    [0.5, 0.3, 0.26, 0.9],       // penché, comme tenu à la main
+    [0.3, -0.48, -0.06, 0.9],     // contre-plongée
+    [-0.8, 0.18, -0.12, 0.96],    // de biais, côté gauche
+  ];
+  const FACE = [[0.12, -0.05, 0.02], [-0.1, 0.03, -0.02], [0.1, -0.03, 0], [-0.12, -0.05, 0.02], [0.08, 0.02, -0.02]];
+  function suite(K, cx, cy, hf) {
+    const plan = (pos, [ry, rx, rz, g]) => K.push([pos, cx, cy, hf * g, ry, rx, rz]);
+    plan(0.95, PLANS[0]); plan(1, PLANS[0]);
+    for (let i = 1; i <= 5; i++) {
+      const [ry, rx, rz] = FACE[i - 1];
+      plan(i + 0.1, PLANS[i - 1]);
+      K.push([i + 0.42, cx, cy, hf * 1.02, ry, rx, rz], [i + 0.64, cx, cy, hf * 1.02, -ry * 0.6, rx, -rz]);
+      plan(i + 0.94, PLANS[i]);
+    }
+    plan(6, PLANS[5]);
+  }
   function poses(e) {
     const K = [];
     if (e.mobile) {
@@ -324,16 +364,8 @@ export async function lancer({ toile, zone, etat, calme }) {
         [0.58, 0.5, 0.48, 0.68, 0, -0.04, 0.06],
         [S1, 0.5, 0.5, hfQG, A1 - 2 * PI, 0.02, 0],
         [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
-        [0.95, 0.5, cyM, hfM, -0.36, 0.12, 0.04],
-        [1, 0.5, cyM, hfM, -0.36, 0.12, 0.04],
       );
-      for (let i = 1; i <= 5; i++) {
-        const s = i % 2 ? 1 : -1;
-        K.push([i + 0.2, 0.5, cyM, hfM, s * 0.42, 0.14, -s * 0.05],
-          [i + 0.45, 0.5, cyM, hfM * 1.03, s * 0.12, -0.06, s * 0.02], [i + 0.65, 0.5, cyM, hfM * 1.03, -s * 0.1, -0.04, 0],
-          [i + 0.88, 0.5, cyM, hfM, -s * 0.38, 0.12, s * 0.05]);
-      }
-      K.push([6, 0.5, cyM, hfM, 0.26, 0.1, -0.03]);
+      suite(K, 0.5, cyM, hfM);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
@@ -349,16 +381,8 @@ export async function lancer({ toile, zone, etat, calme }) {
       [0.58, 0.5, 0.5, 0.88, 0, -0.04, 0.06],
       [S1, 0.5, 0.52, 0.8, A1 - 2 * PI, 0.02, 0],
       [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
-      [0.95, cxD, 0.54, h(0.78), -0.4, 0.14, 0.05],
-      [1, cxD, 0.54, h(0.78), -0.4, 0.14, 0.05],
     );
-    for (let i = 1; i <= 5; i++) {
-      const s = i % 2 ? 1 : -1;
-      K.push([i + 0.2, cxD, 0.54, h(0.78), s * 0.5, 0.16, -s * 0.06],
-        [i + 0.45, cxD, 0.54, h(0.82), s * 0.14, -0.06, s * 0.03], [i + 0.65, cxD, 0.54, h(0.82), -s * 0.1, -0.05, 0],
-        [i + 0.88, cxD, 0.54, h(0.78), -s * 0.45, 0.14, s * 0.06]);
-    }
-    K.push([6, cxD, 0.54, h(0.78), 0.3, 0.1, -0.04]);
+    suite(K, cxD, 0.54, h(0.78));
     return K;
   }
   function pose(pos, e) {
@@ -378,13 +402,13 @@ export async function lancer({ toile, zone, etat, calme }) {
     if (pos > S0 && pos < S1) p[4] = entre(A0, A1, lisse(lisse((pos - S0) / (S1 - S0))));
     return p;
   }
-  function placer(p, e) {
+  function placer(p, e, temps) {
     const [, cx, cy, hf, ry, rx, rz] = p;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const d = HAUT / (hf * 2 * tan), visH = 2 * d * tan, visW = visH * camera.aspect;
     pivot.position.set((cx - 0.5) * visW, (0.5 - cy) * visH, -d);
     // Au repos, le téléphone flotte un peu et les reflets glissent dessus, même sans défiler.
-    const t = calme.matches ? 0 : performance.now() / 1000;
+    const t = calme.matches ? 0 : temps / 1000;   // l'heure de l'image : le mouvement reste régulier
     pivot.position.y += Math.sin(t * 0.9) * HAUT * 0.012;
     pivot.rotation.set(rx + Math.sin(t * 0.7) * 0.025, ry + Math.sin(t * 0.45) * 0.05, rz + Math.sin(t * 0.6) * 0.012, 'YXZ');
     scene.environmentRotation.y = Math.sin(t * 0.22) * 0.9;
@@ -406,7 +430,7 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   // ---------- Boucle : rendu seulement si quelque chose change et si la scène est visible ----------
   let visible = true, raf = 0, tPrec = 0, posAff = etat().pos, dernierePose = '', poseCalme = -1;
-  let cumul = 0, nb = 0;
+  let cumul = 0, nb = 0, vit = 0;
   tailles();
   function image(t) {
     raf = 0;
@@ -414,7 +438,14 @@ export async function lancer({ toile, zone, etat, calme }) {
     const e = etat(), dt = tPrec ? Math.min(0.05, (t - tPrec) / 1000) : 1 / 60;
     tPrec = t;
     if (calme.matches) posAff = e.pos;
-    else { posAff += (e.pos - posAff) * (1 - Math.exp(-dt * 11)); if (Math.abs(e.pos - posAff) < 0.0003) posAff = e.pos; }
+    else {
+      // Un ressort sans rebond (comme chez Apple) : le téléphone suit le défilement en gardant son élan,
+      // ce qui lisse les à-coups de la molette et du doigt.
+      const w = (2 * PI) / 0.42;
+      vit += (w * w * (e.pos - posAff) - 2 * w * vit) * dt;
+      posAff += vit * dt;
+      if (Math.abs(e.pos - posAff) < 0.0003 && Math.abs(vit) < 0.002) { posAff = e.pos; vit = 0; }
+    }
     // Version calme : on change de pose derrière un fondu.
     if (calme.matches) {
       const idx = posAff < 0.5 ? 0 : 1;
@@ -428,11 +459,11 @@ export async function lancer({ toile, zone, etat, calme }) {
     const ecranChange = dessinerEcran(posAff);
     if (ecranChange) texture.needsUpdate = true;
     if (cleP !== dernierePose || ecranChange || besoin || !calme.matches) {
-      placer(p, e);
+      placer(p, e, t);
       rendu.render(scene, camera);
       dernierePose = cleP; besoin = false;
       // Si les images tardent, on baisse la résolution (téléphones modestes).
-      if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.03 && ratio > 1.5) { ratio = Math.max(1.5, ratio - 0.25); rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
+      if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.024 && ratio > 2) { ratio = 2; rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
       if (!toile.classList.contains('pret')) toile.classList.add('pret');
     }
     const fonduCalme = calme.matches && performance.now() - fonduDebut < 400;

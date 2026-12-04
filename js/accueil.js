@@ -1,6 +1,8 @@
 // Page d'accueil : mesure où on en est dans le récit (une progression continue de 0 à 6), règle les couleurs du fond,
 // le fondu du titre, la place des textes, puis charge l'iPhone en 3D. Sans 3D, un téléphone dessiné prend le relais.
 
+// Numéro de version (dans l'adresse de ce fichier) : les navigateurs reprennent les nouveaux fichiers à chaque mise à jour.
+const V = new URL(import.meta.url).search;
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const etroit = matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1)');
 const $ = (s) => document.querySelector(s);
@@ -101,14 +103,14 @@ document.fonts?.ready.then(remesurer);
 remesurer();
 
 // ---------- Le fond : des avions qui volent d'une ville à l'autre ----------
-import('./vols.js').then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression })).catch(() => {});
+import('./vols.js' + V).then((m) => m.lancerVols({ toile: $('#vols'), zone: recit, calme, pos: progression, titre: heroTexte })).catch(() => {});
 
 // ---------- L'iPhone en 3D ----------
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const sans3d = () => document.documentElement.classList.add('sans-3d');
 if (!webgl) sans3d();
 else {
-  import('./telephone3d.js')
+  import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
       etat: () => ({ pos: progression(), mobile: etroit.matches, vw, vh, texteDroite, heroBas, hautTextes }),

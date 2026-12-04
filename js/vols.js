@@ -16,9 +16,9 @@ const ROUTES = [
 // Un petit avion vu de dessus, nez vers la droite.
 const AVION = new Path2D('M11 0 2.5-1.5-3-9h-2.4l2.6 7.4-5.6.2L-11-4.6h-1.6l1.4 4.6-1.4 4.6h1.6l2.6-3.2 5.6.2L-5.4 9H-3l5.5-7.5Z');
 
-export function lancerVols({ toile, zone, calme, pos }) {
+export function lancerVols({ toile, zone, calme, pos, titre }) {
   const ctx = toile.getContext('2d');
-  let w = 0, h = 0, dpr = 1, visible = true, raf = 0;
+  let w = 0, h = 0, dpr = 1, visible = true, raf = 0, pLisse = pos(), tPrec = 0;
   // Chaque route : sa vitesse et son décalage, pour que les avions ne partent jamais ensemble.
   const vols = ROUTES.map(([a, b], i) => ({ a: VILLES[a], b: VILLES[b], duree: 7 + ((i * 37) % 6), dec: (i * 0.37) % 1, sens: i % 2 ? 1 : -1 }));
 
@@ -45,11 +45,13 @@ export function lancerVols({ toile, zone, calme, pos }) {
   function dessiner(temps) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const p = pos();
+    // Le défilement, lissé : la carte glisse sans à-coups.
+    const dt = tPrec ? Math.min(0.05, (temps - tPrec) / 1000) : 0; tPrec = temps;
+    const p = calme.matches || !dt ? (pLisse = pos()) : (pLisse += (pos() - pLisse) * (1 - Math.exp(-dt * 8)));
     const decY = (p / 6) * h;                          // la carte remonte d'un écran sur tout le récit
     const petit = w < 700;
     // Sur téléphone, sous le titre de l'ouverture, le fond se fait discret pour laisser lire.
-    ctx.globalAlpha = petit ? 0.35 + 0.65 * Math.min(1, p / 0.12) : 1;
+    ctx.globalAlpha = petit ? 0.5 + 0.5 * Math.min(1, p / 0.12) : 1;
     // Les villes : un point et leur nom, très discrets.
     ctx.font = `600 ${petit ? 10 : 12}px Poppins, system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
@@ -100,11 +102,27 @@ export function lancerVols({ toile, zone, calme, pos }) {
     }
   }
 
+  // Sous le titre de l'ouverture, on efface les avions et les villes (bords adoucis) : le texte reste lisible.
+  function degagerTitre(p) {
+    const force = 1 - Math.min(1, p / 0.08);
+    if (!titre || force <= 0) return;
+    const r = titre.getBoundingClientRect(), m = 28;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = force;
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 10000;
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.roundRect(r.left - m - 10000, r.top - m, r.width + 2 * m, r.height + 2 * m, 40); ctx.fill();
+    ctx.restore();
+  }
+
   function image(t) {
     raf = 0;
     if (!visible || document.hidden) return;
     dessiner(calme.matches ? 2600 : t);
+    degagerTitre(pLisse);
     if (!calme.matches) raf = requestAnimationFrame(image);
+    else tPrec = 0;
   }
   const demander = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(image); };
   tailles();

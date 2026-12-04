@@ -40,10 +40,12 @@ function mesurer() {
   texteDroite = mobile ? 0 : Math.max(...textes.filter((t) => !aDroite(t)).map((t) => t.getBoundingClientRect().right), heroTexte.getBoundingClientRect().right);
   texteGauche = mobile ? vw : Math.min(vw, ...textes.filter(aDroite).map((t) => t.getBoundingClientRect().left));
   heroBas = heroTexte.getBoundingClientRect().bottom + scrollY;
-  poserCrans(mobile);
+  poserCrans(true);
 }
 
-// ---------- Sur téléphone : une page par geste ----------
+// ---------- Une étape par geste (téléphone et ordinateur) ----------
+// Comme les sites qui racontent au défilement : un coup de molette, de trackpad ou de doigt mène à l'étape
+// suivante et s'y pose ; en tenant la barre de défilement, on navigue librement, puis ça se recale.
 // Un repère d'arrêt par écran complet : l'ouverture, le QG de face, puis chaque partie une fois son animation
 // finie (vote → gagnant, billet → code, …). Le défilement s'arrête toujours sur l'un d'eux, jamais entre deux.
 const ARRETS = [0, 0.84, 1.82, 2.82, 3.82, 4.82, 5.82];
@@ -115,8 +117,8 @@ function maj() {
     const ecart = t.getBoundingClientRect().top - place;
     let op = ecart < 0 ? 1 - -ecart / 80 : 1 - (ecart - 50) / 130;
     // Sur ordinateur, quand la partie suivante a son texte de l'autre côté, le téléphone traverse l'écran
-    // (de 0,88 à 0,99) : le texte s'efface juste avant, pour que le téléphone ne passe jamais dessus.
-    if (!etroit.matches && cotes[k + 1] !== undefined && cotes[k + 1] !== cotes[k]) op = Math.min(op, 1 - lisse(borne((pos - k - 0.82) / 0.06)));
+    // (de 0,9 à 0,99) : le texte s'efface juste avant, pour que le téléphone ne passe jamais dessus.
+    if (!etroit.matches && cotes[k + 1] !== undefined && cotes[k + 1] !== cotes[k]) op = Math.min(op, 1 - lisse(borne((pos - k - 0.85) / 0.05)));
     t.style.opacity = op >= 1 ? '' : Math.max(0, op).toFixed(3);
   });
   const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;

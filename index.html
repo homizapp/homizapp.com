@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://homizapp.com/">
 <meta name="theme-color" content="#FF348A">
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/style.css?v=32">
-<link rel="stylesheet" href="/accueil.css?v=32">
+<link rel="stylesheet" href="/style.css?v=33">
+<link rel="stylesheet" href="/accueil.css?v=33">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=32"></script>
+<script type="module" src="/js/accueil.js?v=33"></script>
 </head>
 <body class="accueil">
 
@@ -43,12 +43,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=32" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=32" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=32" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=32" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=32" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=32" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=33" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=33" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=33" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=33" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=33" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=33" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 
@@ -73,7 +73,7 @@
       </div>
     </div>
 
-    <article class="bloc moment" id="vote" data-ecran="vote" data-alt="Le vote du logement dans Homiz : la carte de la Villa Alfama part sur le côté, la suivante apparaît, puis le gagnant s’affiche en grand">
+    <article class="bloc moment droite" id="vote" data-ecran="vote" data-alt="Le vote du logement dans Homiz : la carte de la Villa Alfama part sur le côté, la suivante apparaît, puis le gagnant s’affiche en grand">
       <div class="texte">
         <p class="surtitre"><ion-icon name="heart" aria-hidden="true"></ion-icon>Le vote</p>
         <h2>Tout le monde swipe, zéro débat.</h2>
@@ -81,7 +81,7 @@
       </div>
     </article>
 
-    <article class="bloc moment droite" id="billets" data-ecran="billets" data-alt="Les billets dans Homiz : le vol Paris–Lisbonne remonte et présente son code, puis le train pour Porto">
+    <article class="bloc moment" id="billets" data-ecran="billets" data-alt="Les billets dans Homiz : le vol Paris–Lisbonne remonte et présente son code, puis le train pour Porto">
       <div class="texte">
         <p class="surtitre"><ion-icon name="airplane" aria-hidden="true"></ion-icon>Les billets</p>
         <h2>Tous vos billets au même endroit.</h2>
@@ -89,7 +89,7 @@
       </div>
     </article>
 
-    <article class="bloc moment" id="villes" data-ecran="villes" data-alt="La création d’un voyage en deux villes dans Homiz : Lisbonne, puis Porto à partir du dimanche">
+    <article class="bloc moment droite" id="villes" data-ecran="villes" data-alt="La création d’un voyage en deux villes dans Homiz : Lisbonne, puis Porto à partir du dimanche">
       <div class="texte">
         <p class="surtitre"><ion-icon name="location" aria-hidden="true"></ion-icon>Le voyage</p>
         <h2>Une ville, ou plusieurs.</h2>
@@ -97,7 +97,7 @@
       </div>
     </article>
 
-    <article class="bloc moment droite" id="programme" data-ecran="programme" data-alt="Le programme dans Homiz : la tour de Belém à Lisbonne le premier jour, puis les quais de la Ribeira à Porto le dimanche">
+    <article class="bloc moment" id="programme" data-ecran="programme" data-alt="Le programme dans Homiz : la tour de Belém à Lisbonne le premier jour, puis les quais de la Ribeira à Porto le dimanche">
       <div class="texte">
         <p class="surtitre"><ion-icon name="calendar" aria-hidden="true"></ion-icon>Le programme</p>
         <h2>Jour après jour, de Lisbonne à Porto.</h2>
@@ -105,7 +105,7 @@
       </div>
     </article>
 
-    <article class="bloc moment" id="budget" data-ecran="budget" data-alt="Le budget dans Homiz : les dépenses de chacun, puis qui doit quoi à qui et les soldes">
+    <article class="bloc moment droite" id="budget" data-ecran="budget" data-alt="Le budget dans Homiz : les dépenses de chacun, puis qui doit quoi à qui et les soldes">
       <div class="texte">
         <p class="surtitre"><ion-icon name="wallet" aria-hidden="true"></ion-icon>Le budget</p>
         <h2>Qui doit combien à qui ? Clair et net.</h2>

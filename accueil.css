@@ -201,7 +201,7 @@ html { scroll-behavior: smooth; }
   background: radial-gradient(closest-side, rgba(226,34,104,.7), rgba(232,44,100,.48) 55%, rgba(240,60,100,0)); }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) { .moment .texte::before { inset: -32px -12px; } }
 
-/* Sur téléphone, une page par geste : on s'arrête toujours sur un écran complet (repères posés par accueil.js). */
+/* Une étape par geste : on s'arrête toujours sur un écran complet (repères posés par accueil.js). */
 html.crans { scroll-snap-type: y mandatory; }
 .cran { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
 html.crans .recap, html.crans .bandeau { scroll-snap-align: start; }

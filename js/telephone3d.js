@@ -465,7 +465,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       const r = e.mobile ? ry : vers(i, Math.abs(ry) * 0.7 + 0.04);
       K.push([pos, cxDe(i) + c * ecart, cy, hf * g, r, rx, rz]);
     };
-    plan(0.95, PLANS[0], 1); plan(1, PLANS[0], 1);
+    plan(0.99, PLANS[0], 1); plan(1, PLANS[0], 1);
     for (let i = 1; i <= 5; i++) {
       const hz = hf * zoom, fy = ZOOM[i - 1], s = i % 2 ? 1 : -1, cx = cxDe(i);
       const cz = (v) => {              // le point zoomé arrive à la hauteur voulue
@@ -480,7 +480,7 @@ export async function lancer({ toile, zone, etat, calme }) {
         // On recule : le téléphone en entier, l'écran tourné vers le texte, en perspective. Il reste ainsi à
         // l'arrêt de la partie (i + 0,82 sur téléphone), puis part vers la place de la partie suivante.
         [i + 0.7, cx, cy, hf * 1.02, arret, 0.03, 0],
-        [i + 0.88, cx, cy, hf * 1.02, arret, 0.03, 0],
+        [i + 0.9, cx, cy, hf * 1.02, arret, 0.03, 0],
       );
       plan(i + 0.99, PLANS[i], Math.min(5, i + 1));
     }
@@ -518,7 +518,8 @@ export async function lancer({ toile, zone, etat, calme }) {
     K.push(
       [0.45, cxD, 0.1 + hz / 2, hz, -0.12, 0.06, 0.02],
       [0.62, cxD, 0.1 + hz / 2 - 0.02, hz, -0.04, 0.03, 0],
-      [0.84, cxD, 0.54, hd, -0.06, 0.02, 0],
+      [0.84, cxD, 0.54, hd, -0.12, 0.02, 0],
+      [0.9, cxD, 0.54, hd, -0.12, 0.02, 0],          // il attend que le texte du QG s'efface avant de changer de côté
     );
     // Le téléphone peut se déplacer dans la place libre à droite du texte.
     const ecart = Math.max(0, Math.min(0.03, ((libre - largeur) / 2 - 40) / e.vw));   // il ne part jamais trop à droite

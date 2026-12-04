@@ -90,10 +90,12 @@ const VILLES = {
   Reykjavik: [-21.9, 64.1], Istanbul: [29, 41], Dakar: [-17.4, 14.7], 'Le Caire': [31.2, 30], Séoul: [127, 37.5],
   Copenhague: [12.6, 55.7], Londres: [-0.1, 51.5], Miami: [-80.2, 25.8], 'Los Angeles': [-118.2, 34], Delhi: [77.2, 28.6],
 };
+// Des longs courriers qui partent dans toutes les directions (pas de petits sauts en Europe qui s'entassent).
+// Le troisième nombre : le moment du départ dans la boucle, choisi (en simulant l'écran) pour que deux avions restent toujours à plus de 120 px l'un de l'autre.
+// Sur téléphone, seulement les 4 premières (elles aussi vérifiées : toujours à plus de 80 px l'une de l'autre).
 const ROUTES = [
-  ['Paris', 'Lisbonne'], ['Lisbonne', 'Porto'], ['Paris', 'New York'], ['Barcelone', 'Rome'], ['Paris', 'Dubaï'],
-  ['Dubaï', 'Bangkok'], ['Bangkok', 'Tokyo'], ['New York', 'Mexico'], ['Reykjavik', 'Montréal'], ['Dakar', 'Lisbonne'],
-  ['Séoul', 'Tokyo'], ['Miami', 'Los Angeles'], ['Delhi', 'Istanbul'], ['Le Caire', 'Athènes'],
+  ['Paris', 'New York', 0.35], ['Londres', 'Dubaï', 0.075], ['Istanbul', 'Tokyo', 0], ['Los Angeles', 'Tokyo', 0.25],
+  ['Lisbonne', 'Mexico', 0.85], ['Le Caire', 'Bangkok', 0.3], ['Delhi', 'Séoul', 0.575], ['Reykjavik', 'Los Angeles', 0.975],
 ];
 
 // Un petit avion vu de dessus, nez vers la droite.
@@ -106,8 +108,11 @@ const tour = (l) => ((((l + 180) % 360) + 360) % 360) - 180;          // longitu
 export function lancerVols({ toile, zone, calme, pos, titre }) {
   const ctx = toile.getContext('2d');
   let w = 0, h = 0, dpr = 1, visible = true, raf = 0, pLisse = pos(), tPrec = 0;
-  // Chaque route : sa durée et son décalage, pour que les avions ne partent jamais ensemble.
-  const vols = ROUTES.map(([a, b], i) => ({ a: VILLES[a], b: VILLES[b], nb: b, duree: 9 + ((i * 37) % 7), dec: (i * 0.41) % 1 }));
+  // Chaque route : sa durée (16 s, ou 24 s pour les plus longues) et son moment de départ.
+  const vols = ROUTES.map(([a, b, dec]) => {
+    const [la, pa] = VILLES[a], [lb, pb] = VILLES[b];
+    return { a: VILLES[a], b: VILLES[b], nb: b, duree: Math.hypot(tour(lb - la), pb - pa) > 90 ? 24 : 16, dec };
+  });
 
   function tailles() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -212,15 +217,16 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     }
 
     // Les vols : une route en arc au-dessus de la carte, l'avion et son ombre.
-    // Sur téléphone, un vol sur deux : sinon ils s'entassent autour de l'Europe.
-    for (const v of petit ? vols.filter((_, i) => i % 2 === 0) : vols) {
+    // Sur téléphone, 4 vols seulement : l'écran est étroit.
+    for (const v of petit ? vols.slice(0, 4) : vols) {
       const [la, pa] = v.a, [lb, pb] = v.b, dl = tour(lb - la);
-      const haut = 0.1 + Math.hypot(dl * cam.kx, (pb - pa) * KZ) * 0.28;
+      const haut = 0.1 + Math.min(0.35, Math.hypot(dl * cam.kx, (pb - pa) * KZ) * 0.28);   // arcs bas : chaque avion reste près de sa route
       const point = (t) => [la + dl * t, pa + (pb - pa) * t, Math.sin(Math.PI * t) * haut];
       const milieu = surCarte(...point(0.5));
       if (!milieu || brume(milieu.d) < 0.05) continue;
       const cycle = (s / v.duree + v.dec) % 1;
-      const t = Math.min(1, cycle / 0.84), arrive = cycle > 0.84 ? (cycle - 0.84) / 0.16 : 0;
+      // 60 % de la boucle en vol, puis le cercle d'arrivée, puis une pause : jamais trop d'avions à la fois.
+      const t = Math.min(1, cycle / 0.6), arrive = cycle > 0.6 ? Math.min(1, (cycle - 0.6) / 0.15) : 0;
       const pas = 26;
       const trace = (fin, tiret, epais, al) => {
         ctx.setLineDash(tiret); ctx.lineWidth = epais;
@@ -240,6 +246,7 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
       trace(1, [2 * e, 7 * e], 1.4 * e, 0.32 * al);
       trace(arrive ? 1 : t, [6 * e, 7 * e], 2 * e, 0.75 * al * (1 - arrive));
       ctx.setLineDash([]);
+      if (arrive >= 1) continue;
       if (!arrive) {
         const pt = point(t), q = surCarte(...pt), q2 = surCarte(...point(Math.min(1, t + 0.01))), o = surCarte(pt[0], pt[1]);
         if (!q || !q2 || Math.abs(q2.x - q.x) > w * 0.5) continue;

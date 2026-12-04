@@ -105,7 +105,7 @@ const FONDS = [
 let couleurHaut = '';
 const themeCouleur = document.querySelector('meta[name="theme-color"]');
 const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const melange = (a, b, t) => { const x = rvb(a), y = rvb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+const melange = (a, b, t) => { const x = rvb(a), y = rvb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 function peindre(pos) {
   let k = FONDS.length - 1;
   for (let i = 0; i < FONDS.length - 1; i++) if (pos < FONDS[i + 1][0]) { k = i; break; }
@@ -120,10 +120,13 @@ function peindre(pos) {
   // Le haut de l'écran sur iPhone (sous l'heure et la batterie) prend la couleur du fond, qui change en défilant ;
   // une fois sorti de l'histoire (le récap, clair), il redevient clair.
   const sorti = scrollY > recit.offsetTop + recit.offsetHeight - vh * 0.5;
-  const haut = sorti ? '#F6F6F9' : melange(A[1], Bf[1], t);
+  // Safari (iOS 26) prend la couleur du fond de la page pour le haut : on lui donne celle du haut du dégradé
+  // (rose qui tire un peu vers l'orange), pour que la bande sous l'heure se fonde dans le fond.
+  const haut = sorti ? '#F6F6F9' : melange(melange(melange(A[1], Bf[1], t), melange(A[2], Bf[2], t), 0.09), '#FF9A3D', 0.22);
   if (haut !== couleurHaut) {
     couleurHaut = haut;
     document.documentElement.style.setProperty('background', haut, 'important');
+    document.body.style.setProperty('background', haut, 'important');
     themeCouleur?.setAttribute('content', haut);
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
@@ -184,11 +187,10 @@ function maj() {
 // « Descends pour la suite » : visible à l'arrêt (après 1,2 s sans défiler) tant qu'il reste de l'histoire à voir.
 // Sur téléphone, pas sur l'ouverture : le bouton « Voir comment ça marche » le dit déjà (et l'iPhone est juste dessous).
 const indice = $('#indice');
-let repos = 0;
 function montrerIndice() {
-  indice.classList.remove('visible');
-  clearTimeout(repos);
-  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', (p > 0.6 || !etroit.matches) && p < 5.85); }, 700);
+  const p = progression();
+  // Sur téléphone, tout en haut, le bouton « Voir comment ça marche » le dit déjà (et la flèche tomberait sur l'iPhone).
+  indice.classList.toggle('visible', (p > 0.15 || !etroit.matches) && p < 5.85);
 }
 const demander = () => { if (!boucle) boucle = requestAnimationFrame(lisser); };
 addEventListener('scroll', demander, { passive: true });

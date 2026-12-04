@@ -43,6 +43,9 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Sur iPhone, quand les barres de Safari se replient en défilant, l'écran grandit : le fond et les avions vont
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
+/* Sur iPhone (iOS 26), la barre de Safari flotte en bas et la page doit continuer dessous : le fond déborde
+   un peu sous l'écran pour qu'on ne voie jamais une bande blanche derrière la barre. */
+.scene .fond { height: calc(100vh + 160px); height: calc(100lvh + 160px); }
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;
   background:
     radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
@@ -182,13 +185,23 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Les avions passent derrière les textes des parties : une ombre douce garde le texte bien lisible. */
 .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre { text-shadow: 0 2px 22px rgba(140, 16, 60, .3); }
 
-/* « Descends pour la suite » : en bas au centre, il apparaît quand on s'arrête de défiler, disparaît dès qu'on défile. */
-.indice { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 40;
-  color: #fff; opacity: 0; pointer-events: none; transition: opacity .5s ease, translate .5s ease; filter: drop-shadow(0 1px 6px rgba(120, 10, 50, .45)); }
-.indice svg { display: block; width: 34px; height: 14px; animation: indice 1.8s ease-in-out infinite; }
-.indice.visible { opacity: .9; translate: -50% 0; }
-@keyframes indice { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(6px); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .indice svg { animation: none; } .indice { transition: opacity .3s; translate: -50% 0; } }
+/* « Descends pour la suite » : en bas au centre, visible tout le temps pendant l'histoire (on descend librement, il rappelle qu'il y a une suite). */
+.indice { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; font-size: 12.5px; font-weight: 600;
+  text-shadow: 0 1px 10px rgba(120, 10, 50, .5); opacity: 0; pointer-events: none; transition: opacity .4s ease, translate .4s ease; }
+.indice ion-icon { font-size: 22px; animation: indice 1.6s ease-in-out infinite; }
+/* Sur ordinateur (souris) : une petite souris dont la molette descend, au lieu de la flèche. */
+.indice .souris { display: none; width: 24px; height: 38px; border: 2px solid #fff; border-radius: 14px; position: relative; margin-bottom: 6px; box-shadow: 0 2px 12px rgba(120,10,50,.35); }
+.indice .souris::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: molette 1.6s ease-in-out infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .indice { font-size: 13.5px; bottom: 22px; }
+  .indice .souris { display: block; }
+  .indice ion-icon { display: none; }
+}
+@keyframes molette { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+.indice.visible { opacity: .95; translate: -50% 0; }
+@keyframes indice { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .indice ion-icon, .indice .souris::after { animation: none; } .indice { transition: opacity .3s; translate: -50% 0; } }
 
 /* Derrière chaque texte des parties : une lueur rose sans bord, qui calme les avions et les points derrière
    (on lit bien, sans voir de carré). Sur téléphone, elle est resserrée (voir plus haut). */

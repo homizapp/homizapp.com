@@ -61,7 +61,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     // Par défaut, les surfaces non métalliques reflètent peu le studio (sinon le noir vire au violet).
     if (!(m.metalness > 0.5)) m.envMapIntensity = 0.35;
     // Dos : verre noir mat.
-    if (n === 'COLOUR_Black_Backpanel' || n === 'COLOUR_Black_Antenna') Object.assign(m, { metalness: 0, roughness: 0.72, transparent: false, opacity: 1, depthWrite: true, envMapIntensity: 0.22 }), m.color.set(0x070709);
+    if (n === 'COLOUR_Black_Backpanel' || n === 'COLOUR_Black_Antenna') Object.assign(m, { metalness: 0, roughness: 0.6, transparent: false, opacity: 1, depthWrite: true, envMapIntensity: 0.07 }), m.color.set(0x050506);
     // Coque en aluminium (tranches + dos + plateau photo, une seule pièce dans le modèle) :
     // métal noir satiné sur les tranches, noir mat sur le dos (selon l'orientation de chaque face).
     else if (n === 'COLOUR_Black_Side_Panel') { Object.assign(m, { metalness: 1, roughness: 0.3 }); m.color.set(0x34343a); dosMat(m); }
@@ -175,11 +175,12 @@ export async function lancer({ toile, zone, etat, calme }) {
   }
   // Billets : le billet remonte depuis le bas, puis l'écran défile pour présenter son code.
   function billets(l, o = {}) {
-    const monte = doux((l - 0.2) / 0.28), sc = doux((l - 0.56) / 0.22) * 280;
+    const monte = doux((l - 0.14) / 0.3), sc = doux((l - 0.56) / 0.22) * 280;
     capture('billets', { ...o, defile: sc, contenu: (im, h) => {
       ctx.drawImage(im, 0, 0, L, 440, 0, 0, L, 440);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 440, L, h); ctx.clip();
-      ctx.drawImage(im, 0, 440, L, h - 440, 0, 440 + (1 - monte) * 1000, L, h - 440);
+      ctx.globalAlpha = 0.35 + 0.65 * monte;
+      ctx.drawImage(im, 0, 440, L, h - 440, 0, 440 + (1 - monte) * 420, L, h - 440);
       ctx.restore();
     } });
   }
@@ -267,7 +268,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     let clair = true;
     if (pos < 1) {
       capture('qg');
-      const allume = lisse(borne((pos - 0.42) / 0.3));
+      const allume = lisse(borne((pos - 0.6) / 0.16));
       barre(true);
       if (allume < 1) { ctx.fillStyle = `rgba(0,0,0,${(1 - allume).toFixed(3)})`; ctx.fillRect(0, 0, L, HU); }
     } else {
@@ -284,57 +285,80 @@ export async function lancer({ toile, zone, etat, calme }) {
   }
 
   // ---------- Poses du téléphone : [progression, centre x, centre y (part de l'écran), hauteur (part de l'écran), rotations y, x, z] ----------
+  // Ouverture : de dos. Puis un vrai tour complet (et un peu plus) avec des gros plans, jusqu'au QG de face.
+  // Ensuite, à chaque partie : vue entière, gros plan sur ce qui bouge à l'écran, puis on recule.
+  const A0 = PI - 0.8, A1 = 4 * PI - 0.06, S0 = 0.05, S1 = 0.76;   // angle de départ, d'arrivée, début et fin du tour
+  // Où regarder dans chaque partie (part de la hauteur de l'écran du téléphone, 0 = haut) : la carte du vote,
+  // le code du billet, la carte Porto, la bascule du programme, la liste du budget.
+  const FOCUS = [0, 0.5, 0.48, 0.42, 0.56, 0.5];
   function poses(e) {
+    const K = [];
     if (e.mobile) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
-      const hfM = Math.min(0.62, (bas - haut) * 0.97), cyM = (haut + bas) / 2;
-      const hfQG = Math.min(0.7, 1 - 2 * haut - 0.04);
-      return [
-        [0, 0.56, cyHero, 0.62, PI - 0.8, 0.1, -0.12],
-        [0.08, 0.56, cyHero - 0.02, 0.62, PI - 0.74, 0.1, -0.11],
-        [0.36, 0.53, entre(cyHero, 0.47, 0.6), 0.64, PI / 2 + 0.12, 0.05, -0.05],
-        [0.56, 0.5, 0.48, 0.66, PI / 2 - 0.12, 0.03, -0.02],
-        [0.8, 0.5, 0.5, hfQG, -0.05, 0.02, 0],
-        [1, 0.5, 0.5, hfQG, -0.05, 0.02, 0],
-        [1.16, 0.5, cyM, hfM, -0.2, 0.03, 0.02], [2, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
-        [2.16, 0.5, cyM, hfM, 0.18, 0.02, -0.02], [3, 0.5, cyM, hfM, 0.14, 0.02, -0.02],
-        [3.16, 0.5, cyM, hfM, -0.18, 0.03, 0.02], [4, 0.5, cyM, hfM, -0.14, 0.03, 0.02],
-        [4.16, 0.5, cyM, hfM, 0.16, 0.02, -0.02], [5, 0.5, cyM, hfM, 0.12, 0.02, -0.02],
-        [5.16, 0.5, cyM, hfM, -0.14, 0.03, 0.02], [6, 0.5, cyM, hfM, -0.1, 0.03, 0.02],
-      ];
+      const hfM = Math.min(0.66, (bas - haut) * 1.02), cyM = (haut + bas) / 2;
+      const hfQG = Math.min(0.74, 1 - 2 * haut);
+      K.push(
+        [0, 0.56, cyHero, 0.64, A0, 0.1, -0.12],
+        [S0, 0.55, cyHero - 0.02, 0.68, A0, 0.1, -0.1],
+        [0.24, 0.5, 0.8, 1.35, 0, 0.26, -0.06],      // gros plan : les objectifs
+        [0.4, 0.5, 0.48, 0.8, 0, 0.06, -0.06],       // puis il tourne en entier, centré
+        [0.58, 0.5, 0.48, 0.76, 0, -0.04, 0.06],
+        [S1, 0.5, 0.5, hfQG, A1 - 4 * PI, 0.02, 0],
+        [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
+        [0.95, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
+        [1, 0.5, cyM, hfM, -0.16, 0.03, 0.02],
+      );
+      for (let i = 1; i <= 5; i++) {
+        const s = i % 2 ? 1 : -1, hC = hfM * 1.6, cyC = cyM - (FOCUS[i] - 0.5) * hC;
+        K.push([i + 0.2, 0.5, cyM, hfM, s * 0.2, 0.03, -s * 0.02],
+          [i + 0.42, 0.5, cyC, hC, s * 0.07, 0.05, 0], [i + 0.62, 0.5, cyC, hC, s * 0.04, 0.04, 0],
+          [i + 0.86, 0.5, cyM, hfM, -s * 0.16, 0.03, s * 0.02]);
+      }
+      K.push([6, 0.5, cyM, hfM, 0.12, 0.03, -0.02]);
+      return K;
     }
-    // Grand écran : texte à gauche, téléphone à droite ; il se recentre pendant la rotation.
+    // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
+    // le titre est parti : le téléphone a tout l'écran.
     const libre = e.vw - e.texteDroite, cxD = (e.texteDroite + e.vw) / 2 / e.vw;
-    const hfMax = (libre - 70) / (0.485 * e.vh);
+    const hfMax = (libre - 60) / (0.485 * e.vh);
     const h = (v) => Math.min(v, hfMax);
-    return [
-      [0, cxD, 0.55, h(0.78), PI - 0.8, 0.1, -0.12],
-      [0.08, cxD, 0.545, h(0.78), PI - 0.74, 0.1, -0.11],
-      [0.36, entre(cxD, 0.5, 0.35), 0.52, 0.8, PI / 2 + 0.12, 0.05, -0.05],
-      [0.56, entre(cxD, 0.5, 0.7), 0.51, 0.8, PI / 2 - 0.12, 0.03, -0.02],
-      [0.8, 0.5, 0.5, 0.82, -0.06, 0.02, 0],
-      [1, 0.5, 0.5, 0.82, -0.06, 0.02, 0],
-      [1.16, cxD, 0.5, h(0.84), -0.26, 0.03, 0.02], [2, cxD, 0.5, h(0.84), -0.2, 0.03, 0.02],
-      [2.16, cxD, 0.5, h(0.82), 0.22, 0.02, -0.02], [3, cxD, 0.5, h(0.82), 0.17, 0.02, -0.02],
-      [3.16, cxD, 0.5, h(0.82), -0.22, 0.03, 0.02], [4, cxD, 0.5, h(0.82), -0.17, 0.03, 0.02],
-      [4.16, cxD, 0.5, h(0.82), 0.18, 0.02, -0.02], [5, cxD, 0.5, h(0.82), 0.14, 0.02, -0.02],
-      [5.16, cxD, 0.5, h(0.84), -0.16, 0.03, 0.02], [6, cxD, 0.5, h(0.84), -0.12, 0.03, 0.02],
-    ];
+    K.push(
+      [0, cxD, 0.6, h(0.98), A0, 0.1, -0.12],
+      [S0, cxD, 0.59, h(1.02), A0, 0.1, -0.1],
+      [0.24, 0.54, 0.86, 1.9, 0, 0.26, -0.06],     // gros plan : les objectifs
+      [0.4, 0.5, 0.5, 1.08, 0, 0.06, -0.06],       // puis il tourne en entier, centré
+      [0.58, 0.5, 0.5, 1.0, 0, -0.04, 0.06],
+      [S1, 0.5, 0.52, 0.88, A1 - 4 * PI, 0.02, 0],
+      [0.84, 0.5, 0.52, 0.88, -0.06, 0.02, 0],
+      [0.95, cxD, 0.54, h(0.88), -0.22, 0.03, 0.02],
+      [1, cxD, 0.54, h(0.88), -0.22, 0.03, 0.02],
+    );
+    for (let i = 1; i <= 5; i++) {
+      const s = i % 2 ? 1 : -1, hC = h(1.55), cyC = 0.54 - (FOCUS[i] - 0.5) * hC;
+      K.push([i + 0.2, cxD, 0.54, h(0.88), s * 0.24, 0.03, -s * 0.02],
+        [i + 0.42, cxD, cyC, hC, s * 0.08, 0.05, 0], [i + 0.62, cxD, cyC, hC, s * 0.05, 0.04, 0],
+        [i + 0.86, cxD, 0.54, h(0.88), -s * 0.2, 0.03, s * 0.02]);
+    }
+    K.push([6, cxD, 0.54, h(0.88), 0.14, 0.03, -0.02]);
+    return K;
   }
   function pose(pos, e) {
     const K = poses(e);
     if (calme.matches) {
       // Version calme : de face, sans mouvement ; une seule pose pour l'ouverture, une pour le reste.
       const k = pos < 0.5 ? [...K[0]] : [...K[K.length - 1]];
+      k[3] = Math.min(k[3], e.mobile ? 0.62 : 0.9);
       k[4] = -0.06; k[5] = 0.02; k[6] = 0;
-      if (pos < 0.5 && e.mobile) k[3] = 0.6;
       return k;
     }
     let a = K[0], b = K[0];
     for (let i = 0; i < K.length - 1; i++) { if (pos <= K[i + 1][0]) { a = K[i]; b = K[i + 1]; break; } a = b = K[K.length - 1]; }
     const t = a === b ? 0 : lisse(borne((pos - a[0]) / (b[0] - a[0])));
-    return a.map((v, i) => entre(v, b[i], t));
+    const p = a.map((v, i) => entre(v, b[i], t));
+    // Le tour : un seul mouvement continu (il accélère puis ralentit), indépendant des gros plans.
+    if (pos > S0 && pos < S1) p[4] = entre(A0, A1, lisse(lisse((pos - S0) / (S1 - S0))));
+    return p;
   }
   function placer(p, e) {
     const [, cx, cy, hf, ry, rx, rz] = p;
@@ -368,7 +392,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     const e = etat(), dt = tPrec ? Math.min(0.05, (t - tPrec) / 1000) : 1 / 60;
     tPrec = t;
     if (calme.matches) posAff = e.pos;
-    else { posAff += (e.pos - posAff) * (1 - Math.exp(-dt * 9)); if (Math.abs(e.pos - posAff) < 0.0003) posAff = e.pos; }
+    else { posAff += (e.pos - posAff) * (1 - Math.exp(-dt * 11)); if (Math.abs(e.pos - posAff) < 0.0003) posAff = e.pos; }
     // Version calme : on change de pose derrière un fondu.
     if (calme.matches) {
       const idx = posAff < 0.5 ? 0 : 1;

@@ -5,7 +5,7 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const etroit = matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1)');
 const $ = (s) => document.querySelector(s);
 const nav = $('#nav'), recit = $('#recit'), scene = $('#scene'), fond = $('#fond'), toile = $('#toile');
-const heroTexte = $('#heroTexte'), heroCompteur = $('#heroCompteur'), motFond = $('#motFond');
+const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
 const textes = moments.map((m) => m.querySelector('.texte'));
@@ -75,12 +75,14 @@ function maj() {
   const pos = progression();
   peindre(pos);
   if (!calme.matches) {
-    const f = borne((pos - 0.04) / 0.3);
-    heroTexte.style.opacity = heroCompteur.style.opacity = (1 - f).toFixed(3);
-    heroTexte.style.transform = `translate3d(0, ${(-f * 40).toFixed(1)}px, 0)`;
-    motFond.style.opacity = (1 - borne(pos / 0.45)).toFixed(3);
+    // Le titre s'efface vite, avant d'arriver sous la barre du haut (plus de texte fantôme).
+    const f = borne(pos / (etroit.matches ? 0.035 : 0.09));
+    heroTexte.style.opacity = (1 - f).toFixed(3);
+    heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
   }
-  nav.classList.toggle('colle', scrollY > recit.offsetTop + recit.offsetHeight - 70);
+  const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
+  nav.classList.toggle('colle', colle);
+  nav.classList.toggle('defile', !colle && scrollY > 30);
   const i = Math.min(blocs.length - 1, Math.max(1, Math.floor(pos) + 1));
   const bloc = pos < 0.5 ? blocs[0] : blocs[i];
   if (bloc.dataset.ecran + bloc.dataset.alt !== ecranActif) {
@@ -98,23 +100,6 @@ etroit.addEventListener('change', remesurer);
 document.fonts?.ready.then(remesurer);
 remesurer();
 
-// ---------- Grands chiffres qui comptent (J-30 → J-12 pour le compte à rebours) ----------
-const compter = (el) => {
-  if (el.dataset.fait) return;
-  el.dataset.fait = '1';
-  const cible = +el.dataset.cible, de = +(el.dataset.de ?? 0), avant = el.dataset.avant ?? '';
-  if (calme.matches) return (el.textContent = avant + cible);
-  const t0 = performance.now(), duree = 1100;
-  const pas = (t) => {
-    const p = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = avant + Math.round(de + (cible - de) * e);
-    if (p < 1) requestAnimationFrame(pas);
-  };
-  requestAnimationFrame(pas);
-};
-const vus = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (compter(e.target), vus.unobserve(e.target))), { threshold: 0.6 });
-document.querySelectorAll('.compteur').forEach((el) => { if (!calme.matches) el.textContent = (el.dataset.avant ?? '') + (el.dataset.de ?? 0); vus.observe(el); });
-
 // ---------- L'iPhone en 3D ----------
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const sans3d = () => document.documentElement.classList.add('sans-3d');
@@ -127,3 +112,6 @@ else {
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });
 }
+
+// Pour les tests (?debug) : aller à une progression donnée.
+if (location.search.includes('debug')) window.allerA = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); scrollTo(0, B[i] + (B[i + 1] - B[i]) * (p - i)); return scrollY; };

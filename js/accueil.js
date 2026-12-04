@@ -65,7 +65,7 @@ function allerVers(y, dureeMin = 0) {
   if (Math.abs(dist) < 2) return;
   // Lent et régulier : entre deux étapes il se passe beaucoup de choses (zoom, swipe, le téléphone qui change
   // de côté). Une courbe douce (sinus) : pas d'accélération brusque au milieu du trajet.
-  const duree = calme.matches ? 450 : Math.max(dureeMin, Math.min(3400, 2000 + Math.abs(dist) * 0.45));
+  const duree = calme.matches ? 450 : Math.max(dureeMin, Math.min(2600, 1500 + Math.abs(dist) * 0.35));
   const t0 = performance.now(), doux = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const pas = (t) => {
     const k = Math.min(1, (t - t0) / duree);

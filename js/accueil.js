@@ -69,6 +69,8 @@ function peindre(pos) {
   s.setProperty('--lx', (mobile ? 50 : A[3] + (Bf[3] - A[3]) * t) + '%');
   s.setProperty('--ly', (mobile ? (pos < 0.5 ? 72 : 38) : A[4] + (Bf[4] - A[4]) * t) + '%');
   s.setProperty('--lumiere', (A[5] + (Bf[5] - A[5]) * t).toFixed(3));
+  // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
+  s.setProperty('--rose', (0.5 * lisse(borne((pos - 0.15) / 0.45)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }
 
 // ---------- À chaque image : fond, titre qui s'efface, barre du haut, téléphone de secours ----------
@@ -102,13 +104,13 @@ function maj() {
   }
 }
 // « Descends pour la suite » : visible à l'arrêt (après 1,2 s sans défiler) tant qu'il reste de l'histoire à voir.
-// Pas sur l'ouverture : le bouton « Voir comment ça marche » le dit déjà (et l'iPhone est juste dessous).
+// Sur téléphone, pas sur l'ouverture : le bouton « Voir comment ça marche » le dit déjà (et l'iPhone est juste dessous).
 const indice = $('#indice');
 let repos = 0;
 function montrerIndice() {
   indice.classList.remove('visible');
   clearTimeout(repos);
-  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', p > 0.6 && p < 5.85); }, 1200);
+  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', (p > 0.6 || !etroit.matches) && p < 5.85); }, 1200);
 }
 let attente = 0;
 const demander = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; maj(); }); };

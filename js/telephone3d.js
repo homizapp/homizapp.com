@@ -212,7 +212,6 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Sur la capture de l'app, le haut de la carte passe sous les puces Lisbonne / Porto, et le bas sous les boutons.
   // Pour le site, on reconstruit l'écran proprement : le fond sans carte (les puces gardées entières), puis une carte
   // nettoyée, posée un peu plus bas et un peu plus petite, avec de l'air autour. Le swipe utilise la même carte.
-  const SRC = [48, 351, 684, 841];                                  // la carte sur la capture
   const DEST = [57, 386, 666, 819], R_DEST = 64;                     // la carte sur le site : sous les puces, au-dessus des boutons
   const PROPRE = {};
   function preparer(nom) {
@@ -235,17 +234,24 @@ export async function lancer({ toile, zone, etat, calme }) {
       c.drawImage(im, x * f, y0, w * f, y1 - y0, x * f, y0, w * f, y1 - y0);
       c.fillStyle = coul; c.fillRect(x * f, y1, w * f, 15 * f); c.restore();
     }
-    // 2. La carte seule, avec son haut (caché par les puces) et son bas (caché par les boutons) refaits.
-    const [sx, sy, sw, sh] = SRC.map((v) => v * f);
-    const carte = document.createElement('canvas'); carte.width = Math.round(sw); carte.height = Math.round(sh);
-    const k = carte.getContext('2d'); k.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
-    const bande = (colX, yA, yB, xA, xB) => {          // étire une colonne propre de la carte sur une bande
-      const t = document.createElement('canvas'); t.width = Math.round(12 * f); t.height = Math.round((yB - yA) * f);
-      t.getContext('2d').drawImage(carte, (colX - SRC[0]) * f, (yA - SRC[1]) * f, t.width, t.height, 0, 0, t.width, t.height);
-      k.drawImage(t, 0, 0, t.width, t.height, (xA - SRC[0]) * f, (yA - SRC[1]) * f, (xB - xA) * f, t.height);
-    };
-    bande(600, 351, 380, 48, 440);      // le haut, sous les puces : le ciel de la photo
-    bande(150, 1158, 1192, 180, 620);   // le bas, sous les boutons : le blanc de la carte
+    // 2. La carte seule. Sur la capture, son haut arrondi passe sous les puces : à ses coins, on voyait le fond
+    //    gris clair (le « carré » en haut de la photo). On prend donc la carte à partir de 384, on bouche les
+    //    deux petits coins avec la photo juste à côté, et on prolonge le ciel de la photo vers le haut (une seule
+    //    ligne étirée : aucune couture). Le bas, caché par les boutons, est refait avec le blanc de la carte.
+    const X0 = 48, Y0 = 384, Y1 = 1192, BANDE = 30, CW = 684;
+    const carte = document.createElement('canvas');
+    carte.width = Math.round(CW * f); carte.height = Math.round((Y1 - Y0 + BANDE) * f);
+    const k = carte.getContext('2d');
+    const vers = (y) => (y - Y0 + BANDE) * f;                 // y de la capture → y dans la carte
+    k.drawImage(im, X0 * f, Y0 * f, CW * f, (Y1 - Y0) * f, 0, vers(Y0), CW * f, (Y1 - Y0) * f);
+    const colonne = (sx, x0, x1, y0, y1) =>                    // étire une colonne propre sur une zone
+      k.drawImage(im, sx * f, y0 * f, f, (y1 - y0) * f, (x0 - X0) * f, vers(y0), (x1 - x0) * f, (y1 - y0) * f);
+    colonne(68, 48, 68, Y0, 430);                              // coin haut gauche
+    colonne(712, 712, 732, Y0, 430);                           // coin haut droit
+    const ligne = document.createElement('canvas'); ligne.width = carte.width; ligne.height = Math.max(1, Math.round(f));
+    ligne.getContext('2d').drawImage(carte, 0, vers(Y0), carte.width, ligne.height, 0, 0, carte.width, ligne.height);
+    k.drawImage(ligne, 0, 0, ligne.width, ligne.height, 0, 0, carte.width, vers(Y0) + 1);   // le ciel prolongé
+    k.drawImage(im, 150 * f, 1158 * f, 12 * f, 34 * f, (180 - X0) * f, vers(1158), 440 * f, 34 * f);  // le bas
     return (PROPRE[nom] = { fond, carte });
   }
   function poserCarte(carte, ombre = 1) {

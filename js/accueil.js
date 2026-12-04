@@ -29,7 +29,7 @@ function mesurer() {
   const mobile = etroit.matches;
   // Les textes des moments : centrés en hauteur sur grand écran ; en bas de l'écran sur téléphone (sous l'iPhone).
   const hMax = Math.max(...textes.map((t) => t.offsetHeight));
-  hautTextes = mobile ? Math.max(vh * 0.52, vh - hMax - 14) : Math.max(90, (vh - hMax) / 2);
+  hautTextes = mobile ? Math.max(vh * 0.52, vh - hMax - 46) : Math.max(90, (vh - hMax) / 2);
   textes.forEach((t) => t.style.setProperty('--haut-texte', (mobile ? hautTextes : Math.max(90, (vh - t.offsetHeight) / 2)) + 'px'));
   const ancre = mobile ? hautTextes + 40 : vh * 0.6;
   B = [0, ...moments.map((m) => haut(m) - ancre), haut(moments.at(-1)) + moments.at(-1).offsetHeight - vh];
@@ -101,9 +101,20 @@ function maj() {
     secours.forEach((im) => im.classList.toggle('actif', im.dataset.ecran === bloc.dataset.ecran));
   }
 }
+// « Descends pour la suite » : visible à l'arrêt (après 1,2 s sans défiler) tant qu'il reste de l'histoire à voir.
+// Pas sur l'ouverture : le bouton « Voir comment ça marche » le dit déjà (et l'iPhone est juste dessous).
+const indice = $('#indice');
+let repos = 0;
+function montrerIndice() {
+  indice.classList.remove('visible');
+  clearTimeout(repos);
+  repos = setTimeout(() => { const p = progression(); indice.classList.toggle('visible', p > 0.6 && p < 5.85); }, 1200);
+}
 let attente = 0;
 const demander = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; maj(); }); };
 addEventListener('scroll', demander, { passive: true });
+addEventListener('scroll', montrerIndice, { passive: true });
+montrerIndice();
 const remesurer = () => { mesurer(); maj(); };
 addEventListener('resize', remesurer);
 etroit.addEventListener('change', remesurer);

@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://homizapp.com/">
 <meta name="theme-color" content="#FF348A">
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/style.css?v=28">
-<link rel="stylesheet" href="/accueil.css?v=28">
+<link rel="stylesheet" href="/style.css?v=29">
+<link rel="stylesheet" href="/accueil.css?v=29">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=28"></script>
+<script type="module" src="/js/accueil.js?v=29"></script>
 </head>
 <body class="accueil">
 
@@ -31,6 +31,8 @@
   </nav>
   <a class="pilule petit-bouton" href="#bientot"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon>Bientôt</a>
 </header>
+<!-- Tant qu’on est dans l’histoire et qu’on ne défile pas : on rappelle qu’il y a une suite en dessous. -->
+<div class="indice" id="indice" aria-hidden="true">Descends pour la suite<ion-icon name="chevron-down"></ion-icon></div>
 
 <main>
 <!-- Le récit : un seul iPhone en 3D, collé à l'écran, piloté par le défilement. Les textes défilent par-dessus. -->
@@ -41,12 +43,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=28" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=28" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=28" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=28" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=28" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=28" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=29" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=29" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=29" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=29" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=29" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=29" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 

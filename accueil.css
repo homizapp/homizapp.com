@@ -84,10 +84,11 @@ html { scroll-behavior: smooth; }
 .hero-compteur small { font-weight: 600; font-size: 14px; }
 
 /* Le temps de la rotation : pas de texte, le téléphone prend toute la place. */
-.tourne { height: 260vh; height: 260svh; }
 
 /* Chaque moment est haut : son texte reste collé pendant que l'écran du téléphone s'anime (temps de lecture). */
 .moment { height: 190vh; height: 190svh; padding: 0 var(--g); }
+/* Le QG, juste après l'ouverture : plus court (plus de long gros plan sans texte). */
+.moment.tourne { height: 150vh; height: 150svh; }
 #vote { height: 240vh; height: 240svh; }
 .moment .texte { position: sticky; top: var(--haut-texte, 24vh); max-width: min(480px, 40vw); padding-top: 12px; }
 .chiffre { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }

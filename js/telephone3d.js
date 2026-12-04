@@ -115,13 +115,13 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   // ---------- Les captures ----------
   const ECR = {
-    qg: { f: 'qg.jpg', bas: 140, clair: true },
-    vote: { f: 'vote.jpg', bas: 140 },
-    vote2: { f: 'vote2.jpg', bas: 140 },
-    verdict: { f: 'verdict.jpg', bas: 218, clair: true },
+    qg: { f: 'qg.jpg', bas: 140, clair: true, net: 8 },
+    vote: { f: 'vote.jpg', bas: 140, net: 8 },
+    vote2: { f: 'vote2.jpg', bas: 140, net: 8 },
+    verdict: { f: 'verdict.jpg', bas: 218, clair: true, net: 19 },
     billets: { f: 'billets-long.jpg', bas: 130, clair: true },
-    villes: { f: 'villes.jpg', bas: 168, clair: true },
-    programme: { f: 'programme.jpg', bas: 168 },
+    villes: { f: 'villes.jpg', bas: 168, clair: true, net: 16 },
+    programme: { f: 'programme.jpg', bas: 168, net: 12 },
     porto: { f: 'programme-porto.jpg', bas: 168 },
     budget: { f: 'budget-long.jpg', bas: 300, clair: true },
   };
@@ -165,6 +165,8 @@ export async function lancer({ toile, zone, etat, calme }) {
     if (o.contenu) o.contenu(im, h); else img(im, 0, 0, L, h, 0, 0, L, h);
     ctx.restore();
     img(im, 0, h, L, e.bas, 0, bas, L, e.bas);
+    // net : le haut de la barre du bas contenait encore un bout de carte coupée ; on le repeint en fond.
+    if (e.net) { ctx.fillStyle = FOND; ctx.fillRect(0, bas, L, e.net); }
     img(im, 0, H - 2, L, 2, 0, HU - BAS_IOS - 1, L, BAS_IOS + 1);
     ctx.fillStyle = 'rgba(16,10,30,0.88)';
     ctx.beginPath(); ctx.roundRect(L / 2 - 134, HU - 30, 268, 10, 5); ctx.fill();
@@ -185,18 +187,42 @@ export async function lancer({ toile, zone, etat, calme }) {
 
   const arrondi = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
 
+  // ----- Retouches : sur le site, rien ne doit se chevaucher dans l'écran -----
+  // Une carte coupée par la barre du bas : on la referme proprement plus haut (coins arrondis), le fond en dessous.
+  function fermerCarte(im, x, y, w, yFin, r, hFond, bord) {
+    ctx.fillStyle = FOND; ctx.fillRect(x - 24, yFin - r, w + 48, hFond - (yFin - r));
+    ctx.save(); arrondi(x, y, w, yFin - y, r); ctx.clip(); img(im, x, y, w, yFin - y, x, y, w, yFin - y); ctx.restore();
+    if (bord) { ctx.strokeStyle = bord; ctx.lineWidth = 2; arrondi(x + 1, y + 1, w - 2, yFin - y - 2, r); ctx.stroke(); }
+  }
+  // Vote : les boutons ✕ et ♥ mordaient sur le bas de la carte. On reconstruit le bas de la carte (une bande prise
+  // à gauche, sans bouton) et on redessine les deux boutons un peu plus petits, un peu plus bas.
+  const BOUTONS = [[284, 1252, 62, '#fff', 'rgba(26,16,51,0.10)'], [480, 1252, 78, '#FF5A4A', 'rgba(255,52,138,0.38)']];
+  function boutonsVote(im, h, coeur = 1) {
+    img(im, 150, 1166, 20, h - 1166, 190, 1166, 420, h - 1166);
+    BOUTONS.forEach(([cx, cy, r, couleur, ombre], i) => {
+      const s = 0.86 * (i ? coeur : 1);
+      ctx.save(); ctx.translate(cx, 1284); ctx.scale(s, s);
+      ctx.shadowColor = ombre; ctx.shadowBlur = i ? 40 : 26; ctx.shadowOffsetY = i ? 14 : 8;
+      ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, 2 * PI); ctx.fillStyle = couleur; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * PI); ctx.clip();
+      img(im, cx - r, cy - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r);
+      ctx.restore();
+    });
+  }
+  const contenuVote = (im, h) => { img(im, 0, 0, L, h, 0, 0, L, h); boutonsVote(im, h); };
+
   // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
   // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
   const CARTE = [48, 408, 684, 734], R_CARTE = 46;
   function vote(l, o = {}) {
     const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
     const fondVote = (oo) => {
-      if (sw <= 0) return capture('vote', oo);
+      if (sw <= 0) return capture('vote', { ...oo, contenu: contenuVote });
       capture('vote2', { ...oo, contenu: (im, h) => {
         img(im, 0, 0, L, h, 0, 0, L, h);
         // Le cœur s'enfonce puis remonte au moment du swipe.
-        const p = Math.sin(PI * borne(sw / 0.5));
-        if (p > 0 && charge('vote')) { const s = 1 - 0.1 * p, cx = 474, cy = 1244, r = 70; ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); img(IMG.vote2, cx - r, cy - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r); ctx.restore(); }
+        boutonsVote(im, h, 1 - 0.1 * Math.sin(PI * borne(sw / 0.5)));
         if (!charge('vote')) return;
         const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
         const [x, y, w, hc] = CARTE, px = x + w / 2, py = y + hc + 260;
@@ -213,11 +239,13 @@ export async function lancer({ toile, zone, etat, calme }) {
       } });
     };
     if (vr <= 0) return fondVote(o);
-    if (vr >= 1) return capture('verdict', o);
+    if (vr >= 1) return capture('verdict', { ...o, contenu: contenuVerdict });
     fondVote({ ...o });
     ctx.fillStyle = `rgba(26,16,51,${(0.3 * vr).toFixed(3)})`; ctx.fillRect(0, 0, L, HU);
-    capture('verdict', { ...o, dy: (1 - vr) * HU });
+    capture('verdict', { ...o, dy: (1 - vr) * HU, contenu: contenuVerdict });
   }
+  // Gagnant : la 3e place passait sous le bouton « Réserver ce logement ». On s'arrête à la 2e.
+  const contenuVerdict = (im, h) => { img(im, 0, 0, L, h, 0, 0, L, h); ctx.fillStyle = FOND; ctx.fillRect(0, 1126, L, h - 1126); };
   // Billets : le billet remonte depuis le bas, puis l'écran défile pour présenter son code.
   function billets(l, o = {}) {
     const monte = doux(l / 0.34), sc = doux((l - 0.56) / 0.22) * 280;
@@ -235,6 +263,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     const p = doux((l - 0.22) / 0.3);
     capture('villes', { ...o, contenu: (im, h) => {
       img(im, 0, 0, L, h, 0, 0, L, h);
+      fermerCarte(im, 49, 975, 682, 1318, 47, h, 'rgba(26,16,51,0.08)');   // le calendrier, sous le bouton Enregistrer
       if (p >= 1) return;
       const [x, y, w, hc] = PORTO;
       ctx.fillStyle = FOND; ctx.fillRect(x - 8, y - 6, w + 16, hc + 12);
@@ -250,6 +279,8 @@ export async function lancer({ toile, zone, etat, calme }) {
       if (p > 0 && charge('porto')) { ctx.globalAlpha = p; img(IMG.porto, 0, 0, L, coupe, 0, 0, L, coupe); ctx.globalAlpha = 1; }
       ctx.save(); ctx.beginPath(); ctx.rect(0, coupe, L, h); ctx.clip();
       img(im, 0, coupe, L, h - coupe, -p * L, coupe, L, h - coupe);
+      // La 2e activité passait sous le bouton « Ajouter une activité » : on la referme plus haut.
+      ctx.save(); ctx.translate(-p * L, 0); fermerCarte(im, 50, 1048, 681, 1318, 40, h); ctx.restore();
       if (p > 0 && charge('porto')) img(IMG.porto, 0, coupe, L, h - coupe, (1 - p) * L, coupe, L, h - coupe);
       ctx.restore();
     } });
@@ -257,10 +288,20 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Budget : on voit d'abord les dépenses, puis tout remonte dans le récap « Qui doit quoi ».
   function budget(l, o = {}) {
     const im = IMG.budget, max = charge('budget') ? (hauteur(im) - 300) - (HU - ST - 300 - BAS_IOS) : 0;
-    capture('budget', { ...o, defile: max * (1 - doux((l - 0.22) / 0.4)) });
+    const sc = max * (1 - doux((l - 0.22) / 0.4));
+    capture('budget', { ...o, defile: sc, contenu: (im, h) => {
+      img(im, 0, 0, L, h, 0, 0, L, h);
+      // Remonté tout en haut, le titre « Les soldes » et le haut de sa carte restaient coincés sous le bouton :
+      // on les efface en douceur à l'arrivée.
+      const a = 1 - borne(sc / 80);
+      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = FOND; ctx.fillRect(0, 1130, L, h - 1130); ctx.globalAlpha = 1; }
+    } });
   }
+  // QG : les cartes « Au programme » passaient sous la barre d'onglets (titre coupé) : on les referme plus haut.
+  const contenuQG = (im, h) => { img(im, 0, 0, L, h, 0, 0, L, h); fermerCarte(im, 48, 1035, 587, 1326, 47, h); fermerCarte(im, 660, 1035, 200, 1326, 47, h); };
+  const qg = (o = {}) => capture('qg', { ...o, contenu: contenuQG });
   const MOMENTS = [null, vote, billets, villes, programme, budget];
-  const FINS = [(o) => capture('qg', o), (o) => vote(1, o), (o) => billets(1, o), (o) => villes(1, o), (o) => programme(1, o), (o) => budget(1, o)];
+  const FINS = [qg, (o) => vote(1, o), (o) => billets(1, o), (o) => villes(1, o), (o) => programme(1, o), (o) => budget(1, o)];
 
   // Heure, réseau et batterie, par-dessus tout.
   function barre(clair) {
@@ -300,7 +341,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       if (sig === signature && !besoin) return false;
       signature = sig;
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      if (i === 0) capture('qg'); else if (i === 1 && l < 1) capture('vote'); else if (i === 4 && l < 1) capture('programme'); else FINS[i]();
+      if (i === 0) qg(); else if (i === 1 && l < 1) capture('vote', { contenu: contenuVote }); else if (i === 4 && l < 1) capture('programme'); else FINS[i]();
       barre(i === 0 || i === 2 || i === 3 || i === 5 || (i === 1 && l === 1));
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (a < 1) { ctx.globalAlpha = 1 - a; ctx.drawImage(souvenir, 0, 0); ctx.globalAlpha = 1; }
@@ -312,7 +353,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     ctx.setTransform(k, 0, 0, k, 0, 0);
     let clair = true;
     if (pos < 1) {
-      capture('qg');                 // l'écran est allumé dès le début : on le voit dès que le téléphone se retourne
+      qg();                          // l'écran est allumé dès le début : on le voit dès que le téléphone se retourne
       barre(true);
     } else {
       const i = Math.min(5, Math.floor(pos)), l = pos >= 6 ? 1 : pos - i;
@@ -333,7 +374,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   // L'ouverture montre l'app tout de suite (de face, un peu tournée vers le titre). En descendant : zoom sur le haut
   // du QG (le voyage, les dates, les potes), puis on recule et le téléphone pivote pour se poser de face.
   // Jamais de dos (pas de logo Apple à l'écran).
-  const A0 = -0.38, S0 = 0.05, S1 = 0.76;
+  const A0 = -0.38, S0 = 0.05;
   // Les plans de chaque partie : le téléphone arrive en se déplaçant (un peu penché, l'écran toujours tourné vers nous),
   // puis on zoome sur ce qui se passe à l'écran, puis on recule pour le voir en entier, et il repart vers le plan suivant.
   // PLANS : [rotation y, x, z, taille, côté] ; côté = -1 à gauche, +1 à droite (l'écran se tourne alors vers le centre).
@@ -348,7 +389,8 @@ export async function lancer({ toile, zone, etat, calme }) {
   // Où zoomer dans chaque partie (hauteur dans le téléphone, 0 = milieu, négatif = vers le haut) :
   // la carte du vote, le billet, la ville de Porto, la première activité, la liste du budget (qui défile).
   const ZOOM = [-0.03, -0.13, -0.12, -0.1, -0.04];
-  function suite(K, e, cx, cy, hf, zoom, ecart) {
+  // lim (téléphone) : [haut, bas] de la place libre entre la barre du haut et le texte ; le zoom n'en sort jamais.
+  function suite(K, e, cx, cy, hf, zoom, ecart, lim) {
     const plan = (pos, [ry, rx, rz, g, cote]) => {
       // Sur grand écran le téléphone est à droite du texte : l'écran ne se détourne jamais trop vers la droite.
       const r = e.mobile ? ry : (ry > 0 ? ry * 0.55 : ry);
@@ -357,7 +399,10 @@ export async function lancer({ toile, zone, etat, calme }) {
     plan(0.95, PLANS[0]); plan(1, PLANS[0]);
     for (let i = 1; i <= 5; i++) {
       const hz = hf * zoom, fy = ZOOM[i - 1], s = i % 2 ? 1 : -1;
-      const cz = (v) => v - fy * hz;   // le point zoomé arrive à la hauteur voulue
+      const cz = (v) => {              // le point zoomé arrive à la hauteur voulue
+        const c = v - fy * hz;
+        return lim ? borne(c, lim[0] + hz * 0.52, lim[1] - hz * 0.52) : c;
+      };
       plan(i + 0.1, PLANS[i - 1]);
       K.push(
         [i + 0.3, cx, cz(cy - 0.04), hz, s * 0.1, -0.04, s * 0.02],           // zoom sur l'écran
@@ -374,17 +419,15 @@ export async function lancer({ toile, zone, etat, calme }) {
       const cyHero = (e.heroBas + 26) / e.vh + 0.31;
       const haut = 70 / e.vh, bas = (e.hautTextes - 14) / e.vh;     // l'iPhone entre la barre du haut et le texte
       const hfM = Math.min(0.58, (bas - haut) * 0.8), cyM = (haut + bas) / 2;
-      const hfQG = Math.min(0.66, 1 - 2 * haut);
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        [0.3, 0.5, 0.38 + 0.3 * 1.45, 1.45, 0.22, 0.14, -0.05],   // zoom sur le haut du QG
-        [0.46, 0.5, 0.38 + 0.26 * 1.5, 1.5, 0.08, 0.04, 0.02],     // il glisse doucement
-        [0.62, 0.5, 0.5, 0.7, -0.34, -0.12, 0.07],                // on recule, il pivote
-        [S1, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
-        [0.84, 0.5, 0.5, hfQG, -0.06, 0.02, 0],
+        // Le QG : le téléphone se tourne vers nous au-dessus du texte « Le QG » (plus de gros plan sans texte).
+        [0.4, 0.5, cyM, hfM, -0.14, 0.04, 0.02],
+        [0.84, 0.5, cyM, hfM, -0.06, 0.02, 0],
       );
-      suite(K, e, 0.5, cyM, hfM, 1.55, 0.08);
+      // Sur téléphone, le zoom reste entre la barre du haut et l'encadré de texte (rien ne passe dessous).
+      suite(K, e, 0.5, cyM, hfM, Math.min(1.55, (bas - haut) / hfM / 1.04), 0.08, [haut, bas]);
       return K;
     }
     // Grand écran : texte à gauche, téléphone à droite, sans jamais passer sous le texte. Pendant le tour,
@@ -395,14 +438,15 @@ export async function lancer({ toile, zone, etat, calme }) {
     K.push(
       [0, cxD, 0.55, h(0.82), A0, 0.06, -0.05],
       [S0, cxD, 0.55, h(0.86), A0, 0.06, -0.05],
-      [0.3, 0.56, 0.42 + 0.3 * 1.6, 1.6, 0.24, 0.14, -0.05],   // zoom sur le haut du QG
-      [0.46, 0.54, 0.42 + 0.26 * 1.65, 1.65, 0.06, 0.04, 0.02],  // il glisse doucement
-      [0.62, 0.5, 0.52, 0.9, -0.36, -0.12, 0.07],              // on recule, il pivote
-      [S1, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
-      [0.84, 0.5, 0.52, 0.8, -0.06, 0.02, 0],
+    );
+    // Le QG : à droite du texte « Le QG », un zoom court sur le haut de l'écran (dates, J-12, les potes), puis il recule.
+    const hd = h(0.78), largeur = hd * 0.485 * e.vh, hz = h(hd * 1.35);
+    K.push(
+      [0.45, cxD, 0.1 + hz / 2, hz, -0.12, 0.06, 0.02],
+      [0.62, cxD, 0.1 + hz / 2 - 0.02, hz, -0.04, 0.03, 0],
+      [0.84, cxD, 0.54, hd, -0.06, 0.02, 0],
     );
     // Le téléphone peut se déplacer dans la place libre à droite du texte.
-    const hd = h(0.78), largeur = hd * 0.485 * e.vh;
     const ecart = Math.max(0, Math.min(0.06, ((libre - largeur) / 2 - 40) / e.vw));
     suite(K, e, cxD, 0.54, hd, 1.6, ecart);
     return K;

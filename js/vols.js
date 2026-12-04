@@ -90,12 +90,12 @@ const VILLES = {
   Reykjavik: [-21.9, 64.1], Istanbul: [29, 41], Dakar: [-17.4, 14.7], 'Le Caire': [31.2, 30], Séoul: [127, 37.5],
   Copenhague: [12.6, 55.7], Londres: [-0.1, 51.5], Miami: [-80.2, 25.8], 'Los Angeles': [-118.2, 34], Delhi: [77.2, 28.6],
 };
-// Des longs courriers qui partent dans toutes les directions (pas de petits sauts en Europe qui s'entassent).
-// Le troisième nombre : le moment du départ dans la boucle, choisi (en simulant l'écran) pour que deux avions restent toujours à plus de 120 px l'un de l'autre.
-// Sur téléphone, seulement les 4 premières (elles aussi vérifiées : toujours à plus de 80 px l'une de l'autre).
+// Le troisième nombre : le moment du départ dans la boucle, réglé pour qu'il n'y ait jamais trop d'avions
+// au même endroit en même temps (surtout au-dessus de l'Europe, au début). Ils peuvent se croiser, pas s'entasser.
 const ROUTES = [
-  ['Paris', 'New York', 0.35], ['Londres', 'Dubaï', 0.075], ['Istanbul', 'Tokyo', 0], ['Los Angeles', 'Tokyo', 0.25],
-  ['Lisbonne', 'Mexico', 0.85], ['Le Caire', 'Bangkok', 0.3], ['Delhi', 'Séoul', 0.575], ['Reykjavik', 'Los Angeles', 0.975],
+  ['Lisbonne', 'Porto', 0.8], ['Paris', 'New York', 0.275], ['Dubaï', 'Bangkok', 0.075], ['Barcelone', 'Rome', 0.35],
+  ['Bangkok', 'Tokyo', 0.8], ['New York', 'Mexico', 0.625], ['Reykjavik', 'Montréal', 0.975], ['Séoul', 'Tokyo', 0.625],
+  ['Marrakech', 'Dakar', 0.375], ['Miami', 'Los Angeles', 0.775], ['Istanbul', 'Delhi', 0.525], ['Le Caire', 'Dubaï', 0.175],
 ];
 
 // Un petit avion vu de dessus, nez vers la droite.
@@ -108,11 +108,8 @@ const tour = (l) => ((((l + 180) % 360) + 360) % 360) - 180;          // longitu
 export function lancerVols({ toile, zone, calme, pos, titre }) {
   const ctx = toile.getContext('2d');
   let w = 0, h = 0, dpr = 1, visible = true, raf = 0, pLisse = pos(), tPrec = 0;
-  // Chaque route : sa durée (16 s, ou 24 s pour les plus longues) et son moment de départ.
-  const vols = ROUTES.map(([a, b, dec]) => {
-    const [la, pa] = VILLES[a], [lb, pb] = VILLES[b];
-    return { a: VILLES[a], b: VILLES[b], nb: b, duree: Math.hypot(tour(lb - la), pb - pa) > 90 ? 24 : 16, dec };
-  });
+  // Chaque route : sa durée et son moment de départ, pour que les avions ne partent jamais ensemble.
+  const vols = ROUTES.map(([a, b, dec], i) => ({ a: VILLES[a], b: VILLES[b], nb: b, duree: 9 + ((i * 37) % 7), dec }));
 
   function tailles() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -217,16 +214,15 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     }
 
     // Les vols : une route en arc au-dessus de la carte, l'avion et son ombre.
-    // Sur téléphone, 4 vols seulement : l'écran est étroit.
-    for (const v of petit ? vols.slice(0, 4) : vols) {
+    // Sur téléphone, un vol sur deux : sinon ils s'entassent autour de l'Europe.
+    for (const v of petit ? vols.filter((_, i) => i % 2 === 0) : vols) {
       const [la, pa] = v.a, [lb, pb] = v.b, dl = tour(lb - la);
-      const haut = 0.1 + Math.min(0.35, Math.hypot(dl * cam.kx, (pb - pa) * KZ) * 0.28);   // arcs bas : chaque avion reste près de sa route
+      const haut = 0.1 + Math.hypot(dl * cam.kx, (pb - pa) * KZ) * 0.28;
       const point = (t) => [la + dl * t, pa + (pb - pa) * t, Math.sin(Math.PI * t) * haut];
       const milieu = surCarte(...point(0.5));
       if (!milieu || brume(milieu.d) < 0.05) continue;
       const cycle = (s / v.duree + v.dec) % 1;
-      // 60 % de la boucle en vol, puis le cercle d'arrivée, puis une pause : jamais trop d'avions à la fois.
-      const t = Math.min(1, cycle / 0.6), arrive = cycle > 0.6 ? Math.min(1, (cycle - 0.6) / 0.15) : 0;
+      const t = Math.min(1, cycle / 0.84), arrive = cycle > 0.84 ? (cycle - 0.84) / 0.16 : 0;
       const pas = 26;
       const trace = (fin, tiret, epais, al) => {
         ctx.setLineDash(tiret); ctx.lineWidth = epais;
@@ -246,7 +242,6 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
       trace(1, [2 * e, 7 * e], 1.4 * e, 0.32 * al);
       trace(arrive ? 1 : t, [6 * e, 7 * e], 2 * e, 0.75 * al * (1 - arrive));
       ctx.setLineDash([]);
-      if (arrive >= 1) continue;
       if (!arrive) {
         const pt = point(t), q = surCarte(...pt), q2 = surCarte(...point(Math.min(1, t + 0.01))), o = surCarte(pt[0], pt[1]);
         if (!q || !q2 || Math.abs(q2.x - q.x) > w * 0.5) continue;
@@ -272,18 +267,24 @@ export function lancerVols({ toile, zone, calme, pos, titre }) {
     ctx.globalAlpha = 1;
   }
 
-  // Sous le titre de l'ouverture, on efface la carte (bords adoucis) : le texte reste lisible.
-  function degagerTitre(p) {
-    const force = 1 - Math.min(1, p / 0.08);
-    if (!titre || force <= 0) return;
-    const r = titre.getBoundingClientRect(), m = 28;
+  // Sous les textes (le titre de l'ouverture, puis le texte de chaque partie), on efface la carte et les avions,
+  // bords adoucis : rien ne passe jamais sur un texte.
+  // (Le flou et le décalage de l'ombre ne suivent pas le zoom de la toile : on les multiplie par dpr nous-mêmes.)
+  const textes = [...zone.querySelectorAll('.moment .texte')];
+  function degager(el, force) {
+    const r = el.getBoundingClientRect(), m = 28;
+    if (force <= 0 || r.bottom < -m || r.top > h + m || r.width === 0) return;
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
     ctx.globalAlpha = force;
-    ctx.shadowColor = '#000'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 10000;
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 36 * dpr; ctx.shadowOffsetX = 10000 * dpr;
     ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.roundRect(r.left - m - 10000, r.top - m, r.width + 2 * m, r.height + 2 * m, 40); ctx.fill();
     ctx.restore();
+  }
+  function degagerTitre(p) {
+    if (titre) degager(titre, 1 - Math.min(1, p / 0.08));
+    for (const t of textes) degager(t, 1);
   }
 
   function image(t) {

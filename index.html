@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://homizapp.com/">
 <meta name="theme-color" content="#FF348A">
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/style.css?v=13">
-<link rel="stylesheet" href="/accueil.css?v=13">
+<link rel="stylesheet" href="/style.css?v=21">
+<link rel="stylesheet" href="/accueil.css?v=21">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=13"></script>
+<script type="module" src="/js/accueil.js?v=21"></script>
 </head>
 <body class="accueil">
 
@@ -41,12 +41,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=13" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=13" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=13" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=13" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=13" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=13" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=21" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=21" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=21" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=21" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=21" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=21" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 
@@ -63,8 +63,12 @@
       </div>
     </div>
 
-    <div class="bloc tourne" data-ecran="qg" data-alt="Le QG d’un voyage Lisbonne et Porto dans Homiz : les dates, le compte à rebours, les cinq potes et la prochaine étape">
-      <p class="visuellement-cache">Le QG du voyage Lisbonne et Porto : les dates, le compte à rebours, les cinq potes et la prochaine étape.</p>
+    <div class="bloc moment tourne" data-ecran="qg" data-alt="Le QG d’un voyage Lisbonne et Porto dans Homiz : les dates, le compte à rebours, les cinq potes et la prochaine étape">
+      <div class="texte">
+        <p class="surtitre"><ion-icon name="home" aria-hidden="true"></ion-icon>Le QG</p>
+        <h2>Tout le voyage sur un seul écran.</h2>
+        <p class="chapo">Les dates, le compte à rebours, la bande au complet et la prochaine chose à régler. Pour inviter les potes, tu envoies un lien : chacun télécharge l’app et rejoint le voyage.</p>
+      </div>
     </div>
 
     <article class="bloc moment" id="vote" data-ecran="vote" data-alt="Le vote du logement dans Homiz : la carte de la Villa Alfama part sur le côté, la suivante apparaît, puis le gagnant s’affiche en grand">

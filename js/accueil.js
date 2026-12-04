@@ -10,7 +10,7 @@ const nav = $('#nav'), recit = $('#recit'), scene = $('#scene'), fond = $('#fond
 const heroTexte = $('#heroTexte');
 const blocs = [...recit.querySelectorAll('.bloc')];            // ouverture, rotation, vote, billets, villes, programme, budget
 const moments = blocs.slice(2);
-const textes = moments.map((m) => m.querySelector('.texte'));
+const textes = blocs.slice(1).map((m) => m.querySelector('.texte'));   // le QG et chaque partie
 const secours = [...document.querySelectorAll('#secours img')];
 
 // La page s'ouvre toujours en haut, sauf si on arrive par un lien vers une partie (#vote…).
@@ -82,6 +82,11 @@ function maj() {
     heroTexte.style.opacity = (1 - f).toFixed(3);
     heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
   }
+  // Sur téléphone, l'encadré qui s'en va vers le haut passait sur l'iPhone : il s'efface dès qu'il quitte sa place.
+  if (etroit.matches) for (const t of textes) {
+    const ecart = hautTextes - t.getBoundingClientRect().top;
+    t.style.opacity = ecart > 2 ? Math.max(0, 1 - ecart / 90).toFixed(3) : '';
+  } else for (const t of textes) t.style.opacity = '';
   const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);

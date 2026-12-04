@@ -82,11 +82,14 @@ function maj() {
     heroTexte.style.opacity = (1 - f).toFixed(3);
     heroTexte.style.visibility = f >= 1 ? 'hidden' : '';
   }
-  // Sur téléphone, l'encadré qui s'en va vers le haut passait sur l'iPhone : il s'efface dès qu'il quitte sa place.
-  if (etroit.matches) for (const t of textes) {
-    const ecart = hautTextes - t.getBoundingClientRect().top;
-    t.style.opacity = ecart > 2 ? Math.max(0, 1 - ecart / 90).toFixed(3) : '';
-  } else for (const t of textes) t.style.opacity = '';
+  // Passation des textes : un seul à la fois. Celui qui s'en va s'efface dès qu'il quitte sa place ; le suivant
+  // n'apparaît qu'en arrivant près de la sienne. Même arrêté entre deux, on ne voit jamais deux textes collés.
+  if (!calme.matches) for (const t of textes) {
+    const place = parseFloat(t.style.getPropertyValue('--haut-texte')) || 0;
+    const ecart = t.getBoundingClientRect().top - place;
+    const op = ecart < 0 ? 1 - -ecart / 80 : 1 - (ecart - 50) / 130;
+    t.style.opacity = op >= 1 ? '' : Math.max(0, op).toFixed(3);
+  }
   const colle = scrollY > recit.offsetTop + recit.offsetHeight - 70;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);

@@ -143,7 +143,7 @@ export async function lancer({ toile, zone, etat, calme }) {
   // En haut (ST) : l'heure et l'île ; en bas (BAS_IOS) : la barre d'accueil. Ainsi rien n'est rogné par les coins.
   const HU = Math.round(L / RAPPORT), BAS_IOS = 68, ST = HU - BAS_IOS - 1510, FOND = '#F6F6F9';
   // Dessine une partie d'une capture, en unités de 780 de large (les captures sont en 1170).
-  const img = (im, sx, sy, sw, sh, dx, dy, dw, dh) => { const f = im.naturalWidth / L; ctx.drawImage(im, sx * f, sy * f, sw * f, sh * f, dx, dy, dw, dh); };
+  const img = (im, sx, sy, sw, sh, dx, dy, dw, dh) => { const f = (im.naturalWidth || im.width) / L; ctx.drawImage(im, sx * f, sy * f, sw * f, sh * f, dx, dy, dw, dh); };
   const hauteur = (im) => im.naturalHeight * L / im.naturalWidth;
 
   // Dessine une capture : contenu (défilable), bande du haut étirée sous l'heure, barre du bas, barre d'accueil.
@@ -194,11 +194,9 @@ export async function lancer({ toile, zone, etat, calme }) {
     ctx.save(); arrondi(x, y, w, yFin - y, r); ctx.clip(); img(im, x, y, w, yFin - y, x, y, w, yFin - y); ctx.restore();
     if (bord) { ctx.strokeStyle = bord; ctx.lineWidth = 2; arrondi(x + 1, y + 1, w - 2, yFin - y - 2, r); ctx.stroke(); }
   }
-  // Vote : les boutons ✕ et ♥ mordaient sur le bas de la carte. On reconstruit le bas de la carte (une bande prise
-  // à gauche, sans bouton) et on redessine les deux boutons un peu plus petits, un peu plus bas.
+  // Vote : les boutons ✕ et ♥ (pris sur la capture, découpés en rond), un peu plus petits, sous la carte.
   const BOUTONS = [[284, 1252, 62, '#fff', 'rgba(26,16,51,0.10)'], [480, 1252, 78, '#FF5A4A', 'rgba(255,52,138,0.38)']];
   function boutonsVote(im, h, coeur = 1) {
-    img(im, 150, 1166, 20, h - 1166, 190, 1166, 420, h - 1166);
     BOUTONS.forEach(([cx, cy, r, couleur, ombre], i) => {
       const s = 0.86 * (i ? coeur : 1);
       ctx.save(); ctx.translate(cx, 1284); ctx.scale(s, s);
@@ -210,39 +208,84 @@ export async function lancer({ toile, zone, etat, calme }) {
       ctx.restore();
     });
   }
-  const contenuVote = (im, h) => { img(im, 0, 0, L, h, 0, 0, L, h); boutonsVote(im, h); };
+
+  // Sur la capture de l'app, le haut de la carte passe sous les puces Lisbonne / Porto, et le bas sous les boutons.
+  // Pour le site, on reconstruit l'écran proprement : le fond sans carte (les puces gardées entières), puis une carte
+  // nettoyée, posée un peu plus bas et un peu plus petite, avec de l'air autour. Le swipe utilise la même carte.
+  const SRC = [48, 351, 684, 841];                                  // la carte sur la capture
+  const DEST = [57, 386, 666, 819], R_DEST = 64;                     // la carte sur le site : sous les puces, au-dessus des boutons
+  const PROPRE = {};
+  function preparer(nom) {
+    if (PROPRE[nom] || !charge(nom)) return PROPRE[nom];
+    const im = IMG[nom], W = im.naturalWidth, H = im.naturalHeight, f = W / L;
+    // 1. Le fond : la capture, sans la carte (sous les puces, on ne garde que les puces elles-mêmes).
+    const fond = document.createElement('canvas'); fond.width = W; fond.height = H;
+    const c = fond.getContext('2d'); c.drawImage(im, 0, 0);
+    // La carte commence à 351 et couvre tout ce qui est dessous, y compris le bas des puces : on efface tout,
+    // puis on referme les deux puces (leur couleur prise au milieu, leur forme de pilule).
+    const teinte = (x, y) => { const q = c.getImageData(Math.round(x * f), Math.round(y * f), 1, 1).data; return `rgb(${q[0]},${q[1]},${q[2]})`; };
+    const PUCES = [[48, 198, teinte(54, 343)], [267, 152, teinte(273, 343)]];
+    const y0 = Math.round(351 * f);
+    c.fillStyle = FOND; c.fillRect(0, y0, W, Math.round(1372 * f) - y0);
+    for (const [x, w, coul] of PUCES) {
+      c.save(); c.beginPath(); c.roundRect(x * f, 315 * f, w * f, 56 * f, 28 * f); c.clip();
+      c.fillStyle = coul; c.fillRect(x * f, y0, w * f, 22 * f); c.restore();
+    }
+    // 2. La carte seule, avec son haut (caché par les puces) et son bas (caché par les boutons) refaits.
+    const [sx, sy, sw, sh] = SRC.map((v) => v * f);
+    const carte = document.createElement('canvas'); carte.width = Math.round(sw); carte.height = Math.round(sh);
+    const k = carte.getContext('2d'); k.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+    const bande = (colX, yA, yB, xA, xB) => {          // étire une colonne propre de la carte sur une bande
+      const t = document.createElement('canvas'); t.width = Math.round(12 * f); t.height = Math.round((yB - yA) * f);
+      t.getContext('2d').drawImage(carte, (colX - SRC[0]) * f, (yA - SRC[1]) * f, t.width, t.height, 0, 0, t.width, t.height);
+      k.drawImage(t, 0, 0, t.width, t.height, (xA - SRC[0]) * f, (yA - SRC[1]) * f, (xB - xA) * f, t.height);
+    };
+    bande(600, 351, 380, 48, 440);      // le haut, sous les puces : le ciel de la photo
+    bande(150, 1158, 1192, 180, 620);   // le bas, sous les boutons : le blanc de la carte
+    return (PROPRE[nom] = { fond, carte });
+  }
+  function poserCarte(carte, ombre = 1) {
+    const [x, y, w, hc] = DEST;
+    ctx.save();
+    ctx.shadowColor = `rgba(26,16,51,${(0.1 * ombre).toFixed(3)})`; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+    arrondi(x, y, w, hc, R_DEST); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.clip(); ctx.drawImage(carte, 0, 0, carte.width, carte.height, x, y, w, hc);
+    ctx.restore();
+  }
+  // L'écran du vote propre : le fond, les boutons, la carte ; puis (pendant le swipe) la carte qui part.
+  function ecranVote(nom, h, coeur = 1, part) {
+    const pr = preparer(nom);
+    if (!pr) return img(IMG[nom], 0, 0, L, h, 0, 0, L, h);
+    img(pr.fond, 0, 0, L, h, 0, 0, L, h);
+    boutonsVote(IMG[nom], h, coeur);
+    poserCarte(pr.carte);
+    if (part) part();
+  }
+  const contenuVote = (im, h) => ecranVote('vote', h);
 
   // ----- Ce que montre l'écran à chaque moment (l = avancée dans le moment, de 0 à 1) -----
   // Vote : la carte bascule sous le pouce et part à droite (« j'aime »), la suivante est dessous, puis le gagnant.
-  // La carte entière (mesurée sur la capture) : de 360 à 1192 de haut, coins de 66.
-  const CARTE = [48, 360, 684, 832], R_CARTE = 66, SOUS_PUCES = 374;
   function vote(l, o = {}) {
     const sw = borne((l - 0.28) / 0.26), vr = doux((l - 0.62) / 0.16);
     const fondVote = (oo) => {
       if (sw <= 0) return capture('vote', { ...oo, contenu: contenuVote });
       capture('vote2', { ...oo, contenu: (im, h) => {
-        img(im, 0, 0, L, h, 0, 0, L, h);
-        // Le cœur s'enfonce puis remonte au moment du swipe.
-        boutonsVote(im, h, 1 - 0.1 * Math.sin(PI * borne(sw / 0.5)));
-        if (!charge('vote')) return;
-        const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
-        const [x, y, w, hc] = CARTE, px = x + w / 2, py = y + hc + 260;
-        ctx.save();
-        // La carte part à droite sans jamais passer sur les boutons du bas.
-        ctx.beginPath(); ctx.rect(0, 0, L, 1206); ctx.clip();
-        ctx.translate(px + bascule * 24 + glisse * 1000, py);
-        ctx.rotate(bascule * 0.16 + glisse * 0.22);
-        ctx.translate(-px, -py);
-        ctx.shadowColor = 'rgba(26,16,51,0.28)'; ctx.shadowBlur = 50 * bascule; ctx.shadowOffsetY = 24 * bascule;
-        arrondi(x, y, w, hc, R_CARTE); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.clip();
-        img(IMG.vote, x, y, w, hc, x, y, w, hc);
-        // Sur la capture, le haut des boutons ✕ et ♥ mordait le bas de la carte : on refait ce bas (sans bouton).
-        img(IMG.vote, 150, 1160, 20, y + hc - 1160, 190, 1160, 420, y + hc - 1160);
-        ctx.restore();
-        // Le haut de l'écran (titre, onglets, Lisbonne / Porto) reste par-dessus : la carte passe dessous, jamais dessus.
-        img(im, 0, 0, L, SOUS_PUCES, 0, 0, L, SOUS_PUCES);
+        // Dessous, la carte suivante (Loft Graça) ; le cœur s'enfonce puis remonte au moment du swipe.
+        ecranVote('vote2', h, 1 - 0.1 * Math.sin(PI * borne(sw / 0.5)), () => {
+          const pr = preparer('vote');
+          if (!pr) return;
+          const bascule = borne(sw * 2.4), glisse = Math.pow(borne((sw - 0.2) / 0.8), 1.6);
+          const [x, y, w, hc] = DEST, px = x + w / 2, py = y + hc + 260;
+          ctx.save();
+          // La carte entière part à droite. Elle reste dans sa zone : jamais sur les puces, jamais sur les boutons.
+          ctx.beginPath(); ctx.rect(0, 374, L, DEST[1] + hc + 12 - 374); ctx.clip();
+          ctx.translate(px + bascule * 24 + glisse * 1000, py);
+          ctx.rotate(bascule * 0.16 + glisse * 0.22);
+          ctx.translate(-px, -py);
+          poserCarte(pr.carte, 1 + 2 * bascule);
+          ctx.restore();
+        });
       } });
     };
     if (vr <= 0) return fondVote(o);

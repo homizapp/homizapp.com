@@ -181,11 +181,9 @@ function peindre(pos) {
   if (bord !== couleurBord) { couleurBord = bord; scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   if (haut !== couleurHaut) {
     couleurHaut = haut;
-    // Sur ordinateur, la page n'a aucun fond derrière : la barre de Safari (en verre) n'a pas de couleur, seul le
-    // téléphone passe dessous en montant. Sur iPhone, la couleur du haut se fond sous l'heure.
-    for (const el of [document.documentElement, document.body]) {
-      if (mobile) el.style.setProperty('background', haut, 'important'); else el.style.removeProperty('background');
-    }
+    // La couleur du document : celle du haut du dégradé (si on tire la page vers le bas, pas de bande blanche).
+    document.documentElement.style.setProperty('background', haut, 'important');
+    document.body.style.setProperty('background', haut, 'important');
     document.documentElement.style.setProperty('--haut', haut);
     themeCouleur?.setAttribute('content', haut);
   }

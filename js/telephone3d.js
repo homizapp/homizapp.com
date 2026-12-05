@@ -14,7 +14,7 @@ const doux = (t) => { t = borne(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.po
 const entre = (a, b, t) => a + (b - a) * t;
 const PI = Math.PI;
 
-export async function lancer({ toile, zone, etat, calme }) {
+export async function lancer({ toile, zone, etat, calme, suivi }) {
   // ---------- Rendu ----------
   const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' });
   rendu.outputColorSpace = THREE.SRGBColorSpace;
@@ -601,6 +601,37 @@ export async function lancer({ toile, zone, etat, calme }) {
   // ---------- Boucle : rendu seulement si quelque chose change et si la scène est visible ----------
   let visible = true, raf = 0, tPrec = 0, posAff = etat().pos, dernierePose = '', poseCalme = -1;
   let cumul = 0, nb = 0, vit = 0;
+  // Sur téléphone, le téléphone ne suit plus le doigt : il a des étapes (l'ouverture, le QG, puis la fin de chaque
+  // partie). Dès que le texte d'une partie arrive, il joue tout seul, lentement, le passage jusqu'à elle (zoom, swipe,
+  // recul), sans jamais s'arrêter au milieu. Si on change d'avis en route, il repart de là où il est, avec son élan.
+  const ETAPES = [0, 0.9, 1.92, 2.92, 3.92, 4.92, 5.92];
+  let etape = -1, trajet = null;
+  function etapeDe(pos) {
+    let k = pos < 0.02 ? 0 : Math.min(6, Math.floor(pos) + 1);
+    if (etape >= 0 && k !== etape) {                       // un peu de marge à la frontière : pas d'hésitation
+      const bord = (j) => (j <= 1 ? 0.02 : j - 1);
+      if (Math.abs(pos - bord(Math.max(k, etape))) < 0.012) k = etape;
+    }
+    return k;
+  }
+  function suivreEtapes(e, t) {
+    const k = etapeDe(e.pos);
+    if (etape < 0) { etape = k; posAff = ETAPES[k]; vit = 0; trajet = null; return; }   // à l'arrivée : déjà en place
+    if (k !== etape) {
+      etape = k;
+      const de = posAff, a = ETAPES[k], dist = Math.abs(a - de);
+      const d = a <= 0.9 && de <= 0.9 ? 0.8 : Math.min(3.2, 1.1 + 1.5 * dist);   // une partie ≈ 2,6 s
+      const v0 = Math.sign(vit) === Math.sign(a - de) ? vit : 0;
+      trajet = { de, a, v0, t0: t, d };
+    }
+    if (!trajet) return;
+    // Courbe douce (Hermite) qui part avec l'élan actuel et arrive à l'arrêt, sans à-coup.
+    const { de, a, v0, t0, d } = trajet, s = Math.min(1, (t - t0) / 1000 / d), m = v0 * d;
+    const s2 = s * s, s3 = s2 * s;
+    posAff = (2 * s3 - 3 * s2 + 1) * de + (s3 - 2 * s2 + s) * m + (-2 * s3 + 3 * s2) * a;
+    vit = ((6 * s2 - 6 * s) * de + (3 * s2 - 4 * s + 1) * m + (-6 * s2 + 6 * s) * a) / d;
+    if (s >= 1) { posAff = a; vit = 0; trajet = null; }
+  }
   tailles();
   function image(t) {
     raf = 0;
@@ -609,6 +640,7 @@ export async function lancer({ toile, zone, etat, calme }) {
     const dtVrai = tPrec ? Math.min(0.3, (t - tPrec) / 1000) : 1 / 60;   // le vrai temps écoulé (pour le swipe)
     tPrec = t;
     if (calme.matches) posAff = e.pos;
+    else if (e.mobile) suivreEtapes(e, t);
     else {
       // Un ressort sans rebond (comme chez Apple) : le téléphone suit le défilement en gardant son élan,
       // ce qui lisse les à-coups de la molette et du doigt.
@@ -628,6 +660,7 @@ export async function lancer({ toile, zone, etat, calme }) {
         setTimeout(() => { poseCalme = idx; besoin = true; toile.classList.remove('fondu'); demander(); }, 260);
       } else if (poseCalme === -1) poseCalme = idx;
     }
+    suivi?.(posAff);
     const p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
     if (location.search.includes('debug')) window.__tel = { posAff, p, e };
     const cleP = p.map((v) => v.toFixed(4)).join();

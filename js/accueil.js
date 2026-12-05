@@ -30,6 +30,7 @@ const lisse = (t) => t * t * (3 - 2 * t);
 let B = [0, 1, 2, 3, 4, 5, 6], vh = innerHeight, vw = innerWidth, texteDroite = 0, texteGauche = 0, heroBas = 0, hautTextes = 0, hautsTextes = [];
 // Mesures gardées (lues une fois, pas à chaque image : lire la page en pleine animation la ralentit).
 let couleurBord = '', fonduH = 1, fenetre = 0, morceaux = [], morceauxVus = [], boitesDoc = [], polices = false;
+let posTel = -1, nbQG = 0;   // où en est le téléphone (sur iPhone, il joue ses passages tout seul)
 let navBas = 0, recitBas = 0, lignesHero = [], boites = [], opacites = [];
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
@@ -44,6 +45,7 @@ function mesurer() {
     morceaux = textes.flatMap((t) => [...t.querySelectorAll('.surtitre, h2, .chapo, li')])
       .map((el) => { el.style.opacity = ''; const r = el.getBoundingClientRect(); return [el, r.top + scrollY, r.height]; });
     morceauxVus = [];
+    nbQG = textes[0].querySelectorAll('.surtitre, h2, .chapo, li').length;   // les premiers morceaux : le texte du QG
     boitesDoc = textes.map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.top + scrollY, r.right, r.bottom + scrollY]; });
   } else if (morceaux.length) { morceaux.forEach(([el]) => { el.style.opacity = ''; }); morceaux = []; }
   // Les textes des moments : centrés en hauteur sur grand écran ; en bas de l'écran sur téléphone (sous l'iPhone).
@@ -214,7 +216,9 @@ function maj() {
       if (ecranY > vh + 60 || ecranY + h < -60) continue;
       // Le morceau a disparu quand son haut arrive sous l'iPhone : rien ne passe jamais devant le téléphone.
       const ecart = ecranY - fenetre;
-      const o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
+      let o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
+      // Le texte du QG attend que le téléphone ait quitté l'ouverture (il ne passe jamais sur lui).
+      if (i < nbQG && posTel >= 0 && !calme.matches) o *= lisse(borne((posTel - 0.45) / 0.35));
       const v = o.toFixed(2);
       if (morceauxVus[i] !== v) { morceauxVus[i] = v; el.style.opacity = v; }
     }
@@ -281,6 +285,7 @@ else {
   import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
+      suivi: (p) => { if (p !== posTel) { const avant = posTel; posTel = p; if (etroit.matches && (p < 0.9 || avant < 0.9)) maj(); } },
       etat: () => ({ pret: polices, pos: posL, mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, hautsTextes, cotes }),
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });

@@ -253,13 +253,16 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   .scene .toile { z-index: 1; }
   /* Safari teinte la barre de l'heure d'après le fond de l'en-tête : il a la couleur du haut de la page (invisible
      dessus), et devient clair avec la partie blanche. Le téléphone reste toujours sous l'en-tête, jamais dessous. */
-  .nav.defile, .nav.colle { background-color: var(--haut, #FF5A55); }
+  /* Pendant l'histoire, l'en-tête est transparent (le fond passe derrière l'heure, comme derrière l'îlot). */
+  .nav.colle { background-color: var(--haut, #FF5A55); }
   /* À la fin, l'en-tête reste là (vide) pour que la barre de l'heure prenne la couleur claire de la partie blanche. */
   .nav.colle { opacity: 1; translate: none; }
   .nav > * { transition: opacity .3s; }
   .nav.colle > * { opacity: 0; }
-  .nav.defile::after, .nav.colle::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none;
+  /* Safari remplit la barre de l'heure d'une seule couleur (celle du document) : un fondu court, sans aplat,
+     la raccorde au fond, et le téléphone reste devant (il n'est jamais voilé). */
+  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 80px; pointer-events: none;
+    background: linear-gradient(to bottom, #FF5B55, rgba(255, 91, 85, 0)); }   /* la teinte que Safari affiche (un peu plus claire) */
+  .nav.colle::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none;
     background: linear-gradient(to bottom, var(--haut), transparent); }
-  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; pointer-events: none;
-    background: linear-gradient(to bottom, #FF5A55, var(--bord, #FF5A55) max(84px, env(safe-area-inset-top)), rgba(255, 90, 85, 0)); }
 }

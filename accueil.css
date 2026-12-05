@@ -27,12 +27,15 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 
 /* ---------- Barre du haut ---------- */
 .nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px clamp(16px, 4vw, 48px); padding-top: max(12px, env(safe-area-inset-top)); color: #fff; transition: opacity .3s, translate .3s; }
-/* Pas de barre floue en haut (elle cachait le haut du téléphone) : seulement le logo, les liens et le bouton.
+/* Le menu du haut : le logo, les liens et le bouton.
    Après le récit, sur les parties claires, le haut s'efface pour ne jamais passer sur un texte. */
 .nav.colle { opacity: 0; pointer-events: none; translate: 0 -10px; }
-/* Sur ordinateur, le menu défile avec la page (comme sur Amazon) : rien de collé en haut de l'écran, donc les Safari
-   récents ne peignent plus leur barre d'onglets en orange et laissent la page passer dessous, floutée. (Essai.) */
-html.textes-fixes .nav { position: absolute; }
+/* Sur ordinateur, comme sur apple.com : le menu reste en haut, en verre dépoli, et le téléphone passe dessous, flou.
+   Toujours en verre (pas d'en-tête transparent) : les Safari récents ne peignent alors plus leur barre d'onglets
+   en orange, ils laissent la page passer dessous. */
+html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255,255,255,.22); }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }

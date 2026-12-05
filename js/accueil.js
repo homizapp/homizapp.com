@@ -218,7 +218,7 @@ function maj() {
       const ecart = ecranY - fenetre;
       let o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
       // Le texte du QG attend que le téléphone ait quitté l'ouverture (il ne passe jamais sur lui).
-      if (i < nbQG && posTel >= 0 && !calme.matches) o *= lisse(borne((posTel - 0.45) / 0.35));
+      if (i < nbQG && posTel >= 0 && !calme.matches) o *= lisse(borne((posTel - 0.62) / 0.24));
       const v = o.toFixed(2);
       if (morceauxVus[i] !== v) { morceauxVus[i] = v; el.style.opacity = v; }
     }

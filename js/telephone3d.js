@@ -503,14 +503,15 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
         const hz = Math.min((bas - haut) * 1.0, large);                // le plus proche : il remplit le cadre
         return { cy: (haut + bas) / 2, hz, hf: hz * 0.92 };            // hf : au repos, un peu plus loin
       };
-      const q = cadreDe(0);
+      const q = cadreDe(0), Z = q.hz * 1.6;   // Z : la taille du gros plan
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
-        // Le QG : il arrive penché, puis se redresse.
-        [0.22, 0.5, q.cy, q.hz, -0.16, 0.2, 0.04],
-        [0.42, 0.5, q.cy, q.hz, -0.06, 0.12, 0.01],
-        [0.62, 0.5, q.cy, q.hf, 0.08, 0.06, -0.02],
+        // Le QG : d'abord un gros plan sur le haut de l'écran (la ville, les dates, les potes) qui glisse de côté,
+        // puis on recule et il se pose de face.
+        [0.3, 0.36, 0.1 + Z / 2, Z, -0.42, 0.1, 0.05],
+        [0.55, 0.6, 0.1 + Z / 2 + 0.02, Z * 1.02, -0.14, 0.06, -0.02],
+        [0.76, 0.5, q.cy, q.hz, 0.06, 0.05, 0],
         [0.9, 0.5, q.cy, q.hf, 0.05, 0.04, -0.01],
       );
       // Chaque partie : [gros plan : ry, rx, rz] puis [au repos : ry, rx, rz]. rx > 0 : vu d'un peu en dessous.
@@ -605,7 +606,7 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
   // partie). Dès que le texte d'une partie arrive, il joue tout seul, lentement, le passage jusqu'à elle (zoom, swipe,
   // recul), sans jamais s'arrêter au milieu. Si on change d'avis en route, il repart de là où il est, avec son élan.
   const ETAPES = [0, 0.9, 1.92, 2.92, 3.92, 4.92, 5.92];
-  let etape = -1, trajet = null;
+  let etape = -1, trajet = null, raccourci = null, poseAff = null;
   function etapeDe(pos) {
     let k = pos < 0.02 ? 0 : Math.min(6, Math.floor(pos) + 1);
     if (etape >= 0 && k !== etape) {                       // un peu de marge à la frontière : pas d'hésitation
@@ -620,8 +621,16 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
     if (k !== etape) {
       etape = k;
       const de = posAff, a = ETAPES[k], dist = Math.abs(a - de);
-      const d = a <= 0.9 && de <= 0.9 ? 0.8 : Math.min(3.2, 1.1 + 1.5 * dist);   // une partie ≈ 2,6 s
+      if (a < de - 0.01 || dist > 1.15) {
+        // En arrière, ou plusieurs parties d'un coup : il ne rejoue pas tout, il va droit à sa place, vite et
+        // en douceur (il suit le texte), en partant de là où il est à l'écran.
+        raccourci = poseAff ? { de: poseAff, t0: t, d: 0.55 + 0.1 * Math.min(3, dist) } : null;
+        trajet = null; posAff = a; vit = 0;
+        return;
+      }
+      const d = a <= 0.9 && de <= 0.9 ? 2.2 : Math.min(3.2, 1.1 + 1.5 * dist);   // une partie ≈ 2,6 s ; le début, 2,2 s
       const v0 = Math.sign(vit) === Math.sign(a - de) ? vit : 0;
+      raccourci = null;
       trajet = { de, a, v0, t0: t, d };
     }
     if (!trajet) return;
@@ -661,7 +670,14 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
       } else if (poseCalme === -1) poseCalme = idx;
     }
     suivi?.(posAff);
-    const p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
+    let p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
+    if (raccourci && e.mobile && !calme.matches) {
+      const s = Math.min(1, (t - raccourci.t0) / 1000 / raccourci.d), f = 1 - Math.pow(1 - s, 3);   // part vite, arrive doucement
+      const de = raccourci.de;
+      p = p.map((v, i) => de[i] + (v - de[i]) * f);
+      if (s >= 1) raccourci = null;
+    }
+    poseAff = p;
     if (location.search.includes('debug')) window.__tel = { posAff, p, e };
     const cleP = p.map((v) => v.toFixed(4)).join();
     // Le swipe du vote : un geste entier, à vitesse fixe, déclenché quand on arrive au milieu du vote.

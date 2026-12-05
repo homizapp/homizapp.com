@@ -44,7 +44,7 @@
 <footer><a href="/">Homiz</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="mailto:homiz.app@outlook.com">Contact</a></footer>
 <script>
 const URL_SB = 'https://yrifqcfpulrihvsfypik.supabase.co', CLE = 'sb_publishable_tTZbC-oOBNayv8SwL5Cn6A_bmwA3ySA';
-const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
 const $ = (id) => document.getElementById(id);
 const lien = 'https://homizapp.com/rejoindre?code=' + code;
 $('ouvrir').href = 'homiz://rejoindre?code=' + code;
@@ -52,7 +52,7 @@ $('copier').onclick = async () => {
   try { await navigator.clipboard.writeText(lien); $('copier').textContent = 'Lien copié'; }
   catch { prompt('Copie ce lien :', lien); }
 };
-if (code.length === 6) {
+if (code.length === 6 || code.length === 10) {
   fetch(URL_SB + '/rest/v1/rpc/apercu_invitation', { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) })
     .then((r) => (r.ok ? r.json() : null))
     .then((a) => {

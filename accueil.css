@@ -163,7 +163,7 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
   /* Peu d'air entre deux parties : le début du texte suivant est toujours visible sous l'iPhone. */
   .moment, .moment.tourne { height: auto; padding-bottom: 12vh; padding-bottom: 12svh; }
   #vote { height: auto; padding-bottom: 22vh; padding-bottom: 22svh; }   /* un peu plus : le swipe puis le gagnant */
-  .moment:last-child { padding-bottom: 14vh; padding-bottom: 14svh; }   /* puis la partie blanche arrive */
+  .moment:last-child { padding-bottom: 2vh; padding-bottom: 2svh; }   /* puis la partie blanche arrive */
   .moment .texte { position: relative; top: auto; max-width: 560px; margin: 0 auto; padding: 16px 20px 18px; }
   .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre, .points li { text-shadow: 0 1px 14px rgba(120, 10, 50, .45); }
   .points { gap: 10px; margin-top: 16px; }
@@ -183,7 +183,13 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
   .recit .surtitre { margin-bottom: 6px; }
   .secours { right: auto; left: 50%; top: 9vh; translate: -50% 0; --tel-l: min(240px, 25vh); }
   .colonnes { grid-template-columns: 1fr; }
-  .recap { padding-top: 90px; }
+  .recap { padding-top: 36px; }
+  .recap::before { height: 30vh; }
+  /* Sur iPhone, le décor (fond, carte, téléphone) reste fixe derrière : à la fin, c'est la partie blanche qui monte
+     par-dessus. Le haut de l'écran garde ainsi le même dégradé jusqu'au bout (plus de bloc de couleur en haut). */
+  .scene { position: fixed; top: 0; left: 0; right: 0; }
+  .calques { margin-top: 0; }
+  .recap, .bandeau, .pied { position: relative; z-index: 3; }
   .bandeau { padding: 80px 22px; border-radius: 32px; }
   .pied-haut a { margin: 0 18px 0 0; }
 }
@@ -254,15 +260,22 @@ html.textes-fixes .moment.droite .texte { left: auto; right: var(--g); }
   /* Safari teinte la barre de l'heure d'après le fond de l'en-tête : il a la couleur du haut de la page (invisible
      dessus), et devient clair avec la partie blanche. Le téléphone reste toujours sous l'en-tête, jamais dessous. */
   /* Pendant l'histoire, l'en-tête est transparent (le fond passe derrière l'heure, comme derrière l'îlot). */
-  .nav.colle { background-color: var(--haut, #FF5A55); }
+  /* À la fin, Safari prend la couleur de l'en-tête (vide) : celle du fondu vers le blanc juste sous lui (--haut). */
+  .nav.colle { background-color: var(--haut, #FF453F); }
+  @media (max-width: 899px), (max-aspect-ratio: 1/1) { .nav.colle { -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); } }
   /* À la fin, l'en-tête reste là (vide) pour que la barre de l'heure prenne la couleur claire de la partie blanche. */
   .nav.colle { opacity: 1; translate: none; }
   .nav > * { transition: opacity .3s; }
   .nav.colle > * { opacity: 0; }
   /* Safari remplit la barre de l'heure d'une seule couleur (celle du document) : un fondu court, sans aplat,
      la raccorde au fond, et le téléphone reste devant (il n'est jamais voilé). */
-  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 80px; pointer-events: none;
-    background: linear-gradient(to bottom, #FF5B55, rgba(255, 91, 85, 0)); }   /* la teinte que Safari affiche (un peu plus claire) */
-  .nav.colle::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none;
-    background: linear-gradient(to bottom, var(--haut), transparent); }
+  /* Safari remplit la barre de l'heure d'une seule couleur (celle du document, --haut, mesurée identique sur iPhone).
+     Le haut de la page part de cette couleur et se fond très progressivement dans le dégradé (sans aplat ni bord) :
+     l'heure semble posée sur le dégradé. Le téléphone reste devant (jamais voilé). */
+  .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 42vh; pointer-events: none;
+    background: linear-gradient(to bottom, var(--haut, #FF453F) 0,
+      color-mix(in srgb, var(--haut, #FF453F) 72%, transparent) 16%,
+      color-mix(in srgb, var(--haut, #FF453F) 42%, transparent) 38%,
+      color-mix(in srgb, var(--haut, #FF453F) 16%, transparent) 66%, transparent); }
+  .nav.colle::after { content: none; }
 }

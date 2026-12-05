@@ -234,9 +234,13 @@ function maj() {
   // À la fin, dès que la partie blanche monte, la carte (villes, avions) et le haut s'effacent : plus rien ne se chevauche.
   vols.style.opacity = (1 - borne((monte + vh * 0.1) / (vh * 0.25))).toFixed(3);
   // Le téléphone aussi : il s'efface avant de passer sous la barre de l'heure (plus de téléphone coupé net en haut).
-  const sortieTel = 1 - borne((monte + vh * 0.05) / (vh * 0.3));
+  // Sur iPhone, il s'efface lentement, en même temps que la fin du texte (pas d'un coup).
+  const sortieTel = etroit.matches ? 1 - lisse(borne(monte / (vh * 0.45))) : 1 - borne((monte + vh * 0.05) / (vh * 0.3));
   if (sortieTel < 1) { toile.style.transition = 'none'; toile.style.opacity = sortieTel.toFixed(3); }
   else if (toile.style.opacity) { toile.style.opacity = ''; toile.style.transition = ''; }
+  // Sur iPhone, le décor fixe se cache une fois entièrement recouvert par la partie blanche.
+  const cache = etroit.matches && monte > vh * 1.1;
+  if (scene.style.visibility !== (cache ? 'hidden' : '')) scene.style.visibility = cache ? 'hidden' : '';
   const colle = monte > -vh * 0.05;
   nav.classList.toggle('colle', colle);
   nav.classList.toggle('defile', !colle && scrollY > 30);

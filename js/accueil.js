@@ -130,7 +130,7 @@ const FONDS = [
   [5.6, '#F42A80', '#FF7A1A', 66, 48, 0.22],
 ];
 // Sur téléphone, un fond fixe : le repeindre à chaque image pendant le défilement coûterait de la fluidité.
-const FOND_TEL = [0, '#FF2E8A', '#FF7A1A', 50, 34, 0.16];
+const FOND_TEL = [0, '#FF1A8C', '#FF6A00', 50, 34, 0.06];
 let couleurHaut = '';
 const fondVu = {};
 const themeCouleur = document.querySelector('meta[name="theme-color"]');
@@ -167,7 +167,7 @@ function peindre(pos) {
     themeCouleur?.setAttribute('content', haut);
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
-  s.setProperty('--rose', mobile ? '0.6' : (0.3 + 0.5 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
+  s.setProperty('--rose', mobile ? '0.75' : (0.3 + 0.5 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }
 
 // ---------- À chaque image : fond, titre qui s'efface, barre du haut, téléphone de secours ----------

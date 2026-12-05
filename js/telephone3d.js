@@ -548,8 +548,8 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
     // Le QG : à droite du texte « Le QG », un zoom court sur le haut de l'écran (dates, J-12, les potes), puis il recule.
     const hd = h(0.78), largeur = hd * 0.485 * e.vh, hz = h(hd * 1.35);
     K.push(
-      [0.45, cxD, 0.1 + hz / 2, hz, -0.12, 0.06, 0.02],
-      [0.62, cxD, 0.1 + hz / 2 - 0.02, hz, -0.04, 0.03, 0],
+      [0.45, cxD, 0.03 + hz / 2, hz, -0.12, 0.06, 0.02],          // le haut passe sous la barre (en verre dépoli)
+      [0.62, cxD, 0.03 + hz / 2 - 0.02, hz, -0.04, 0.03, 0],
       [0.84, cxD, 0.54, hd, -0.12, 0.02, 0],
       [0.9, cxD, 0.54, hd, -0.12, 0.02, 0],          // il attend que le texte du QG s'efface avant de changer de côté
     );

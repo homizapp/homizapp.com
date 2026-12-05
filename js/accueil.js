@@ -94,7 +94,12 @@ const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B
 let arrets = [];
 // Sur téléphone, on arrive sur chaque partie avec son titre bien en vue, sous l'iPhone déjà tourné vers elle.
 const ARRETS_TEL = [0, 0.7, 1.14, 2.14, 3.14, 4.14, 5.14];
-function poserCrans() { arrets = (etroit.matches ? ARRETS_TEL : ARRETS).map((p) => Math.round(versY(p))); }
+function poserCrans() {
+  arrets = (etroit.matches ? ARRETS_TEL : ARRETS).map((p) => Math.round(versY(p)));
+  // Sur téléphone, « Voir comment ça marche » s'arrête pile quand « Le QG » arrive sous l'iPhone (bien visible),
+  // quelle que soit la hauteur de l'écran (sans dépasser jusqu'aux dates).
+  if (etroit.matches && morceaux.length) arrets[1] = Math.round(Math.max(versY(0.62), morceaux[0][1] - fenetre - 90));
+}
 let anim = null;
 function allerVers(y, lent = 0) {
   if (anim) cancelAnimationFrame(anim.raf);

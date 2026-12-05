@@ -30,12 +30,6 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Le menu du haut : le logo, les liens et le bouton.
    Après le récit, sur les parties claires, le haut s'efface pour ne jamais passer sur un texte. */
 .nav.colle { opacity: 0; pointer-events: none; translate: 0 -10px; }
-/* Sur ordinateur, comme sur apple.com : le menu reste en haut, en verre dépoli, et le téléphone passe dessous, flou.
-   Toujours en verre (pas d'en-tête transparent) : les Safari récents ne peignent alors plus leur barre d'onglets
-   en orange, ils laissent la page passer dessous. */
-html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 1px 0 rgba(255,255,255,.22); }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }
@@ -50,10 +44,11 @@ html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-in
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
 /* Sur ordinateur, les Safari récents montrent sous leur barre (adresse, onglets), en verre, ce qui dépasse au-dessus
-   de l'écran. Derrière, la page est claire (pas de fond orange : la barre reste sans couleur, comme sur apple.com),
+   de l'écran. Derrière, la page n'a aucun fond (la barre reste sans couleur, claire ou sombre selon le Mac, comme sur apple.com),
    et seul le téléphone monte jusque-là : il passe sous la barre, flou, quand il dépasse en haut. Le cadrage dans
    l'écran ne change pas (telephone3d.js décale sa caméra d'autant). Ailleurs, ce bout est invisible. */
-html.textes-fixes .recit { background: transparent; }
+html.textes-fixes, html.textes-fixes body { background: transparent !important; }   /* aucun fond : comme apple.com */
+html.textes-fixes .recit, html.textes-fixes.accueil main, html.textes-fixes .accueil main { background: transparent; }
 html.textes-fixes .scene .toile { top: -140px; height: calc(100% + 140px); }
 /* Fond franc (comme sur iPhone) : peu de lumière jaune, qui ternit en saumon ; du rose et de l'orange vifs. */
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;

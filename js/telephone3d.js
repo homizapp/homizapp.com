@@ -503,14 +503,14 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
         const hz = Math.min((bas - haut) * 1.0, large);                // le plus proche : il remplit le cadre
         return { cy: (haut + bas) / 2, hz, hf: hz * 0.92 };            // hf : au repos, un peu plus loin
       };
-      const q = cadreDe(0), Z = q.hz * 1.6;   // Z : la taille du gros plan
+      const q = cadreDe(0), Z = q.hz * 1.9;   // Z : la taille du gros plan
       K.push(
         [0, 0.55, cyHero, 0.6, A0, 0.06, -0.05],
         [S0, 0.54, cyHero - 0.03, 0.62, A0, 0.06, -0.05],
         // Le QG : d'abord un gros plan sur le haut de l'écran (la ville, les dates, les potes) qui glisse de côté,
         // puis on recule et il se pose de face.
-        [0.3, 0.36, 0.1 + Z / 2, Z, -0.42, 0.1, 0.05],
-        [0.55, 0.6, 0.1 + Z / 2 + 0.02, Z * 1.02, -0.14, 0.06, -0.02],
+        [0.3, 0.34, 0.09 + Z / 2, Z, -0.62, 0.2, 0.12],
+        [0.55, 0.62, 0.1 + Z / 2 + 0.02, Z * 1.03, -0.2, 0.1, -0.04],
         [0.76, 0.5, q.cy, q.hz, 0.06, 0.05, 0],
         [0.9, 0.5, q.cy, q.hf, 0.05, 0.04, -0.01],
       );
@@ -615,7 +615,25 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
     }
     return k;
   }
-  function suivreEtapes(e, t) {
+  // Le premier passage (de l'accueil au QG) suit le doigt : gros plan, glissé de côté, puis il se pose.
+  // Il est posé (0,76) quand le texte du QG arrive, puis recule doucement jusqu'à 0,9.
+  const premier = (p) => (p < 0.38 ? 0.76 * Math.max(0, p) / 0.38 : 0.76 + 0.14 * Math.min(1, (p - 0.38) / 0.5));
+  function suivreEtapes(e, t, dtVrai) {
+    if (e.pos < 1) {
+      const cible = premier(e.pos);
+      if (etape < 0) { posAff = cible; vit = 0; }
+      else if (etape >= 2) {   // on revient d'une partie plus loin : il y va en douceur depuis là où il est
+        raccourci = poseAff ? { de: poseAff, t0: t, d: 0.55 } : null;
+        posAff = cible; vit = 0;
+      } else {
+        // Un ressort très court, sans rebond : collé au doigt, mais sans à-coup.
+        const w = (2 * PI) / 0.14, x0 = posAff - cible, c2 = vit + w * x0, amorti = Math.exp(-w * dtVrai);
+        posAff = cible + (x0 + c2 * dtVrai) * amorti;
+        vit = (c2 - w * (x0 + c2 * dtVrai)) * amorti;
+      }
+      etape = e.pos < 0.02 ? 0 : 1; trajet = null;
+      return;
+    }
     const k = etapeDe(e.pos);
     if (etape < 0) { etape = k; posAff = ETAPES[k]; vit = 0; trajet = null; return; }   // à l'arrivée : déjà en place
     if (k !== etape) {
@@ -649,7 +667,7 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
     const dtVrai = tPrec ? Math.min(0.3, (t - tPrec) / 1000) : 1 / 60;   // le vrai temps écoulé (pour le swipe)
     tPrec = t;
     if (calme.matches) posAff = e.pos;
-    else if (e.mobile) suivreEtapes(e, t);
+    else if (e.mobile) suivreEtapes(e, t, dtVrai);
     else {
       // Un ressort sans rebond (comme chez Apple) : le téléphone suit le défilement en gardant son élan,
       // ce qui lisse les à-coups de la molette et du doigt.

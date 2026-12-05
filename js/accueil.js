@@ -213,12 +213,13 @@ function maj() {
     for (let i = 0; i < morceaux.length; i++) {
       const [el, y, h] = morceaux[i];
       const ecranY = y - scrollY;
-      if (ecranY > vh + 60 || ecranY + h < -60) continue;
+      if ((ecranY > vh + 60 && i >= nbQG) || ecranY + h < -60) continue;   // le QG toujours réglé (il peut être sous la barre de Safari)
       // Le morceau a disparu quand son haut arrive sous l'iPhone : rien ne passe jamais devant le téléphone.
       const ecart = ecranY - fenetre;
       let o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
       // Le texte du QG attend que le téléphone ait quitté l'ouverture (il ne passe jamais sur lui).
-      if (i < nbQG && posTel >= 0 && !calme.matches) o *= lisse(borne((posTel - 0.62) / 0.24));
+      // (tant que le téléphone n'est pas chargé, on se cale sur le défilement)
+      if (i < nbQG && !calme.matches) o *= lisse(borne(((posTel >= 0 ? posTel : 2 * posL) - 0.52) / 0.2));
       const v = o.toFixed(2);
       if (morceauxVus[i] !== v) { morceauxVus[i] = v; el.style.opacity = v; }
     }

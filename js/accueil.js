@@ -38,7 +38,7 @@ function mesurer() {
   document.documentElement.classList.toggle('textes-fixes', !mobile);
   // Sur téléphone : l'iPhone tient dans le haut de l'écran, les textes défilent dessous (à partir de « fenetre »).
   // Une place fixe (pas mesurée sur les textes) : le téléphone ne saute plus quand la barre de Safari se réduit.
-  fenetre = Math.round(vh * 0.54);
+  fenetre = Math.round(vh * 0.6);
   if (mobile) {
     textes.forEach((t) => { t.style.opacity = ''; t.style.visibility = ''; t.style.translate = ''; });
     morceaux = textes.flatMap((t) => [...t.querySelectorAll('.surtitre, h2, .chapo, li')])
@@ -207,13 +207,14 @@ function maj() {
   const monte = innerHeight - (recitBas - scrollY);
   if (etroit.matches) {
     // Sur téléphone, le texte défile avec le doigt (le navigateur s'en charge) : on règle seulement la transparence
-    // de chaque morceau (titre, phrase, points), qui s'efface en passant sous l'iPhone. Aucune mesure ici.
+    // de chaque morceau (titre, phrase, points), qui s'efface avant d'arriver sous l'iPhone. Aucune mesure ici.
     for (let i = 0; i < morceaux.length; i++) {
       const [el, y, h] = morceaux[i];
       const ecranY = y - scrollY;
       if (ecranY > vh + 60 || ecranY + h < -60) continue;
-      const milieu = ecranY + h * 0.5 - fenetre;
-      const o = calme.matches ? (milieu > 0 ? 1 : 0) : lisse(borne(milieu / (h * 0.5 + 36)));
+      // Le morceau a disparu quand son haut arrive sous l'iPhone : rien ne passe jamais devant le téléphone.
+      const ecart = ecranY - fenetre;
+      const o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
       const v = o.toFixed(2);
       if (morceauxVus[i] !== v) { morceauxVus[i] = v; el.style.opacity = v; }
     }

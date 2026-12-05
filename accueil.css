@@ -217,7 +217,8 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 .moment .texte { isolation: isolate; }
 .moment .texte::before { content: ''; position: absolute; inset: -70px -90px -60px; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(226,34,104,.7), rgba(232,44,100,.48) 55%, rgba(240,60,100,0)); }
-@media (max-width: 899px), (max-aspect-ratio: 1/1) { .moment .texte::before { inset: -32px -12px; } }
+/* Sur téléphone, pas de halo : le texte défile et le halo passerait devant l'iPhone (l'ombre des lettres suffit). */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) { .moment .texte::before { display: none; } }
 
 
 /* Sur ordinateur, les textes des parties sont posés à leur place (fixes) ; accueil.js les fait apparaître et s'effacer

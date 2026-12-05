@@ -30,12 +30,9 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Pas de barre floue en haut (elle cachait le haut du téléphone) : seulement le logo, les liens et le bouton.
    Après le récit, sur les parties claires, le haut s'efface pour ne jamais passer sur un texte. */
 .nav.colle { opacity: 0; pointer-events: none; translate: 0 -10px; }
-/* Sur ordinateur, dès qu'on descend : une barre en verre dépoli. Le téléphone, les avions et la carte passent dessous,
-   flous (comme sur les grands sites), au lieu de s'arrêter sous une bande vide. */
-html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 1px 0 rgba(255,255,255,.22); }
-html.textes-fixes .nav.defile::before { opacity: 1; }
+/* Sur ordinateur, le menu défile avec la page (comme sur Amazon) : rien de collé en haut de l'écran, donc les Safari
+   récents ne peignent plus leur barre d'onglets en orange et laissent la page passer dessous, floutée. (Essai.) */
+html.textes-fixes .nav { position: absolute; }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }

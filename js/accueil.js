@@ -65,7 +65,7 @@ function mesurer() {
   hautsTextes = mobile ? textes.map(() => fenetre) : [];
   const decaleDe = (t) => parseFloat((t.style.translate || '0 0').split(' ')[1]) || 0;
   boites = textes.map((t) => { const r = t.getBoundingClientRect(), d = decaleDe(t); return [r.left, r.top - d, r.right, r.bottom - d]; });
-  navBas = nav.getBoundingClientRect().bottom;
+  navBas = nav.offsetHeight;   // l'en-tête part du haut de l'écran (collé sur téléphone, il défile sur ordinateur)
   recitBas = recit.getBoundingClientRect().bottom + scrollY;
   fonduH = parseFloat(getComputedStyle(document.querySelector('.recap'), '::before').height) || vh * 0.38;
   lignesHero = [...heroTexte.children].map((el) => [el, el.getBoundingClientRect().top + scrollY]);   // le haut de chaque texte : le téléphone de cette partie tient au-dessus

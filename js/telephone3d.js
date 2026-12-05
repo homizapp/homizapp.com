@@ -627,7 +627,7 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
         posAff = cible; vit = 0;
       } else {
         // Un ressort très court, sans rebond : collé au doigt, mais sans à-coup.
-        const w = (2 * PI) / 0.14, x0 = posAff - cible, c2 = vit + w * x0, amorti = Math.exp(-w * dtVrai);
+        const w = (2 * PI) / 0.18, x0 = posAff - cible, c2 = vit + w * x0, amorti = Math.exp(-w * dtVrai);
         posAff = cible + (x0 + c2 * dtVrai) * amorti;
         vit = (c2 - w * (x0 + c2 * dtVrai)) * amorti;
       }

@@ -290,8 +290,9 @@ else {
   import('./telephone3d.js' + V)
     .then((m) => m.lancer({
       toile, zone: recit, calme,
-      suivi: (p) => { if (p !== posTel) { const avant = posTel; posTel = p; if (etroit.matches && (p < 0.9 || avant < 0.9)) maj(); } },
-      etat: () => ({ pret: polices, pos: posL, mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, hautsTextes, cotes }),
+      suivi: (p) => { if (p !== posTel) { const avant = posTel; posTel = p; const porte = (x) => borne((x - 0.52) / 0.2); if (etroit.matches && porte(p) !== porte(avant)) maj(); /* seulement quand le texte du QG en dépend */ } },
+      etat: () => ({ pret: polices, pos: etroit.matches ? progression() : posL,   // sur téléphone : le défilement de cette image même (pas celui de l'image d'avant)
+      mobile: etroit.matches, vw, vh, texteDroite, texteGauche, heroBas, hautTextes, hautsTextes, cotes }),
     }))
     .catch((err) => { console.warn('3D indisponible', err); sans3d(); });
 }

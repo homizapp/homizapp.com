@@ -612,9 +612,12 @@ export async function lancer({ toile, zone, etat, calme }) {
     else {
       // Un ressort sans rebond (comme chez Apple) : le téléphone suit le défilement en gardant son élan,
       // ce qui lisse les à-coups de la molette et du doigt.
-      const w = (2 * PI) / 0.42;
-      vit += (w * w * (e.pos - posAff) - 2 * w * vit) * dt;
-      posAff += vit * dt;
+      // Sur téléphone, le doigt est déjà fluide : ressort très court, le téléphone reste calé sur le texte.
+      // Calcul exact du ressort (pas d'approximation) : stable même si une image arrive en retard.
+      const w = (2 * PI) / (e.mobile ? 0.14 : 0.42);
+      const x0 = posAff - e.pos, c2 = vit + w * x0, amorti = Math.exp(-w * dtVrai);
+      posAff = e.pos + (x0 + c2 * dtVrai) * amorti;
+      vit = (c2 - w * (x0 + c2 * dtVrai)) * amorti;
       if (Math.abs(e.pos - posAff) < 0.0003 && Math.abs(vit) < 0.002) { posAff = e.pos; vit = 0; }
     }
     // Version calme : on change de pose derrière un fondu.
@@ -626,6 +629,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       } else if (poseCalme === -1) poseCalme = idx;
     }
     const p = pose(calme.matches ? (poseCalme === 0 ? 0 : 6) : posAff, e);
+    if (location.search.includes('debug')) window.__tel = { posAff, p, e };
     const cleP = p.map((v) => v.toFixed(4)).join();
     // Le swipe du vote : un geste entier, à vitesse fixe, déclenché quand on arrive au milieu du vote.
     const cible = posAff >= 1.3 ? 1 : 0;
@@ -638,7 +642,7 @@ export async function lancer({ toile, zone, etat, calme }) {
       dernierePose = cleP; besoin = false;
       // Si les images tardent, on baisse la résolution (téléphones modestes).
       if (dt < 0.1) { cumul += dt; nb++; if (nb >= 40) { if (cumul / nb > 0.024 && ratio > 2) { ratio = 2; rendu.setPixelRatio(ratio); tailles(); } cumul = 0; nb = 0; } }
-      if (!toile.classList.contains('pret')) toile.classList.add('pret');
+      if (e.pret !== false && !toile.classList.contains('pret')) toile.classList.add('pret');
     }
     const fonduCalme = calme.matches && performance.now() - fonduDebut < 400;
     if (posAff !== e.pos || fonduCalme || !calme.matches) demander();

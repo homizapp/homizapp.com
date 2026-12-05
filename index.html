@@ -15,13 +15,13 @@
 <!-- Couleur du document dès la première image (avant les polices et la 3D) : Safari la met derrière l'heure. -->
 <style>html, body { background: #FF5A55; } .recit { background: #FF5A55; }</style>
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/style.css?v=81">
-<link rel="stylesheet" href="/accueil.css?v=81">
+<link rel="stylesheet" href="/style.css?v=84">
+<link rel="stylesheet" href="/accueil.css?v=84">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=81"></script>
+<script type="module" src="/js/accueil.js?v=84"></script>
 </head>
 <body class="accueil">
 
@@ -44,12 +44,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=81" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=81" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=81" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=81" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=81" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=81" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=84" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=84" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=84" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=84" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=84" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=84" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 
@@ -70,7 +70,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="home" aria-hidden="true"></ion-icon>Le QG</p>
         <h2>Tout le voyage sur un seul écran.</h2>
-        <p class="chapo">Les dates, le compte à rebours, la bande au complet et la prochaine chose à régler. Pour inviter les potes, tu envoies un lien : chacun télécharge l’app et rejoint le voyage.</p>
+        <p class="chapo">Les dates, le compte à rebours et la bande au complet, dès que tu ouvres l’app.</p>
+        <ul class="points">
+          <li><ion-icon name="link" aria-hidden="true"></ion-icon><span><b>Un lien pour inviter :</b> chacun télécharge l’app et rejoint le voyage.</span></li>
+          <li><ion-icon name="flag" aria-hidden="true"></ion-icon><span><b>La prochaine étape</b> toujours en haut : logement, billets, programme.</span></li>
+          <li><ion-icon name="ticket" aria-hidden="true"></ion-icon><span><b>À J-3,</b> ton billet s’affiche en carte d’embarquement.</span></li>
+        </ul>
       </div>
     </div>
 
@@ -78,7 +83,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="heart" aria-hidden="true"></ion-icon>Le vote</p>
         <h2>Tout le monde swipe, zéro débat.</h2>
-        <p class="chapo">Colle le lien d’un logement Booking ou Airbnb, d’une activité ou d’un resto : Homiz lit l’annonce, photos et prix compris. Chacun swipe de son côté, et le gagnant s’affiche en grand.</p>
+        <p class="chapo">Logement, activités, restos : chacun swipe de son côté, et le gagnant s’affiche en grand.</p>
+        <ul class="points">
+          <li><ion-icon name="link" aria-hidden="true"></ion-icon><span><b>Colle un lien Booking ou Airbnb :</b> Homiz lit l’annonce, photos et prix compris.</span></li>
+          <li><ion-icon name="heart" aria-hidden="true"></ion-icon><span><b>Un swipe à droite</b> pour oui, à gauche pour non.</span></li>
+          <li><ion-icon name="trophy" aria-hidden="true"></ion-icon><span><b>Le gagnant en grand,</b> avec le classement des votes.</span></li>
+        </ul>
       </div>
     </article>
 
@@ -86,7 +96,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="airplane" aria-hidden="true"></ion-icon>Les billets</p>
         <h2>Tous vos billets au même endroit.</h2>
-        <p class="chapo">Une capture d’écran de ta carte d’embarquement ou un scan suffit : Homiz retrouve le code et le garde, prêt à montrer au contrôle, même sans réseau.</p>
+        <p class="chapo">Avion, train, bus ou bateau : une capture d’écran ou un scan suffit.</p>
+        <ul class="points">
+          <li><ion-icon name="scan" aria-hidden="true"></ion-icon><span><b>Homiz retrouve le code</b> sur la capture et ne garde que lui.</span></li>
+          <li><ion-icon name="cloud-offline" aria-hidden="true"></ion-icon><span><b>Prêt au contrôle,</b> même sans réseau.</span></li>
+          <li><ion-icon name="people" aria-hidden="true"></ion-icon><span><b>Les billets de la bande</b> rangés par date, avec le nom de chacun.</span></li>
+        </ul>
       </div>
     </article>
 
@@ -94,7 +109,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="location" aria-hidden="true"></ion-icon>Le voyage</p>
         <h2>Une ville, ou plusieurs.</h2>
-        <p class="chapo">Choisis la destination et les dates. Pas encore de dates ? Coche « On ne sait pas encore ». Et si vous enchaînez Lisbonne puis Porto, ajoute la deuxième ville avec son jour d’arrivée : le logement se vote ville par ville.</p>
+        <p class="chapo">Choisis la destination et les dates, puis invite la bande.</p>
+        <ul class="points">
+          <li><ion-icon name="help-circle" aria-hidden="true"></ion-icon><span><b>Pas encore de dates ?</b> Coche « On ne sait pas encore ».</span></li>
+          <li><ion-icon name="git-branch" aria-hidden="true"></ion-icon><span><b>Lisbonne puis Porto ?</b> Ajoute la deuxième ville et son jour d’arrivée.</span></li>
+          <li><ion-icon name="bed" aria-hidden="true"></ion-icon><span><b>Le logement se vote</b> ville par ville.</span></li>
+        </ul>
       </div>
     </article>
 
@@ -102,7 +122,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="calendar" aria-hidden="true"></ion-icon>Le programme</p>
         <h2>Jour après jour, de Lisbonne à Porto.</h2>
-        <p class="chapo">Les activités gagnantes passent au programme en un geste, avec l’heure, le lieu et le prix. Chaque jour affiche la ville où vous êtes.</p>
+        <p class="chapo">Les activités gagnantes passent au programme en un geste.</p>
+        <ul class="points">
+          <li><ion-icon name="time" aria-hidden="true"></ion-icon><span><b>L’heure, le lieu et le prix</b> de chaque activité, avec sa photo.</span></li>
+          <li><ion-icon name="location" aria-hidden="true"></ion-icon><span><b>Chaque jour</b> affiche la ville où vous êtes.</span></li>
+          <li><ion-icon name="open" aria-hidden="true"></ion-icon><span><b>La réservation</b> à portée de doigt, le jour J.</span></li>
+        </ul>
       </div>
     </article>
 
@@ -110,7 +135,12 @@
       <div class="texte">
         <p class="surtitre"><ion-icon name="wallet" aria-hidden="true"></ion-icon>Le budget</p>
         <h2>Qui doit combien à qui ? Clair et net.</h2>
-        <p class="chapo">Chacun note ce qu’il paie, même en dollars. Homiz convertit au taux du jour et calcule qui doit quoi. Vous vous remboursez comme d’habitude (Lydia, Wero, virement), et on le note en un geste.</p>
+        <p class="chapo">Chacun note ce qu’il paie, et Homiz calcule qui doit quoi.</p>
+        <ul class="points">
+          <li><ion-icon name="cash" aria-hidden="true"></ion-icon><span><b>Payé en dollars ?</b> Converti en euros au taux du jour.</span></li>
+          <li><ion-icon name="swap-horizontal" aria-hidden="true"></ion-icon><span><b>Qui doit quoi à qui,</b> en une ligne par personne.</span></li>
+          <li><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon><span><b>Remboursé par Lydia, Wero ou virement ?</b> On le note en un geste.</span></li>
+        </ul>
       </div>
     </article>
   </div>

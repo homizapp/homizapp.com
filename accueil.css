@@ -49,11 +49,11 @@ html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-in
 /* Sur iPhone, quand les barres de Safari se replient en défilant, l'écran grandit : le fond et les avions vont
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
-/* Sur ordinateur, les Safari récents montrent sous leur barre (adresse, onglets), en flou, ce qui dépasse au-dessus de
-   l'écran. Le décor collé s'arrête au bord de l'écran : sous la barre, on ne voyait donc que le fond uni de la page
-   (la « barre orange »). Le fond et le téléphone montent 140 px plus haut, sous la barre, comme sur apple.com ;
-   le cadrage dans l'écran ne change pas (telephone3d.js décale sa caméra d'autant). Ailleurs, ce bout est invisible. */
-html.textes-fixes .scene .fond { top: -140px; height: calc(100vh + 140px); }
+/* Sur ordinateur, les Safari récents montrent sous leur barre (adresse, onglets), en verre, ce qui dépasse au-dessus
+   de l'écran. Derrière, la page est claire (pas de fond orange : la barre reste sans couleur, comme sur apple.com),
+   et seul le téléphone monte jusque-là : il passe sous la barre, flou, quand il dépasse en haut. Le cadrage dans
+   l'écran ne change pas (telephone3d.js décale sa caméra d'autant). Ailleurs, ce bout est invisible. */
+html.textes-fixes .recit { background: transparent; }
 html.textes-fixes .scene .toile { top: -140px; height: calc(100% + 140px); }
 /* Fond franc (comme sur iPhone) : peu de lumière jaune, qui ternit en saumon ; du rose et de l'orange vifs. */
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;

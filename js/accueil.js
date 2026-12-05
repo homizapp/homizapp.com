@@ -181,8 +181,11 @@ function peindre(pos) {
   if (bord !== couleurBord) { couleurBord = bord; scene.style.setProperty('--bord', bord); recit.style.setProperty('--teinte', bord); }
   if (haut !== couleurHaut) {
     couleurHaut = haut;
-    document.documentElement.style.setProperty('background', haut, 'important');
-    document.body.style.setProperty('background', haut, 'important');
+    // Sur ordinateur, la page reste claire derrière : la barre de Safari (en verre) n'a pas de couleur, seul le
+    // téléphone passe dessous en montant. Sur iPhone, la couleur du haut se fond sous l'heure.
+    const doc = mobile ? haut : '#f6f6f9';
+    document.documentElement.style.setProperty('background', doc, 'important');
+    document.body.style.setProperty('background', doc, 'important');
     document.documentElement.style.setProperty('--haut', haut);
     themeCouleur?.setAttribute('content', haut);
   }

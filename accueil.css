@@ -44,11 +44,11 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
 /* Sur ordinateur, les Safari récents montrent sous leur barre (adresse, onglets), en verre, ce qui dépasse au-dessus
-   de l'écran. Le décor collé s'arrêtait au bord de l'écran : la page ne prenait pas tout l'écran. Le fond dégradé et
-   le téléphone montent donc 140 px plus haut, sous la barre (comme apple.com) : la page passe derrière la barre, et
-   le téléphone aussi quand il dépasse. Le cadrage dans l'écran ne change pas (telephone3d.js décale sa caméra
-   d'autant). Ailleurs (Chrome…), ce bout est simplement hors de l'écran. */
-html.textes-fixes .scene .fond { top: -140px; height: calc(100vh + 140px); }
+   de l'écran. Derrière, la page n'a aucun fond (la barre reste sans couleur, claire ou sombre selon le Mac, comme sur apple.com),
+   et seul le téléphone monte jusque-là : il passe sous la barre, flou, quand il dépasse en haut. Le cadrage dans
+   l'écran ne change pas (telephone3d.js décale sa caméra d'autant). Ailleurs, ce bout est invisible. */
+html.textes-fixes, html.textes-fixes body { background: transparent !important; }   /* aucun fond : comme apple.com */
+html.textes-fixes .recit, html.textes-fixes.accueil main, html.textes-fixes .accueil main { background: transparent; }
 html.textes-fixes .scene .toile { top: -140px; height: calc(100% + 140px); }
 /* Fond franc (comme sur iPhone) : peu de lumière jaune, qui ternit en saumon ; du rose et de l'orange vifs. */
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;

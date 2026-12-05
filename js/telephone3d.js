@@ -617,7 +617,7 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
   }
   // Le premier passage (de l'accueil au QG) suit le doigt : gros plan, glissé de côté, puis il se pose.
   // Il est posé (0,76) quand le texte du QG arrive, puis recule doucement jusqu'à 0,9.
-  const premier = (p) => (p < 0.38 ? 0.76 * Math.max(0, p) / 0.38 : 0.76 + 0.14 * Math.min(1, (p - 0.38) / 0.5));
+  const premier = (p) => (p < 0.58 ? 0.76 * Math.max(0, p) / 0.58 : 0.76 + 0.14 * Math.min(1, (p - 0.58) / 0.37));
   function suivreEtapes(e, t, dtVrai) {
     if (e.pos < 1) {
       const cible = premier(e.pos);

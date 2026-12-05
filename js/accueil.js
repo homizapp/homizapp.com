@@ -219,7 +219,7 @@ function maj() {
       let o = calme.matches ? (ecart > 30 ? 1 : 0) : lisse(borne(ecart / 70));
       // Le texte du QG attend que le téléphone ait quitté l'ouverture (il ne passe jamais sur lui).
       // (tant que le téléphone n'est pas chargé, on se cale sur le défilement)
-      if (i < nbQG && !calme.matches) o *= lisse(borne(((posTel >= 0 ? posTel : 2 * posL) - 0.52) / 0.2));
+      if (i < nbQG && !calme.matches) o *= lisse(borne(((posTel >= 0 ? posTel : 1.3 * posL) - 0.52) / 0.2));
       const v = o.toFixed(2);
       if (morceauxVus[i] !== v) { morceauxVus[i] = v; el.style.opacity = v; }
     }

@@ -162,7 +162,8 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
      est aussi longue que son texte, plus un peu d'air pour laisser le téléphone changer d'écran. */
   /* Peu d'air entre deux parties : le début du texte suivant est toujours visible sous l'iPhone. */
   .moment, .moment.tourne { height: auto; padding-bottom: 12vh; padding-bottom: 12svh; }
-  #vote { height: auto; padding-bottom: 22vh; padding-bottom: 22svh; }   /* un peu plus : le swipe puis le gagnant */
+  #vote { height: auto; padding-bottom: 22vh; padding-bottom: 22svh; }
+  .moment[data-ecran="qg"] { padding-top: 55vh; padding-top: 55svh; }   /* un long premier swipe : le gros plan du téléphone prend son temps */   /* un peu plus : le swipe puis le gagnant */
   .moment:last-child { padding-bottom: 2vh; padding-bottom: 2svh; }   /* puis la partie blanche arrive */
   .moment .texte { position: relative; top: auto; max-width: 560px; margin: 0 auto; padding: 16px 20px 18px; }
   .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre, .points li { text-shadow: 0 1px 14px rgba(120, 10, 50, .45); }

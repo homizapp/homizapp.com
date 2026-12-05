@@ -588,11 +588,15 @@ export async function lancer({ toile, zone, etat, calme, suivi }) {
   // ---------- Tailles ----------
   function tailles() {
     const e = etat(), w = toile.clientWidth, h = toile.clientHeight;
+    // Sur ordinateur, la toile dépasse au-dessus de l'écran (sous la barre de Safari) : la caméra garde le cadrage
+    // de l'écran et dessine en plus ce bout du haut.
+    const deborde = Math.max(0, -toile.offsetTop), hv = h - deborde;
     rendu.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.aspect = w / hv;
+    if (deborde) camera.setViewOffset(w, hv, 0, -deborde, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     // Toile de l'écran : à peu près la taille où on la voit, pour que les captures restent nettes.
-    const vu = (0.073 / 0.163) * 0.9 * h * ratio;
+    const vu = (0.073 / 0.163) * 0.9 * hv * ratio;
     const W = Math.round(borne(vu, 600, 1170) / 2) * 2;
     if (W !== ecran.width) { ecran.width = W; ecran.height = Math.round(W / RAPPORT); texture.dispose(); }
     besoin = true;

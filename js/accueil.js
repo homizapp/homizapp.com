@@ -46,7 +46,7 @@ let posTel = -1, nbQG = 0;   // où en est le téléphone (sur iPhone, il joue s
 let navBas = 0, recitBas = 0, lignesHero = [], boites = [], opacites = [];
 const haut = (el) => el.getBoundingClientRect().top + scrollY;
 function mesurer() {
-  vh = toile.clientHeight || innerHeight; vw = innerWidth;
+  vh = scene.clientHeight || innerHeight; vw = innerWidth;   // l'écran (la toile, elle, peut dépasser en haut)
   const mobile = etroit.matches;
   document.documentElement.classList.toggle('textes-fixes', !mobile);
   // Sur téléphone : l'iPhone tient dans le haut de l'écran, les textes défilent dessous (à partir de « fenetre »).

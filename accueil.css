@@ -30,12 +30,13 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Le menu du haut : le logo, les liens et le bouton.
    Après le récit, sur les parties claires, le haut s'efface pour ne jamais passer sur un texte. */
 .nav.colle { opacity: 0; pointer-events: none; translate: 0 -10px; }
-/* Sur ordinateur, comme sur apple.com : le menu reste en haut, en verre dépoli, et le téléphone passe dessous, flou.
-   Toujours en verre (pas d'en-tête transparent) : les Safari récents ne peignent alors plus leur barre d'onglets
-   en orange, ils laissent la page passer dessous. */
-html.textes-fixes .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 1px 0 rgba(255,255,255,.22); }
+/* Sur ordinateur : Safari (26 et plus) peint sa barre d'onglets d'une couleur unie quand il trouve, en haut de la
+   page, un élément collé à l'écran (le menu, le décor du téléphone). On les rend « transparents au toucher » là où ils
+   sont vides : Safari ne les trouve plus et laisse la page passer sous sa barre, floutée (comme apple.com). Les liens
+   et les boutons du menu restent cliquables. (Essai : à vérifier dans Safari.) */
+html.textes-fixes .nav, html.textes-fixes .scene { pointer-events: none; }
+html.textes-fixes .nav > * { pointer-events: auto; }
+html.textes-fixes .nav.colle > * { pointer-events: none; }
 .nom { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: -.5px; }
 .nom svg { width: 34px; height: 34px; }
 .liens { display: flex; gap: 4px; }

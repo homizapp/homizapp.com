@@ -19,8 +19,20 @@ const cotes = blocs.slice(1).map((m) => (m.classList.contains('droite') ? -1 : 1
 const secours = [...document.querySelectorAll('#secours img')];
 
 // La page s'ouvre toujours en haut, sauf si on arrive par un lien vers une partie (#vote…).
+// Recharger la page repart aussi tout en haut, même si l'adresse garde une partie.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-if (!location.hash) scrollTo(0, 0);
+const recharge = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
+if (recharge && location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (!location.hash) {
+  scrollTo(0, 0);
+  // Safari peut encore remettre l'ancienne position une fois tout chargé : on repart en haut si on n'a pas encore bougé.
+  let touche = false;
+  const bouge = () => { touche = true; };
+  addEventListener('touchstart', bouge, { passive: true, once: true });
+  addEventListener('wheel', bouge, { passive: true, once: true });
+  addEventListener('keydown', bouge, { once: true });
+  addEventListener('load', () => { if (!touche) scrollTo(0, 0); }, { once: true });
+}
 
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lisse = (t) => t * t * (3 - 2 * t);
@@ -81,14 +93,14 @@ const ARRETS = [0, 0.84, 1.82, 2.82, 3.82, 4.82, 5.82];
 const versY = (p) => { const i = Math.min(B.length - 2, Math.floor(p)); return B[i] + (p - i) * (B[i + 1] - B[i]); };
 let arrets = [];
 // Sur téléphone, on arrive sur chaque partie avec son titre bien en vue, sous l'iPhone déjà tourné vers elle.
-const ARRETS_TEL = [0, 0.45, 1.14, 2.14, 3.14, 4.14, 5.14];
+const ARRETS_TEL = [0, 0.7, 1.14, 2.14, 3.14, 4.14, 5.14];
 function poserCrans() { arrets = (etroit.matches ? ARRETS_TEL : ARRETS).map((p) => Math.round(versY(p))); }
 let anim = null;
-function allerVers(y) {
+function allerVers(y, lent = 0) {
   if (anim) cancelAnimationFrame(anim.raf);
   const de = scrollY, dist = y - de;
   if (Math.abs(dist) < 2) return;
-  const duree = calme.matches ? 0 : Math.max(500, Math.min(1400, 400 + Math.abs(dist) * 0.25));
+  const duree = calme.matches ? 0 : lent || Math.max(500, Math.min(1400, 400 + Math.abs(dist) * 0.25));
   const t0 = performance.now(), doux = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const pas = (t) => {
     if (!anim) return;
@@ -107,8 +119,9 @@ document.addEventListener('click', (ev) => {
   const k = cible ? blocs.indexOf(cible) : -1;
   if (k < 0) return;
   ev.preventDefault();
-  history.replaceState(null, '', a.getAttribute('href'));
-  allerVers(arrets[k]);
+  // « Voir comment ça marche » (vers le QG) : un départ lent, le téléphone se tourne doucement puis le QG apparaît.
+  // L'adresse ne garde pas la partie : recharger la page repart en haut.
+  allerVers(arrets[k], k === 1 ? 2400 : 0);
 });
 
 // Progression continue : 0 = ouverture (dos), 1 = QG de face, 2 = fin du vote, … 6 = fin du budget.
@@ -121,15 +134,15 @@ function progression() {
 // ---------- Couleurs du fond : la palette Homiz qui vit d'une partie à l'autre ----------
 // Les couleurs de l'app (rose #FF348A, corail, orange #FF791B), franches : le rose reste bien présent à côté de l'orange.
 const FONDS = [
-  // pos, couleur 1, couleur 2, lumière x %, y %, force
-  [0, '#FF2E8A', '#FF7A1A', 76, 46, 0.22],
-  [0.6, '#F7287F', '#FF6A24', 60, 48, 0.24],
-  [1, '#F2267E', '#FF6E22', 50, 50, 0.24],
-  [1.6, '#FF2E8A', '#FF6A3A', 68, 46, 0.22],
-  [2.6, '#FF3270', '#FF8218', 70, 42, 0.2],
-  [3.6, '#FF3A60', '#FF8A16', 66, 46, 0.24],
-  [4.6, '#FF2E8A', '#FF7424', 70, 44, 0.2],
-  [5.6, '#F42A80', '#FF7A1A', 66, 48, 0.22],
+  // pos, couleur 1, couleur 2, lumière x %, y %, force — aussi vives que sur téléphone (peu de lumière blanche qui délave)
+  [0, '#FF1A8C', '#FF6A00', 76, 46, 0.08],
+  [0.6, '#FF168A', '#FF6200', 60, 48, 0.08],
+  [1, '#FF1488', '#FF6600', 50, 50, 0.08],
+  [1.6, '#FF1A8C', '#FF5E10', 68, 46, 0.07],
+  [2.6, '#FF2070', '#FF7400', 70, 42, 0.06],
+  [3.6, '#FF2A5C', '#FF7C00', 66, 46, 0.08],
+  [4.6, '#FF1A8C', '#FF6800', 70, 44, 0.06],
+  [5.6, '#FF168A', '#FF6A00', 66, 48, 0.07],
 ];
 // Sur téléphone, un fond fixe : le repeindre à chaque image pendant le défilement coûterait de la fluidité.
 const FOND_TEL = [0, '#FF1A8C', '#FF6A00', 50, 34, 0.06];
@@ -169,7 +182,7 @@ function peindre(pos) {
     themeCouleur?.setAttribute('content', haut);
   }
   // En arrivant sur le QG : un peu plus de rose à gauche (puis il s'efface doucement au vote).
-  s.setProperty('--rose', mobile ? '0.75' : (0.3 + 0.5 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
+  s.setProperty('--rose', mobile ? '0.75' : (0.6 + 0.2 * lisse(borne((pos - 0.04) / 0.36)) * (1 - lisse(borne((pos - 1.1) / 0.5)))).toFixed(3));
 }
 
 // ---------- À chaque image : fond, titre qui s'efface, barre du haut, téléphone de secours ----------

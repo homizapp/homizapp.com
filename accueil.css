@@ -43,17 +43,18 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
 /* Sur iPhone, quand les barres de Safari se replient en défilant, l'écran grandit : le fond et les avions vont
    jusqu'en bas du grand écran (100lvh), pour qu'aucune bande d'une autre couleur n'apparaisse en haut ou en bas. */
 .scene .fond, .scene .vols { bottom: auto; height: 100vh; height: 100lvh; }
+/* Fond franc (comme sur iPhone) : peu de lumière jaune, qui ternit en saumon ; du rose et de l'orange vifs. */
 .fond { position: absolute; inset: 0; --a: #FF348A; --b: #FF791B; --lx: 78%; --ly: 42%; --lumiere: .38;
   background:
     radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
-    radial-gradient(55% 75% at 0% 55%, rgba(222,22,138,var(--rose, 0)), rgba(222,22,138,0) 75%),
-    radial-gradient(120% 90% at 90% 0%, rgba(255,140,40,.32), rgba(255,140,40,0) 60%),
+    radial-gradient(60% 75% at 0% 55%, rgba(240,0,140,var(--rose, 0)), rgba(240,0,140,0) 75%),
+    radial-gradient(120% 90% at 100% 0%, rgba(255,110,0,.45), rgba(255,110,0,0) 60%),
     linear-gradient(155deg, var(--a) 0%, var(--b) 100%); }
 /* Deux lumières qui dérivent doucement, tout le temps, derrière le téléphone. */
 .fond { overflow: hidden; }
 .fond::before, .fond::after { content: ''; position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; will-change: transform; pointer-events: none; }
-.fond::before { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(255,214,60,.22), rgba(255,214,60,0)); animation: derive-a 17s ease-in-out infinite alternate; }
-.fond::after { right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, rgba(240,30,130,.7), rgba(240,30,130,0)); animation: derive-b 23s ease-in-out infinite alternate; }
+.fond::before { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(255,200,0,.12), rgba(255,200,0,0)); animation: derive-a 17s ease-in-out infinite alternate; }
+.fond::after { right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, rgba(245,0,135,.8), rgba(245,0,135,0)); animation: derive-b 23s ease-in-out infinite alternate; }
 @keyframes derive-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(38vw, 18vh, 0) scale(1.15); } 100% { transform: translate3d(12vw, 46vh, 0) scale(.9); } }
 @keyframes derive-b { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-34vw, -26vh, 0) scale(.88); } 100% { transform: translate3d(-8vw, -50vh, 0) scale(1.1); } }
 .vols { position: absolute; inset: 0; width: 100%; pointer-events: none; }
@@ -169,14 +170,6 @@ html { scroll-behavior: auto; }   /* les passages d'étape sont animés par accu
   .moment .texte h2, .moment .texte .chapo, .moment .texte .surtitre, .points li { text-shadow: 0 1px 14px rgba(120, 10, 50, .45); }
   .points { gap: 10px; margin-top: 16px; }
   .points li { font-size: 15px; }
-  /* Fond plus franc sur iPhone : moins de lumière jaune (qui ternit en saumon), plus de rose et d'orange vif. */
-  .fond { background:
-    radial-gradient(42% 46% at var(--lx) var(--ly), rgba(255,226,140,var(--lumiere)), rgba(255,212,0,0) 72%),
-    radial-gradient(60% 75% at 0% 55%, rgba(240,0,140,var(--rose, 0)), rgba(240,0,140,0) 75%),
-    radial-gradient(120% 90% at 100% 0%, rgba(255,110,0,.45), rgba(255,110,0,0) 60%),
-    linear-gradient(155deg, var(--a) 0%, var(--b) 100%); }
-  .fond::before { background: radial-gradient(closest-side, rgba(255,200,0,.12), rgba(255,200,0,0)); }
-  .fond::after { background: radial-gradient(closest-side, rgba(245,0,135,.8), rgba(245,0,135,0)); }
   .chiffre { margin-bottom: 8px; gap: 10px; }
   .chiffre .compteur { font-size: 52px; }
   .chiffre small { font-size: 12.5px; padding-bottom: 2px; }

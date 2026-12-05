@@ -7,7 +7,7 @@
 <meta name="description" content="Crée le voyage, invite ta bande avec un lien, votez pour le logement et les activités en swipant, rangez les billets, faites le programme et partagez les dépenses.">
 <meta property="og:title" content="Homiz · Le voyage entre potes, sans la galère">
 <meta property="og:description" content="Vote, billets, programme et budget : tout le voyage au même endroit, pour toute la bande.">
-<meta property="og:image" content="https://homizapp.com/partage-homiz.png">
+<meta property="og:image" content="https://homizapp.com/partage-orange.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,13 +17,13 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/icone-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=103">
-<link rel="stylesheet" href="/accueil.css?v=103">
+<link rel="stylesheet" href="/style.css?v=104">
+<link rel="stylesheet" href="/accueil.css?v=104">
 <link rel="modulepreload" href="/js/three/three.module.min.js">
 <link rel="preload" href="/modeles/iphone.glb" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "/js/three/three.module.min.js" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
-<script type="module" src="/js/accueil.js?v=103"></script>
+<script type="module" src="/js/accueil.js?v=104"></script>
 </head>
 <body class="accueil">
 
@@ -46,12 +46,12 @@
     <canvas class="toile" id="toile" role="img" aria-label="Un iPhone noir qui montre l’app Homiz"></canvas>
     <!-- Sans 3D (pas de WebGL) : un téléphone dessiné avec les vraies captures. -->
     <div class="tel secours" id="secours" aria-hidden="true">
-      <img data-ecran="qg" src="/ecrans/qg.jpg?v=103" alt="" width="390" height="755">
-      <img data-ecran="vote" src="/ecrans/vote.jpg?v=103" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="billets" src="/ecrans/billets.jpg?v=103" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="villes" src="/ecrans/villes.jpg?v=103" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="programme" src="/ecrans/programme.jpg?v=103" alt="" width="390" height="755" loading="lazy">
-      <img data-ecran="budget" src="/ecrans/budget.jpg?v=103" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="qg" src="/ecrans/qg.jpg?v=104" alt="" width="390" height="755">
+      <img data-ecran="vote" src="/ecrans/vote.jpg?v=104" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="billets" src="/ecrans/billets.jpg?v=104" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="villes" src="/ecrans/villes.jpg?v=104" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="programme" src="/ecrans/programme.jpg?v=104" alt="" width="390" height="755" loading="lazy">
+      <img data-ecran="budget" src="/ecrans/budget.jpg?v=104" alt="" width="390" height="755" loading="lazy">
     </div>
   </div>
 
@@ -63,12 +63,12 @@
         <p class="chapo">Un lien pour inviter la bande, et tout au même endroit : le vote du logement, les billets, le programme et les comptes.</p>
         <div class="actions">
           <a class="pilule blanche" href="#bientot"><ion-icon name="logo-apple" aria-hidden="true"></ion-icon>Bientôt sur l’App Store</a>
-          <a class="pilule verre" href="#vote">Voir comment ça marche<ion-icon name="arrow-down" aria-hidden="true"></ion-icon></a>
+          <a class="pilule verre" href="#qg">Voir comment ça marche<ion-icon name="arrow-down" aria-hidden="true"></ion-icon></a>
         </div>
       </div>
     </div>
 
-    <div class="bloc moment tourne" data-ecran="qg" data-alt="Le QG d’un voyage Lisbonne et Porto dans Homiz : les dates, le compte à rebours, les cinq potes et la prochaine étape">
+    <div class="bloc moment tourne" id="qg" data-ecran="qg" data-alt="Le QG d’un voyage Lisbonne et Porto dans Homiz : les dates, le compte à rebours, les cinq potes et la prochaine étape">
       <div class="texte">
         <p class="surtitre"><ion-icon name="home" aria-hidden="true"></ion-icon>Le QG</p>
         <h2>Tout le voyage sur un seul écran.</h2>
